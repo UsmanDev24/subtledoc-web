@@ -1,9 +1,12 @@
 <script lang="ts">
-	import './layout.css';
-	
+  import "./layout.css";
+  import { ModeWatcher } from "mode-watcher";
+  import { Toaster } from "$lib/components/ui/sonner/index.js";
 
-	let { children } = $props();
+  let { children } = $props();
 </script>
 
+<ModeWatcher />
+<Toaster richColors position="top-right" />
 
-{@render children()}
+{@render children?.()}
