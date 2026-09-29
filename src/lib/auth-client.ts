@@ -1,46 +1,75 @@
-import { createAuthClient, type StripEmptyObjects , type BetterFetchError} from "better-auth/svelte";
-export const authClient= createAuthClient({
-  baseURL : import.meta.env.VITE_API_URL,
-  basePath: "/api/v1/auth",
-})
+import {
+	createAuthClient,
+	type StripEmptyObjects,
+	type BetterFetchError
+} from 'better-auth/svelte';
+export const authClient = createAuthClient({
+	baseURL: import.meta.env.VITE_API_URL,
+	basePath: '/api/v1/auth'
+});
 
-export async function handleSignOut () {
-    await authClient.signOut({
+export async function handleSignOut() {
+	await authClient.signOut({
+		callbackURL: window.location.origin
+	});
+	
+}
+
+export async function googleSignUp() {
+	return await authClient.signIn.social({
+		provider: 'google',
+		callbackURL: window.location.origin
+	});
+}
+
+export async function emailSignUp(input: {
+    email: string;
+    password: string;
+    name: string;
+}) {
+   return await authClient.signUp.email({
+        email: input.email,
+        password : input.password,
+        name: input.name,
+        image: "",
         callbackURL: window.location.origin
     })
 }
 
 type SessionQueryParams = {
-    disableCookieCache?: boolean | undefined;
-    disableRefresh?: boolean | undefined;
-}
+	disableCookieCache?: boolean | undefined;
+	disableRefresh?: boolean | undefined;
+};
 export type Session = {
-    data: {
-        user: StripEmptyObjects<{
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-            email: string;
-            emailVerified: boolean;
-            name: string;
-            image?: string | null | undefined;
-        }>;
-        session: StripEmptyObjects<{
-            id: string;
-            createdAt: Date;
-            updatedAt: Date;
-            userId: string;
-            expiresAt: Date;
-            token: string;
-            ipAddress?: string | null | undefined;
-            userAgent?: string | null | undefined;
-        }>;
-    } | null;
-    error: BetterFetchError | null;
-    isPending: boolean;
-    isRefetching: boolean;
-    refetch: (queryParams?: {
-        query?: SessionQueryParams;
-    } | undefined) => Promise<void>;
-}
-
+	data: {
+		user: StripEmptyObjects<{
+			id: string;
+			createdAt: Date;
+			updatedAt: Date;
+			email: string;
+			emailVerified: boolean;
+			name: string;
+			image?: string | null | undefined;
+		}>;
+		session: StripEmptyObjects<{
+			id: string;
+			createdAt: Date;
+			updatedAt: Date;
+			userId: string;
+			expiresAt: Date;
+			token: string;
+			ipAddress?: string | null | undefined;
+			userAgent?: string | null | undefined;
+		}>;
+	} | null;
+	error: BetterFetchError | null;
+	isPending: boolean;
+	isRefetching: boolean;
+	refetch: (
+		queryParams?:
+			| {
+					query?: SessionQueryParams;
+			  }
+			| undefined
+	) => Promise<void>;
+};
