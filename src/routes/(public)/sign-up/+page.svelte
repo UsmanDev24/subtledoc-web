@@ -17,7 +17,7 @@
 	});
 </script>
 
-<div class="flex min-h-svh flex-col items-center justify-center bg-muted/50 p-6 md:p-10 lg:p-16">
+<div class="flex min-h-svh flex-col items-center justify-center bg-muted/50 p-3 md:p-10 lg:p-16">
 	<div class="grid min-h-dvh gap-0 rounded-2xl border border-border text-foreground lg:grid-cols-2">
 		<!-- Left Side: Inset Hero & Feature Panel -->
 
@@ -141,7 +141,7 @@
 
 		<!-- Right Side: Auth Form Container -->
 		<div
-			class="my-auto flex flex-col justify-between rounded-2xl rounded-l-none bg-background p-4 sm:p-8 lg:p-10"
+			class="my-auto flex flex-col justify-between rounded-2xl lg:rounded-l-none bg-background p-4 sm:p-8 lg:p-10"
 		>
 			<!-- Mobile Logo Header -->
 			<div class="flex justify-center pb-6 lg:hidden">
