@@ -40,7 +40,7 @@ type SessionQueryParams = {
 	disableCookieCache?: boolean | undefined;
 	disableRefresh?: boolean | undefined;
 };
-export type Session = {
+export type SessionStore = {
 	data: {
 		user: StripEmptyObjects<{
 			id: string;
