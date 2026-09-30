@@ -10,14 +10,13 @@ export const sessionHintState = $state<SessionHintState>({
 	exists: true
 });
 
-export const sessionLoading = $derived(() => {
-	if (
-		sessionHintState.exists &&
-		(authState.sessionStore === null || authState.sessionStore?.isPending)
-	) {
-		return true;
-	} else return false;
-});
+const sessionLoadingState = $derived(
+	sessionHintState.exists && (authState.sessionStore === null || authState.sessionStore?.isPending)
+);
+
+export function sessionLoading() {
+	return sessionLoadingState;
+}
 
 export function initSessionHint() {
 	if (typeof window !== 'undefined') {
