@@ -5,18 +5,73 @@
 	import FileTextIcon from '@lucide/svelte/icons/file-text';
 	import TagIcon from '@lucide/svelte/icons/tag';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
+	import Loader2Icon from '@lucide/svelte/icons/loader-2';
+	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import SignupForm from '$lib/components/signup-form.svelte';
 	import { resolve } from '$app/paths';
 	import { authState } from '$lib/state.svelte';
 	import { goto } from '$app/navigation';
 
+	const REDIRECT_DELAY_MS = 2000;
+
+	type AuthCheck = 'checking' | 'authenticated' | 'guest';
+
+	const authCheck: AuthCheck = $derived.by(() => {
+		const store = authState.sessionStore;
+		if (!store || store.isPending) return 'checking';
+		return store.data?.user?.id ? 'authenticated' : 'guest';
+	});
+
 	$effect(() => {
-		if (authState.sessionStore?.data?.user.id) {
-			//goto(resolve('/'));
-		}
+		if (authCheck !== 'authenticated') return;
+
+		const timer = setTimeout(() => {
+			goto(resolve('/'));
+		}, REDIRECT_DELAY_MS);
+
+		// Clean up if the component unmounts or the state changes
+		return () => clearTimeout(timer);
 	});
 </script>
-
+{#if authCheck !== 'guest'}
+	<div
+		class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+		role="dialog"
+		aria-modal="true"
+		aria-live="polite"
+		aria-labelledby="auth-check-title"
+	>
+		<div
+			class="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-background p-6 text-center shadow-lg"
+		>
+			{#if authCheck === 'checking'}
+				<div
+					class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-primary"
+				>
+					<Loader2Icon class="size-6 animate-spin" />
+				</div>
+				<div class="space-y-1">
+					<h2 id="auth-check-title" class="text-lg font-semibold text-foreground">
+						Checking your session…
+					</h2>
+					<p class="text-sm text-muted-foreground">Please wait a moment.</p>
+				</div>
+			{:else}
+				<div
+					class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-primary"
+				>
+					<CircleCheckIcon class="size-6" />
+				</div>
+				<div class="space-y-1">
+					<h2 id="auth-check-title" class="text-lg font-semibold text-foreground">
+						You're already logged in
+					</h2>
+					<p class="text-sm text-muted-foreground">Redirecting you to your workspace…</p>
+				</div>
+			{/if}
+		</div>
+	</div>
+{/if}
 <div class="flex min-h-svh flex-col items-center justify-center bg-muted/50 p-3 md:p-10 lg:p-16">
 	<div class="grid min-h-dvh gap-0 rounded-2xl border border-border text-foreground lg:grid-cols-2">
 		<!-- Left Side: Inset Hero & Feature Panel -->
