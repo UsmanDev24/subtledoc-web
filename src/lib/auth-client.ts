@@ -3,6 +3,7 @@ import {
 	type StripEmptyObjects,
 	type BetterFetchError
 } from 'better-auth/svelte';
+
 export const authClient = createAuthClient({
 	baseURL: import.meta.env.VITE_API_URL,
 	basePath: '/api/v1/auth'
@@ -32,8 +33,22 @@ export async function emailSignUp(input: {
         password : input.password,
         name: input.name,
         image: "",
-        callbackURL: window.location.origin
+        callbackURL: window.location.origin+"/sign-in"
     })
+}
+export async function emailSignIn(email: string, password: string) {
+	return await authClient.signIn.email({
+		email,
+		password,
+		rememberMe: true,
+		callbackURL: window.location.origin
+	})
+}
+
+export async function deleteAccount() {
+	return await authClient.deleteUser({
+		callbackURL:  window.location.origin
+	})
 }
 
 type SessionQueryParams = {
@@ -73,3 +88,8 @@ export type SessionStore = {
 			| undefined
 	) => Promise<void>;
 };
+
+export type AuthData = {
+	user: typeof authClient.$Infer.Session.user,
+	session : typeof authClient.$Infer.Session.session,
+}
