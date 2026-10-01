@@ -1,16 +1,26 @@
+<!-- src/routes/sign-up/SignUpForm.svelte -->
 <script lang="ts">
-	import * as Field from '$lib/components/ui/field/index.js';
+	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
+	import {
+		FieldGroup,
+		Field,
+		FieldLabel,
+		FieldDescription,
+		FieldSeparator
+	} from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { cn } from '$lib/utils.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { googleSignUp, emailSignUp } from '$lib/auth-client';
-	import { Eye, EyeOff, Loader } from 'lucide-svelte';
+	import { Loader, Eye, EyeOff } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { useId } from 'bits-ui';
 
-	let { class: className, ...restProps }: HTMLAttributes<HTMLFormElement> = $props();
+	let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
+
 	let name = $state('');
 	let email = $state('');
 	let initPassword = $state('');
@@ -18,7 +28,6 @@
 	let isSubmitting = $state(false);
 	let isGoogleLoading = $state(false);
 
-	// States to toggle password visibility
 	let showPassword = $state(false);
 	let showConfirmPassword = $state(false);
 
@@ -32,146 +41,199 @@
 
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		isSubmitting = true;
 		if (initPassword !== password) {
 			toast.error('Confirm password does not match');
-			isSubmitting = false;
 			return;
 		}
+
+		isSubmitting = true;
 		try {
 			const { error } = await emailSignUp({
 				name,
 				email,
 				password
 			});
-			isSubmitting = false;
 			if (error) {
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
 				return;
 			}
 			goto(resolve('/'));
 		} catch (error: any) {
-			isSubmitting = false;
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
+		} finally {
+			isSubmitting = false;
 		}
 	}
+
+	async function handleGoogleSignUp() {
+		isGoogleLoading = true;
+		try {
+			const { error } = await googleSignUp();
+			if (error) {
+				toast.error(error.message ?? 'Failed to sign up using Google');
+			}
+		} catch (error: any) {
+			toast.error(error.message ?? 'Failed to sign up using Google');
+		} finally {
+			isGoogleLoading = false;
+		}
+	}
+
+	const id = useId();
 </script>
 
-<form class={cn('flex flex-col gap-6', className)} {...restProps} onsubmit={handleSubmit}>
-	<Field.Group>
-		<div class="flex flex-col items-center gap-1 text-center">
-			<h1 class="text-2xl font-bold">Create your account</h1>
-			<p class="text-sm text-balance text-muted-foreground">
-				Fill in the form below to create your account
-			</p>
-		</div>
+<div class={cn('mx-auto flex w-full max-w-md flex-col gap-4 sm:gap-6', className)} {...restProps}>
+	<Card.Root class="w-full overflow-hidden border-0 p-0 shadow-none ring-0">
+		<Card.Content class="border-0 bg-background p-0">
+			<form class="p-0 sm:p-4" onsubmit={handleSubmit}>
+				<FieldGroup class="gap-4 sm:gap-5">
+					<!-- Form Header -->
+					<div class="flex flex-col items-center gap-1.5 text-center">
+						<h1 class="text-2xl font-bold tracking-tight">Create your account</h1>
+						<p class="text-sm text-balance text-muted-foreground">
+							Fill in the form below to create your Docs account
+						</p>
+					</div>
 
-		<Field.Field>
-			<Field.Label for="name">Full Name</Field.Label>
-			<Input id="name" type="text" placeholder="John Doe" bind:value={name} required />
-		</Field.Field>
+					<!-- Full Name Field -->
+					<Field>
+						<FieldLabel for="name-{id}">Full Name</FieldLabel>
+						<Input
+							id="name-{id}"
+							type="text"
+							placeholder="John Doe"
+							bind:value={name}
+							required
+							class="h-10"
+						/>
+					</Field>
 
-		<Field.Field>
-			<Field.Label for="email">Email</Field.Label>
-			<Input id="email" type="email" placeholder="m@example.com" bind:value={email} required />
-		</Field.Field>
+					<!-- Email Field -->
+					<Field>
+						<FieldLabel for="email-{id}">Email</FieldLabel>
+						<Input
+							id="email-{id}"
+							type="email"
+							placeholder="m@example.com"
+							bind:value={email}
+							required
+							class="h-10"
+						/>
+					</Field>
 
-		<!-- Password Field with Visibility Toggle -->
-		<Field.Field>
-			<Field.Label for="password">Password</Field.Label>
-			<div class="relative">
-				<Input
-					id="password"
-					type={showPassword ? 'text' : 'password'}
-					bind:value={initPassword}
-					required
-					class="pr-10"
-				/>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					class="absolute top-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
-					onclick={togglePassword}
-				>
-					{#if showPassword}
-						<EyeOff class="h-4 w-4" />
-					{:else}
-						<Eye class="h-4 w-4" />
-					{/if}
-					<span class="sr-only">Toggle password visibility</span>
-				</Button>
-			</div>
-			<Field.Description>Must be at least 8 characters long.</Field.Description>
-		</Field.Field>
+					<!-- Password Field -->
+					<Field>
+						<FieldLabel for="password-{id}">Password</FieldLabel>
+						<div class="relative">
+							<Input
+								id="password-{id}"
+								type={showPassword ? 'text' : 'password'}
+								bind:value={initPassword}
+								required
+								class="h-10 pr-10"
+							/>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								class="absolute top-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
+								onclick={togglePassword}
+							>
+								{#if showPassword}
+									<EyeOff class="h-4 w-4" />
+								{:else}
+									<Eye class="h-4 w-4" />
+								{/if}
+								<span class="sr-only">Toggle password visibility</span>
+							</Button>
+						</div>
+						<FieldDescription class="text-xs text-muted-foreground">
+							Must be at least 8 characters long.
+						</FieldDescription>
+					</Field>
 
-		<!-- Confirm Password Field with Visibility Toggle -->
-		<Field.Field>
-			<Field.Label for="confirm-password">Confirm Password</Field.Label>
-			<div class="relative">
-				<Input
-					id="confirm-password"
-					type={showConfirmPassword ? 'text' : 'password'}
-					bind:value={password}
-					required
-					class="pr-10"
-				/>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					class="absolute top-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
-					onclick={toggleConfirmPassword}
-				>
-					{#if showConfirmPassword}
-						<EyeOff class="h-4 w-4" />
-					{:else}
-						<Eye class="h-4 w-4" />
-					{/if}
-					<span class="sr-only">Toggle confirm password visibility</span>
-				</Button>
-			</div>
-			<Field.Description>Please confirm your password.</Field.Description>
-		</Field.Field>
+					<!-- Confirm Password Field -->
+					<Field>
+						<FieldLabel for="confirm-password-{id}">Confirm Password</FieldLabel>
+						<div class="relative">
+							<Input
+								id="confirm-password-{id}"
+								type={showConfirmPassword ? 'text' : 'password'}
+								bind:value={password}
+								required
+								class="h-10 pr-10"
+							/>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								class="absolute top-0 right-0 h-full px-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
+								onclick={toggleConfirmPassword}
+							>
+								{#if showConfirmPassword}
+									<EyeOff class="h-4 w-4" />
+								{:else}
+									<Eye class="h-4 w-4" />
+								{/if}
+								<span class="sr-only">Toggle confirm password visibility</span>
+							</Button>
+						</div>
+					</Field>
 
-		<Field.Field>
-			<Button type="submit" disabled={isSubmitting}>
-				{#if isSubmitting}
-					<Loader class="mr-2 h-4 w-4 animate-spin" />
-					Creating Account...
-				{:else}
-					Create Accout
-				{/if}
-			</Button>
-		</Field.Field>
+					<!-- Submit Button -->
+					<Field>
+						<Button disabled={isSubmitting} type="submit" class="h-10 w-full font-medium">
+							{#if isSubmitting}
+								<Loader class="mr-2 h-4 w-4 animate-spin" />
+								Creating Account...
+							{:else}
+								Create Account
+							{/if}
+						</Button>
+					</Field>
 
-		<Field.Separator>Or continue with</Field.Separator>
+					<FieldSeparator class="my-1 *:data-[slot=field-separator-content]:bg-card sm:my-2">
+						Or continue with
+					</FieldSeparator>
 
-		<Field.Field>
-			<Button
-				variant="outline"
-				type="button"
-				onclick={async () => {
-					isGoogleLoading = true;
-					try {
-						const { error } = await googleSignUp();
-						if (error) toast(error.message ?? ' Error');
-					} catch (error: any) {
-						isGoogleLoading = false;
-						toast.error(error.message ?? 'Faild To Sign Up using Google');
-					}
-				}}
-			>
-				{#if isGoogleLoading}
-					<Loader></Loader>
-				{:else}
-					<img class="h-5" src="/google.svg" alt="Google Logo" />
-				{/if}
-				Sign up with Google
-			</Button>
-			<Field.Description class="px-6 text-center">
-				Already have an account? <a href={resolve('/sign-in')}>Sign in</a>
-			</Field.Description>
-		</Field.Field>
-	</Field.Group>
-</form>
+					<!-- Google Social Auth Button -->
+					<Field>
+						<Button
+							variant="outline"
+							type="button"
+							class="h-10 w-full gap-2 font-medium"
+							disabled={isGoogleLoading}
+							onclick={handleGoogleSignUp}
+						>
+							{#if isGoogleLoading}
+								<Loader class="h-4 w-4 animate-spin" />
+							{:else}
+								<img class="h-4 w-4" src="/google.svg" alt="Google Logo" />
+							{/if}
+							Continue with Google
+						</Button>
+					</Field>
+
+					<!-- Footer Redirect -->
+					<FieldDescription class="text-center text-xs sm:text-sm">
+						Already have an account?
+						<a
+							href={resolve('/sign-in')}
+							class="font-medium underline underline-offset-4 hover:text-primary"
+						>
+							Sign in
+						</a>
+					</FieldDescription>
+				</FieldGroup>
+			</form>
+		</Card.Content>
+	</Card.Root>
+
+	<!-- Legal Notice -->
+	<FieldDescription class="px-4 text-center text-xs text-muted-foreground">
+		By clicking continue, you agree to our
+		<a href="#top" class="underline underline-offset-2 hover:text-foreground">Terms of Service</a>
+		and
+		<a href="#top" class="underline underline-offset-2 hover:text-foreground">Privacy Policy</a>.
+	</FieldDescription>
+</div>
