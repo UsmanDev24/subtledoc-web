@@ -21,19 +21,27 @@
 		if (!store || store.isPending) return 'checking';
 		return store.data?.user?.id ? 'authenticated' : 'guest';
 	});
+	// Decided once, on the first resolved session check
+  let initialCheckDone = $state(false);
+  let wasAlreadyLoggedIn = $state(false);
 
-	$effect(() => {
-		if (authCheck !== 'authenticated') return;
+  $effect(() => {
+    if (initialCheckDone || authCheck === 'checking') return;
+    initialCheckDone = true;
+    wasAlreadyLoggedIn = authCheck === 'authenticated';
+  });
 
-		const timer = setTimeout(() => {
-			goto(resolve('/'));
-		}, REDIRECT_DELAY_MS);
+  // Overlay: during the first check, or if the user arrived already logged in.
+  // A sign-in performed on this page never triggers it.
+  const showOverlay = $derived(!initialCheckDone || wasAlreadyLoggedIn);
 
-		// Clean up if the component unmounts or the state changes
-		return () => clearTimeout(timer);
-	});
+  $effect(() => {
+    if (!wasAlreadyLoggedIn) return;
+    const timer = setTimeout(() => goto(resolve('/')), REDIRECT_DELAY_MS);
+    return () => clearTimeout(timer);
+  });
 </script>
-{#if authCheck !== 'guest'}
+{#if showOverlay}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
 		role="dialog"
