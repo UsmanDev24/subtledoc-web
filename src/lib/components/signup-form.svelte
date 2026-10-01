@@ -8,6 +8,7 @@
   import { Eye, EyeOff, Loader } from "lucide-svelte";
   import { toast } from "svelte-sonner";
 	import { resolve } from "$app/paths";
+	import { goto } from "$app/navigation";
   
 
   let { class: className, ...restProps }: HTMLAttributes<HTMLFormElement> = $props();
@@ -38,17 +39,21 @@
 			isSubmitting = false
       return;
     }
-    const { error } = await emailSignUp({
-      name,
-      email,
-      password,
-    });
-
-    isSubmitting = false;
-
-    if (error) {
-      toast.error(error.message ?? "Couldn't create your account. Try again.");
-      return;
+    try {
+      const { error } = await emailSignUp({
+        name,
+        email,
+        password,
+      });
+      isSubmitting = false;
+      if (error) {
+        toast.error(error.message ?? "Couldn't create your account. Try again.");
+        return;
+      }
+      goto(resolve("/"))
+    } catch (error: any) {
+        isSubmitting = false
+       toast.error(error.message ?? "Couldn't create your account. Try again.")
     }
   }
 </script>
@@ -161,7 +166,7 @@
         Sign up with Google
       </Button>
       <Field.Description class="px-6 text-center">
-        Already have an account? <a href={resolve("/")}>Sign in</a>
+        Already have an account? <a href={resolve("/sign-in")}>Sign in</a>
       </Field.Description>
     </Field.Field>
   </Field.Group>
