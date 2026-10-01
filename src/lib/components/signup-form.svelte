@@ -138,7 +138,12 @@
 
     <Field.Field>
       <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Creating account..." : "Create Account"}
+        {#if isSubmitting}
+                <Loader class="mr-2 h-4 w-4 animate-spin" />
+                Creating Account...
+              {:else}
+                Create Accout
+              {/if}
       </Button>
     </Field.Field>
 
