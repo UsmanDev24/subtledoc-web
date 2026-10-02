@@ -57,10 +57,9 @@
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
 				return;
 			}
-			goto(resolve('/'));
+			goto(resolve("/sign-in"));
 		} catch (error: any) {
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
-		} finally {
 			isSubmitting = false;
 		}
 	}
