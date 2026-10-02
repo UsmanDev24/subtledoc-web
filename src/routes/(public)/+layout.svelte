@@ -23,7 +23,7 @@
 	let { children } = $props();
 </script>
 
-<div class="flex min-h-svh flex-col bg-background text-foreground">
+<div class="flex min-h-dvh flex-col bg-background text-foreground">
 	<!-- Page Content Container -->
 	<main class="flex-1">
 		{@render children?.()}
@@ -31,7 +31,7 @@
 
 	<!-- Global Footer -->
 	<footer class="border-t border-border bg-background/95">
-		<div class="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
+		<div class="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-20">
 			<div class="xl:grid xl:grid-cols-3 xl:gap-8">
 				<!-- Brand & Mission Column -->
 				<div class="space-y-4">
@@ -171,7 +171,7 @@
 			</div>
 
 			<!-- Bottom Bar -->
-			<p class="text-xs mt-4 text-muted-foreground">
+			<p class="text-xs mt-6 text-muted-foreground">
 				&copy; {currentYear} Docs App. Built by
 				<a
 					href="https://github.com/UsmanDev24"

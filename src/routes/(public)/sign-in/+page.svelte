@@ -81,8 +81,8 @@
 		</div>
 	</div>
 {/if}
-<div class="flex min-h-dvh flex-col items-center justify-center bg-muted/50 p-3 md:p-10 lg:p-16">
-	<div class="grid gap-0 rounded-2xl border border-border text-foreground lg:grid-cols-2">
+<div class="flex min-h-dvh flex-col items-center justify-center bg-muted/50 p-4 pb-6 md:p-10 lg:p-16">
+	<div class="grid gap-0 rounded-2xl lg:border border-border text-foreground lg:grid-cols-2">
 		<!-- Left Side: Welcome Back Panel -->
 		<div class="relative hidden flex-col justify-between overflow-hidden p-8 lg:flex lg:p-12">
 			<!-- Ambient Background Glow -->
