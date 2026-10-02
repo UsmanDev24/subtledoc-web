@@ -40,7 +40,6 @@
       }
     } catch (error: any) {
       toast.error(error.message ?? 'An unexpected error occurred');
-    } finally {
       isSubmitting = false;
     }
   }
