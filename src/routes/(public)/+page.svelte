@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button, buttonVariants } from '$lib/components/ui/button';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import Skeleton from '$lib/components/ui/skeleton/skeleton.svelte';
 	import {
 		Loader,
@@ -15,7 +16,8 @@
 		TriangleAlert,
 		ArrowRight,
 		Lock,
-		GitCompare
+		GitCompare,
+		User
 	} from 'lucide-svelte';
 	import { handleSignOut, deleteAccount } from '$lib/auth-client';
 	import { authState, isSessionLoading, sessionHintState } from '$lib/state.svelte';
@@ -84,43 +86,66 @@
 	<header
 		class="sticky top-0 z-40 w-full border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-8"
 	>
-		<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4">
+		<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 sm:gap-4">
 			<!-- Brand Logo -->
-			<a href={resolve('/')} class="flex items-center gap-2.5 font-semibold text-foreground">
+			<a href={resolve('/')} class="flex shrink-0 items-center gap-2 font-semibold text-foreground">
 				<div
 					class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs"
 				>
 					<GalleryVerticalEnd class="size-4" />
 				</div>
-				<span class="text-lg font-bold tracking-tight">Docs App</span>
+				<span class="text-base font-bold tracking-tight sm:text-lg">Docs App</span>
 			</a>
 
 			<!-- Header Actions -->
 			<div class="flex items-center gap-2 sm:gap-3">
 				{#if isSessionLoading()}
-					<Skeleton class="h-9 w-24 rounded-lg" />
-					<Skeleton class="h-9 w-24 rounded-lg" />
+					<Skeleton class="h-9 w-20 rounded-lg sm:w-24" />
+					<Skeleton class="h-9 w-9 rounded-full sm:w-24 sm:rounded-lg" />
 				{:else if isAuthenticated}
+					<!-- Dashboard Button -->
 					<a
 						href={resolve('/dashboard')}
 						class={buttonVariants({ variant: 'outline', size: 'sm' })}
 					>
-						<LayoutDashboard class="mr-2 size-4" />
-						Dashboard
+						<LayoutDashboard class="size-4 sm:mr-2" />
+						<span class="inline">Dashboard</span>
 					</a>
-					<Button
-						variant="ghost"
-						size="sm"
-						class="text-muted-foreground hover:text-foreground"
-						onclick={() => (showLogoutModal = true)}
-					>
-						<LogOut class="mr-1.5 size-4" />
-						Sign Out
-					</Button>
+
+					<!-- User Options Dropdown -->
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger
+							class={buttonVariants({ variant: "outline", size: "icon" }) + ' rounded-full'}
+						>
+							<User class="size-4" />
+							<span class="sr-only">Toggle user menu</span>
+						</DropdownMenu.Trigger>
+
+						<DropdownMenu.Content align="end" class="w-48">
+							<DropdownMenu.Label class="font-normal text-muted-foreground">
+								Account
+							</DropdownMenu.Label>
+
+							<!-- Sign Out Trigger -->
+							<DropdownMenu.Item
+								class="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+								onclick={() => {
+									// TODO: Add any custom click handler before opening modal if needed
+									showLogoutModal = true;
+								}}
+							>
+								<LogOut class="mr-2 size-4" />
+								Sign Out
+							</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
 				{:else}
+					<!-- Sign In Link -->
 					<a href={resolve('/sign-in')} class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
 						Sign In
 					</a>
+
+					<!-- Get Started CTA (Always visible) -->
 					<a href={resolve('/sign-up')} class={buttonVariants({ variant: 'default', size: 'sm' })}>
 						Get Started
 					</a>
