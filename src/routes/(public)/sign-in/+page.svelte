@@ -81,8 +81,8 @@
 		</div>
 	</div>
 {/if}
-<div class="flex min-h-svh flex-col items-center justify-center bg-muted/50 p-3 md:p-10 lg:p-16">
-	<div class="grid min-h-dvh gap-0 rounded-2xl border border-border text-foreground lg:grid-cols-2">
+<div class="flex min-h-dvh flex-col items-center justify-center bg-muted/50 p-3 md:p-10 lg:p-16">
+	<div class="grid gap-0 rounded-2xl border border-border text-foreground lg:grid-cols-2">
 		<!-- Left Side: Welcome Back Panel -->
 		<div class="relative hidden flex-col justify-between overflow-hidden p-8 lg:flex lg:p-12">
 			<!-- Ambient Background Glow -->
@@ -119,7 +119,7 @@
 						Welcome back.
 					</h1>
 					<p class="text-sm leading-relaxed text-muted-foreground">
-						Your notes, ideas, and projects are right where you left them, waiting for you to pick
+						Your documents, ideas, and projects are right where you left them, waiting for you to pick
 						things back up.
 					</p>
 				</div>
@@ -169,19 +169,20 @@
 
 		<!-- Right Side: Auth Form Container -->
 		<div
-			class=" flex flex-col justify-between rounded-2xl bg-background p-4 sm:p-8 lg:rounded-l-none lg:p-10"
+			class="my-auto flex flex-col justify-between rounded-2xl bg-background p-4 sm:p-8 lg:rounded-l-none lg:p-10"
 		>
 			<!-- Mobile Logo Header -->
 			<div class="flex justify-center pb-6 lg:hidden">
 				<a href={resolve('/')} class="flex items-center gap-2 font-semibold text-foreground">
-					<div class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+					<div
+						class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground"
+					>
 						<GalleryVerticalEndIcon class="size-4" />
 					</div>
 					<span>Docs App</span>
 				</a>
 			</div>
 
-			<!-- Login Form Wrapper -->
 			<div class="mx-auto w-full max-w-md">
 				<SignInForm />
 			</div>
