@@ -20,7 +20,7 @@
 		User
 	} from 'lucide-svelte';
 	import { handleSignOut, deleteAccount } from '$lib/modules/auth/auth-client';
-	import { authState, isSessionLoading, sessionHintState } from '$lib/state.svelte';
+	import { authState, isSessionLoading, sessionHintState } from '$lib/modules/auth/auth-state.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';

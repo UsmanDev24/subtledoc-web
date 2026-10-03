@@ -8,7 +8,7 @@
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import SignupForm from '$lib/modules/auth/components/signup-form.svelte';
 	import { resolve } from '$app/paths';
-	import { authState } from '$lib/state.svelte';
+	import { authState } from '$lib/modules/auth/auth-state.svelte';
 	import { goto } from '$app/navigation';
 
 	const REDIRECT_DELAY_MS = 2000;

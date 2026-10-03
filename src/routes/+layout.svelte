@@ -4,7 +4,7 @@
   import { Toaster } from "$lib/components/ui/sonner/index.js";
   import { onMount } from 'svelte';
 	import { authClient } from '$lib/modules/auth/auth-client';
-	import { authState, initSessionHint, updateSessionHint } from '$lib/state.svelte';
+	import { authState, initSessionHint, updateSessionHint } from '$lib/modules/auth/auth-state.svelte';
 	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
 	onMount(() => {
 		initSessionHint();
