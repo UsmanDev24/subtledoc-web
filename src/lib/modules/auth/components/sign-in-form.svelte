@@ -143,7 +143,7 @@
               {#if isGoogleLoading}
                 <Loader class="h-4 w-4 animate-spin" />
               {:else}
-                <img class="h-4 w-4" src="/google.svg" alt="Google Logo" />
+                <img class="h-4 w-4" src="/assets/images/google.svg" alt="Google Logo" />
               {/if}
               Continue with Google
             </Button>
