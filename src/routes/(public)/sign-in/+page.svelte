@@ -4,7 +4,7 @@
 	import LockKeyholeIcon from '@lucide/svelte/icons/lock-keyhole';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
 
-	import SignInForm from '$lib/components/sign-in-form.svelte';
+	import SignInForm from '$lib/modules/auth/components/sign-in-form.svelte';
 	import { resolve } from '$app/paths';
 	import Loader2Icon from '@lucide/svelte/icons/loader-2';
 	import { authState } from '$lib/state.svelte';

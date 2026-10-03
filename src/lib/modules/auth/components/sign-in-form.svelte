@@ -12,7 +12,7 @@
   import { Input } from '$lib/components/ui/input/index.js';
   import { cn } from '$lib/utils.js';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { googleSignUp, emailSignIn } from '$lib/auth-client';
+  import { googleSignUp, emailSignIn } from '$lib/modules/auth/auth-client';
   import { Loader, Eye, EyeOff } from 'lucide-svelte';
   import { toast } from 'svelte-sonner';
   import { resolve } from '$app/paths';

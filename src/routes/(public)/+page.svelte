@@ -19,7 +19,7 @@
 		GitCompare,
 		User
 	} from 'lucide-svelte';
-	import { handleSignOut, deleteAccount } from '$lib/auth-client';
+	import { handleSignOut, deleteAccount } from '$lib/modules/auth/auth-client';
 	import { authState, isSessionLoading, sessionHintState } from '$lib/state.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -27,7 +27,7 @@
 
 	// --- Session & State ---
 	const sessionData = $derived(authState.sessionStore);
-	const isAuthenticated = $derived(!!sessionData?.data?.user?.name);
+	const isAuthenticated = $derived(!!sessionData?.data?.user?.id);
 	const userName = $derived(sessionData?.data?.user?.name ?? 'User');
 
 	// Popup confirmation states
