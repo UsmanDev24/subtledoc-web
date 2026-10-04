@@ -13,7 +13,7 @@
     Trash2,
     Check,
     X,
-    Loader
+    LoaderCircle
   } from "lucide-svelte";
   import { page } from "$app/state";
   import { authClient } from "../modules/auth/auth-client";
@@ -235,7 +235,7 @@
                   title="Save Tag"
                 >
                   {#if isCreatingLoading}
-                    <Loader class="size-3.5 animate-spin" />
+                    <LoaderCircle class="size-3.5 animate-spin" />
                   {:else}
                     <Check class="size-3.5" />
                   {/if}
@@ -283,7 +283,7 @@
                       title="Save"
                     >
                       {#if isRenamingLoading}
-                        <Loader class="size-3.5 animate-spin" />
+                        <LoaderCircle class="size-3.5 animate-spin" />
                       {:else}
                         <Check class="size-3.5" />
                       {/if}
@@ -309,7 +309,7 @@
                     {#snippet child({ props })}
                       <a href={`/tags/${tag.id}`} {...props}>
                         {#if deletingTagId === tag.id}
-                          <Loader class="size-4 shrink-0 animate-spin text-muted-foreground" />
+                          <LoaderCircle class="size-4 shrink-0 animate-spin text-muted-foreground" />
                         {:else}
                           <Tag class="size-4 shrink-0 text-muted-foreground" />
                         {/if}
@@ -401,7 +401,7 @@
           >
             <DropdownMenu.Item
               onclick={handleSignOut}
-              class="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+              class="cursor-pointer text-destructive focus:bg-destructive/80 focus:text-destructive"
             >
               <LogOut class="mr-2 size-4" />
               <span>Sign out</span>
