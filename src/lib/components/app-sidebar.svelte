@@ -12,7 +12,8 @@
     Pencil,
     Trash2,
     Check,
-    X
+    X,
+    Loader
   } from "lucide-svelte";
   import { page } from "$app/state";
   import { authClient } from "../modules/auth/auth-client";
@@ -46,7 +47,7 @@
   // Tag list matching the store
   const tagsList: TagItem[] = $derived.by(() => {
     const tags = tagsStore.tags;
-    const error = tagsStore.error
+    const error = tagsStore.error;
     if (error) {
       toast.error(error);
       return [];
@@ -75,6 +76,11 @@
   let editingTagId = $state<string | null>(null);
   let editingTagName = $state("");
 
+  // Loading States for round-trip feedback
+  let isCreatingLoading = $state(false);
+  let isRenamingLoading = $state(false);
+  let deletingTagId = $state<string | null>(null);
+
   // Handlers for Tag Creation UI
   function startCreatingTag() {
     isCreatingTag = true;
@@ -82,14 +88,17 @@
   }
 
   function cancelCreatingTag() {
+    if (isCreatingLoading) return;
     isCreatingTag = false;
     newTagName = "";
   }
 
   async function submitCreateTag() {
-    if (!newTagName.trim()) return;
+    if (!newTagName.trim() || isCreatingLoading) return;
 
+    isCreatingLoading = true;
     await handleCreateTag(newTagName.trim());
+    isCreatingLoading = false;
 
     isCreatingTag = false;
     newTagName = "";
@@ -102,14 +111,17 @@
   }
 
   function cancelEditingTag() {
+    if (isRenamingLoading) return;
     editingTagId = null;
     editingTagName = "";
   }
 
   async function submitRenameTag(tagId: string) {
-    if (!editingTagName.trim()) return;
+    if (!editingTagName.trim() || isRenamingLoading) return;
 
+    isRenamingLoading = true;
     await handleRenameTag(tagId, editingTagName.trim());
+    isRenamingLoading = false;
 
     editingTagId = null;
     editingTagName = "";
@@ -131,10 +143,12 @@
   }
 
   async function handleDeleteTag(tag: TagItem) {
+    deletingTagId = tag.id;
     const data = await tagsStore.delete(tag.id);
     if (data instanceof Error) {
       toast.error(data.message);
-    }
+    } 
+    deletingTagId = null;
   }
 
   async function handleSignOut() {
@@ -191,7 +205,7 @@
     <!-- Section 2: Tags Group -->
     <Sidebar.Group>
       <Sidebar.GroupLabel>Tags</Sidebar.GroupLabel>
-      <Sidebar.GroupAction title="Create Tag" onclick={startCreatingTag}>
+      <Sidebar.GroupAction title="Create Tag" onclick={startCreatingTag} disabled={isCreatingTag}>
         <Plus class="size-4" />
         <span class="sr-only">Create Tag</span>
       </Sidebar.GroupAction>
@@ -205,26 +219,32 @@
                 onsubmit={(e) => { e.preventDefault(); submitCreateTag(); }}
                 class="flex items-center gap-1.5 w-full"
               >
-                <Tag class="size-4 shrink-0" />
+                <Tag class="size-4 shrink-0 text-muted-foreground" />
                 <input
                   type="text"
                   bind:value={newTagName}
                   placeholder="New tag..."
-                  class="h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  
+                  disabled={isCreatingLoading}
+                  class="h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
                   onkeydown={(e) => { if (e.key === "Escape") cancelCreatingTag(); }}
                 />
                 <button
                   type="submit"
-                  class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                  disabled={isCreatingLoading || !newTagName.trim()}
+                  class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                   title="Save Tag"
                 >
-                  <Check class="size-3.5" />
+                  {#if isCreatingLoading}
+                    <Loader class="size-3.5 animate-spin" />
+                  {:else}
+                    <Check class="size-3.5" />
+                  {/if}
                 </button>
                 <button
                   type="button"
+                  disabled={isCreatingLoading}
                   onclick={cancelCreatingTag}
-                  class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
                   title="Cancel"
                 >
                   <X class="size-3.5" />
@@ -235,7 +255,7 @@
 
           {#if tagsList.length === 0 && !isCreatingTag}
             <Sidebar.MenuItem>
-              <div class="px-2 py-1.5 text-sm  text-muted-foreground">
+              <div class="px-2 py-1.5 text-sm text-muted-foreground">
                 No tags created yet
               </div>
             </Sidebar.MenuItem>
@@ -252,21 +272,27 @@
                     <input
                       type="text"
                       bind:value={editingTagName}
-                      class="h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                      
+                      disabled={isRenamingLoading}
+                      class="h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
                       onkeydown={(e) => { if (e.key === "Escape") cancelEditingTag(); }}
                     />
                     <button
                       type="submit"
-                      class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                      disabled={isRenamingLoading || !editingTagName.trim()}
+                      class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                       title="Save"
                     >
-                      <Check class="size-3.5" />
+                      {#if isRenamingLoading}
+                        <Loader class="size-3.5 animate-spin" />
+                      {:else}
+                        <Check class="size-3.5" />
+                      {/if}
                     </button>
                     <button
                       type="button"
+                      disabled={isRenamingLoading}
                       onclick={cancelEditingTag}
-                      class="flex size-6 shrink-0 items-center justify-center rounded-md text-destructive hover:bg-destructive/10"
+                      class="flex size-6 shrink-0 items-center justify-center rounded-md text-destructive hover:bg-destructive/10 disabled:pointer-events-none disabled:opacity-50"
                       title="Cancel"
                     >
                       <X class="size-3.5" />
@@ -275,54 +301,60 @@
                 </Sidebar.MenuItem>
               {:else}
                 <!-- Default Tag Menu Item -->
-                <Sidebar.MenuItem class="group/tag">
+                <Sidebar.MenuItem class="group/tag {deletingTagId === tag.id ? 'opacity-60 pointer-events-none' : ''}">
                   <Sidebar.MenuButton
                     isActive={page.url.pathname === `/tags/${tag.id}`}
                     tooltipContent={tag.name}
                   >
                     {#snippet child({ props })}
                       <a href={`/tags/${tag.id}`} {...props}>
-                        <Tag class="size-4 shrink-0 text-muted-foreground" />
+                        {#if deletingTagId === tag.id}
+                          <Loader class="size-4 shrink-0 animate-spin text-muted-foreground" />
+                        {:else}
+                          <Tag class="size-4 shrink-0 text-muted-foreground" />
+                        {/if}
                         <span class="truncate">{tag.name}</span>
                       </a>
                     {/snippet}
                   </Sidebar.MenuButton>
 
-                  <DropdownMenu.Root>
-                    <DropdownMenu.Trigger>
-                      {#snippet child({ props })}
-                        <Sidebar.MenuAction {...props} showOnHover>
-                          <Ellipsis class="size-4" />
-                          <span class="sr-only">Tag options</span>
-                        </Sidebar.MenuAction>
-                      {/snippet}
-                    </DropdownMenu.Trigger>
+                  {#if deletingTagId !== tag.id}
+                    <DropdownMenu.Root>
+                      <DropdownMenu.Trigger>
+                        {#snippet child({ props })}
+                          <Sidebar.MenuAction {...props} showOnHover>
+                            <Ellipsis class="size-4" />
+                            <span class="sr-only">Tag options</span>
+                          </Sidebar.MenuAction>
+                        {/snippet}
+                      </DropdownMenu.Trigger>
 
-                    <DropdownMenu.Content
-                      side="right"
-                      align="start"
-                      class="w-40 rounded-lg"
-                    >
-                      <!-- Triggers inline edit mode -->
-                      <DropdownMenu.Item
-                        onclick={() => startEditingTag(tag)}
-                        class="cursor-pointer"
+                      <DropdownMenu.Content
+                        side="right"
+                        align="start"
+                        class="w-40 rounded-lg"
                       >
-                        <Pencil class="mr-2 size-4" />
-                        <span>Rename</span>
-                      </DropdownMenu.Item>
+                        <!-- Triggers inline edit mode -->
+                        <DropdownMenu.Item
+                          onclick={() => startEditingTag(tag)}
+                          class="cursor-pointer"
+                        >
+                          <Pencil class="mr-2 size-4" />
+                          <span>Rename</span>
+                        </DropdownMenu.Item>
 
-                      <DropdownMenu.Separator />
+                        <DropdownMenu.Separator />
 
-                      <DropdownMenu.Item
-                        onclick={() => handleDeleteTag(tag)}
-                        class="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
-                      >
-                        <Trash2 class="mr-2 size-4" />
-                        <span>Delete tag</span>
-                      </DropdownMenu.Item>
-                    </DropdownMenu.Content>
-                  </DropdownMenu.Root>
+                        <DropdownMenu.Item
+                          onclick={() => handleDeleteTag(tag)}
+                          class="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+                        >
+                          <Trash2 class="mr-2 size-4" />
+                          <span>Delete tag</span>
+                        </DropdownMenu.Item>
+                      </DropdownMenu.Content>
+                    </DropdownMenu.Root>
+                  {/if}
                 </Sidebar.MenuItem>
               {/if}
             {/each}
