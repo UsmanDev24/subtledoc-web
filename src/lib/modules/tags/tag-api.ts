@@ -1,5 +1,5 @@
 import { safeFetch } from '$lib/utils';
-import { type Tag } from './tag-types';
+import { type Tag, type TagWithDocsIds } from './tag-types';
 
 export async function createTag(name: string, authorId: string = '') {
 	const [error, data] = await safeFetch<Tag>(`${import.meta.env.VITE_API_URL}/api/v1/tags`, {
@@ -40,6 +40,15 @@ export async function renameTag(tagId: string, name: string, authorId: string = 
 
 export async function getTags() {
 	const [error, data] = await safeFetch<Tag[]>(`${import.meta.env.VITE_API_URL}/api/v1/tags`, {
+		credentials: 'include',
+		method: 'GET'
+	});
+	if (error) return error;
+	return data
+}
+
+export async function getTagWithDocIds(tagId: string) {
+	const [error, data] = await safeFetch<TagWithDocsIds>(`${import.meta.env.VITE_API_URL}/api/v1/tags/${tagId}/doc-ids`, {
 		credentials: 'include',
 		method: 'GET'
 	});
