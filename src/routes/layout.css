@@ -3,9 +3,12 @@
 @import 'shadcn-svelte/tailwind.css';
 @import '@fontsource-variable/figtree';
 
+
 @custom-variant dark (&:is(.dark *));
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+@plugin '@egoist/tailwindcss-icons';
+
 
 :root {
 	/* Canvas & Base Text (Shifted for higher contrast: brighter background, deeper text) */
@@ -137,5 +140,7 @@
 	}
 	html {
 		@apply font-sans;
+		-webkit-text-size-adjust: 100%; /* Fixes iOS Safari */
+		text-size-adjust: 100%;
 	}
 }
