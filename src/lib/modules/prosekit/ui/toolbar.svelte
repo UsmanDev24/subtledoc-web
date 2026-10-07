@@ -31,6 +31,7 @@
 
   interface Props {
     uploader?: Uploader<string>;
+    className?: string;
   }
 
   const props: Props = $props();
@@ -184,7 +185,7 @@
 </script>
 
 <div
-  class="z-2 box-border flex flex-wrap items-center gap-1 border-t-0 border-r-0 border-b border-l-0 border-solid border-gray-200 p-2 dark:border-gray-800"
+  class={props.className}
 >
   {#if $items.undo}
     <Button
