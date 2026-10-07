@@ -24,7 +24,7 @@ export async function createDoc(input: DocInput) {
 
 export async function updateDoc({ backup, input }: { backup: boolean; input: DocUpdateInput }) {
 	const [error, data] = await safeFetch<DocComplete>(
-		`${API_URL}/api/v1/docs/${input.id}/?backup=${backup}`,
+		`${API_URL}/api/v1/docs/${input.id}?backup=${backup}`,
 		{
 			method: 'PATCH',
 			credentials: 'include',
@@ -41,7 +41,7 @@ export async function updateDoc({ backup, input }: { backup: boolean; input: Doc
 
 export async function restoreSnap(docId: string, snapId: string, backup: boolean) {
 	const [error, data] = await safeFetch<DocComplete>(
-		`${API_URL}/api/v1/docs/${docId}/snaps/${snapId}/restore/?backup=${backup}`,
+		`${API_URL}/api/v1/docs/${docId}/snaps/${snapId}/restore?backup=${backup}`,
 		{
 			credentials: 'include',
 			method: 'POST'
