@@ -2,7 +2,6 @@
   import 'prosekit/basic/style.css';
   import 'prosekit/basic/typography.css';
 
-  import { tick } from 'svelte';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { toast } from 'svelte-sonner';
@@ -18,31 +17,20 @@
   import type { DocInput, DocUpdateInput } from '../doc-types';
 
   import { Button } from '$lib/components/ui/button/index.js';
+  import { Input } from '$lib/components/ui/input/index.js';
+  import { Label } from '$lib/components/ui/label/index.js';
   import { Switch } from '$lib/components/ui/switch/index.js';
+  import * as Dialog from '$lib/components/ui/dialog/index.js';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-  import {
-    Trash,
-    Save,
-    X,
-    Ellipsis,
-    Camera,
-    MessageSquarePlus,
-    LoaderCircle
-  } from '@lucide/svelte';
+  import { Trash, Save, X, Ellipsis, Camera, LoaderCircle } from '@lucide/svelte';
 
   interface Props {
     documentId?: string;
     initialTitle?: string;
     initialContent?: string;
-    initialRemark?: string;
   }
 
-  let {
-    documentId = undefined,
-    initialTitle = '',
-    initialContent = '<p></p>',
-    initialRemark = ''
-  }: Props = $props();
+  let { documentId = undefined, initialTitle = '', initialContent = '<p></p>' }: Props = $props();
 
   const isEditing = $derived(documentId !== undefined);
   const user = $derived(authState.sessionStore?.data?.user);
@@ -56,11 +44,14 @@
 
   // Form state
   let title = $derived(initialTitle);
-  let remark = $derived(initialRemark);
-  let showRemark = $state(!!initialRemark.trim());
+  let remark = $state(''); // a remark describes *this* save, so it always starts empty
+  let createBackup = $state(true);
+  let saveDialogOpen = $state(false);
   let isSaving = $state(false);
   let isDeleting = $state(false);
-  let createBackup = $state(true);
+
+  const remarkRequired = $derived(createBackup);
+  const canConfirm = $derived(!isSaving && (!remarkRequired || remark.trim().length > 0));
 
   const toolbarClass =
     'flex flex-nowrap items-center gap-1 overflow-x-auto p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
@@ -70,21 +61,16 @@
     return plain.length > maxLength ? plain.slice(0, maxLength).trimEnd() + '…' : plain;
   }
 
-  async function toggleRemark() {
-    showRemark = !showRemark;
-    if (showRemark) {
-      await tick();
-      document.getElementById('remark')?.focus();
-    }
-  }
-
   function handleCancel() {
     if (isEditing) goto(resolve(`/documents/${documentId}`));
     else history.back();
   }
 
-  async function handleSave() {
+  /** Entry point for the Save button and Ctrl/Cmd+S. */
+  function handleSaveClick() {
     if (isSaving) return;
+    if (saveDialogOpen) return confirmSave();
+
     if (!title.trim()) {
       toast.error('Give your document a title first.');
       return;
@@ -94,13 +80,25 @@
       return;
     }
 
+    // New documents save straight away; edits go through the remark dialog.
+    if (isEditing) saveDialogOpen = true;
+    else void persist();
+  }
+
+  function confirmSave() {
+    if (!canConfirm) return;
+    void persist();
+  }
+
+  async function persist() {
+    if (!user) return;
     isSaving = true;
 
     const base = {
       title: title.trim(),
       content: editor.getDocHTML(),
       preview: generatePreview(editor.view.state.doc.textContent),
-      remark: remark.trim() || undefined,
+      remark: isEditing ? remark.trim() || undefined : undefined,
       authorId: user.id
     };
 
@@ -112,9 +110,10 @@
 
     if (result instanceof Error) {
       toast.error(result.message || "Couldn't save the document. Try again.");
-      return;
+      return; // dialog (if open) stays open so nothing typed is lost
     }
 
+    saveDialogOpen = false;
     toast.success(
       isEditing
         ? createBackup
@@ -145,7 +144,7 @@
   function handleWindowKeydown(e: KeyboardEvent) {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      handleSave();
+      handleSaveClick();
     }
   }
 </script>
@@ -163,21 +162,7 @@
           </Button>
         {/snippet}
       </DropdownMenu.Trigger>
-      <DropdownMenu.Content align="end" class="w-56">
-        <DropdownMenu.Item
-          class="justify-between gap-2"
-          onSelect={(e) => {
-            e.preventDefault(); // keep the menu open while toggling
-            createBackup = !createBackup;
-          }}
-        >
-          <span class="flex items-center gap-2">
-            <Camera class="h-4 w-4" />
-            Save a snapshot
-          </span>
-          <Switch checked={createBackup} class="pointer-events-none" tabindex={-1} />
-        </DropdownMenu.Item>
-        <DropdownMenu.Separator />
+      <DropdownMenu.Content align="end" class="w-44">
         <DropdownMenu.Item
           class="gap-2 text-destructive focus:text-destructive"
           onclick={handleDelete}
@@ -192,8 +177,8 @@
 {/snippet}
 
 {#snippet saveButton()}
-  <Button size="sm" class="h-8 gap-1.5" onclick={handleSave} disabled={isSaving}>
-    {#if isSaving}
+  <Button size="sm" class="h-8 gap-1.5" onclick={handleSaveClick} disabled={isSaving}>
+    {#if isSaving && !saveDialogOpen}
       <LoaderCircle class="h-4 w-4 animate-spin" />
       Saving...
     {:else}
@@ -204,9 +189,7 @@
 {/snippet}
 
 <!-- ───────────── Top bar ───────────── -->
-<header
-  class="sticky top-0 z-50 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}"
->
+<header class="sticky top-0 z-50 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}">
   {#if windowSize.isMobile}
     <!-- Mobile: [×]  status ............ [⋯] [Save] -->
     <div class="flex h-full items-center gap-1 px-2">
@@ -221,8 +204,8 @@
       {@render saveButton()}
     </div>
   {:else}
-    <!-- Desktop: same column as the editor. [Title ........] [Add remark] [⋯] [Cancel] [Save] -->
-    <div class="mx-auto flex h-full w-full max-w-4xl items-center gap-2 px-4 sm:px-6">
+    <!-- Desktop: same column as the editor. [Title ........] [⋯] [Cancel] [Save] -->
+    <div class="mx-auto flex h-full w-full max-w-3xl items-center gap-2 px-4 sm:px-6">
       <input
         type="text"
         bind:value={title}
@@ -230,20 +213,7 @@
         aria-label="Title"
         class="bare-input min-w-0 flex-1 truncate bg-transparent p-0 text-xl font-semibold tracking-tight placeholder:text-muted-foreground/40"
       />
-
-      <Button
-        variant={showRemark ? 'secondary' : 'ghost'}
-        size="sm"
-        class="h-8 shrink-0 gap-1.5 text-muted-foreground"
-        aria-pressed={showRemark}
-        onclick={toggleRemark}
-      >
-        <MessageSquarePlus class="h-4 w-4" />
-        {remark.trim() ? 'Remark' : 'Add remark'}
-      </Button>
-
       {@render optionsMenu()}
-
       <Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={handleCancel}>Cancel</Button>
       {@render saveButton()}
     </div>
@@ -254,7 +224,7 @@
   <!-- Desktop toolbar: one clean divider line under the whole top area -->
   {#if !windowSize.isMobile}
     <div class="sticky top-14 z-40 border-b bg-background">
-      <div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
+      <div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
         <div class="-mx-1.5">
           <Toolbar className={toolbarClass} />
         </div>
@@ -263,52 +233,24 @@
   {/if}
 
   <main
-    class="mx-auto flex w-full max-w-4xl flex-col px-4 sm:px-6 {windowSize.isMobile
-      ? 'pt-4 pb-28'
-      : 'pt-4 pb-24'}"
+    class="mx-auto flex w-full max-w-3xl flex-col px-4 sm:px-6 {windowSize.isMobile
+      ? 'pt-2 pb-28'
+      : 'pt-2 pb-24'}"
   >
     {#if windowSize.isMobile}
-      <!-- Mobile: title right under the top bar, then the remark link -->
+      <!-- Mobile: title right under the top bar (desktop has it in the top bar) -->
       <input
         type="text"
         bind:value={title}
         placeholder="Untitled document"
         aria-label="Title"
-        class="bare-input w-full bg-transparent p-0 text-3xl font-bold tracking-tight placeholder:text-muted-foreground/40"
-      />
-
-      {#if !showRemark}
-        <button
-          type="button"
-          onclick={toggleRemark}
-          class="mt-2 inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <MessageSquarePlus class="size-3.5" />
-          Add remark
-        </button>
-      {/if}
-    {/if}
-
-    <!-- Remark input (revealed on demand, desktop + mobile) -->
-    {#if showRemark}
-      <input
-        id="remark"
-        type="text"
-        bind:value={remark}
-        placeholder="Revision note, e.g. fixed typos, added conclusion…"
-        aria-label="Remark"
-        class="bare-input w-full rounded-md bg-muted/50 px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground/60 focus:bg-muted {windowSize.isMobile
-          ? 'mt-1'
-          : ''}"
+        class="bare-input mb-4 w-full bg-transparent p-0 text-3xl font-bold tracking-tight placeholder:text-muted-foreground/40"
       />
     {/if}
 
     <!-- Editor: no card, no border. Clicking empty space focuses it. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div
-      class="min-h-[60vh] cursor-text {showRemark || windowSize.isMobile ? 'mt-2' : ''}"
-      onclick={() => editor.focus()}
-    >
+    <div class="min-h-[60vh] cursor-text" onclick={() => editor.focus()}>
       <div
         {@attach editor.mount}
         class="prose dark:prose-invert max-w-none min-h-[50vh] outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
@@ -317,7 +259,7 @@
   </main>
 
   <!-- Mobile toolbar: fixed to the bottom, lifted above the touch keyboard -->
-  {#if windowSize.isMobile}
+  {#if windowSize.isMobile && !saveDialogOpen}
     <!-- mousedown preventDefault keeps editor focus so the keyboard stays open -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
@@ -331,6 +273,74 @@
     </div>
   {/if}
 </ProseKit>
+
+<!-- ───────────── Save dialog (edits only) ───────────── -->
+<Dialog.Root bind:open={saveDialogOpen}>
+  <Dialog.Content class="sm:max-w-md">
+    <form
+      class="flex flex-col gap-5"
+      onsubmit={(e) => {
+        e.preventDefault();
+        confirmSave();
+      }}
+    >
+      <Dialog.Header>
+        <Dialog.Title>Save changes</Dialog.Title>
+        <Dialog.Description>Describe what changed in this revision.</Dialog.Description>
+      </Dialog.Header>
+
+      <div class="space-y-2">
+        <Label for="remark" class="flex items-center gap-1.5">
+          Remark
+          <span class="text-xs font-normal text-muted-foreground">
+            {remarkRequired ? '(required)' : '(optional)'}
+          </span>
+        </Label>
+        <Input
+          id="remark"
+          bind:value={remark}
+          placeholder="e.g. Updated section 2, fixed typos…"
+          autocomplete="off"
+        />
+      </div>
+
+      <label
+        class="flex cursor-pointer select-none items-center justify-between gap-3 rounded-md border p-3"
+      >
+        <span class="flex items-center gap-2.5">
+          <Camera class="h-4 w-4 text" />
+          <span class="flex flex-col">
+            <span class="text-sm font-medium">Save a snapshot</span>
+            <span class="text-sm hidden lg:inline text-muted-foreground">
+              Keeps this version in the history.
+            </span>
+          </span>
+        </span>
+        <Switch bind:checked={createBackup} />
+      </label>
+
+      <Dialog.Footer class="gap-2 sm:gap-0">
+        <Button
+          type="button"
+          variant="ghost"
+          onclick={() => (saveDialogOpen = false)}
+          disabled={isSaving}
+        >
+          Cancel
+        </Button>
+        <Button type="submit" class="gap-1.5" disabled={!canConfirm}>
+          {#if isSaving}
+            <LoaderCircle class="h-4 w-4 animate-spin" />
+            Saving...
+          {:else}
+            <Save class="h-4 w-4" />
+            Save
+          {/if}
+        </Button>
+      </Dialog.Footer>
+    </form>
+  </Dialog.Content>
+</Dialog.Root>
 
 <style>
   /* Borderless inputs with no focus ring. Scoped CSS beats global base styles
