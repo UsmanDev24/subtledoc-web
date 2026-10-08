@@ -8,27 +8,38 @@
 	import { Loader } from 'lucide-svelte';
 
 	let { children } = $props();
-	
-  const isAuthenticated = $derived(!!authState.sessionStore?.data?.user?.id);
-  const user = $derived(authState.sessionStore?.data?.user)
+
+	const isAuthenticated = $derived(!!authState.sessionStore?.data?.user?.id);
+	const user = $derived(authState.sessionStore?.data?.user);
+
+	const routeId = $derived(page.route.id);
+
+	const hideSidebar = $derived(
+		routeId === '/(app)/documents/new' || routeId === '/(app)/documents/[id]/edit'
+	);
+
 	$effect(() => {
 		if (!isAuthenticated && !sessionHintState.exists) {
 			goto(resolve('/'));
 		}
 	});
 </script>
-{#if !isAuthenticated} 
-  <div class=" flex flex-col h-dvh justify-center items-center">
-    <Loader class="animate-spin h-8"></Loader>
-  </div>
-{:else}
-<Sidebar.Provider>
-    <AppSidebar {user} />
-    <Sidebar.Inset>
-      <main class="flex flex-1 flex-col gap-4">
-        {@render children?.()}
-      </main>
-    </Sidebar.Inset>
-  </Sidebar.Provider>
 
+{#if !isAuthenticated}
+	<div class="flex h-dvh w-full items-center justify-center">
+		<Loader class="h-8 w-8 animate-spin" />
+	</div>
+{:else if hideSidebar}
+	<main class="flex min-h-dvh flex-1 flex-col gap-4">
+		{@render children?.()}
+	</main>
+{:else}
+	<Sidebar.Provider>
+		<AppSidebar {user} />
+		<Sidebar.Inset>
+			<main class="flex flex-1 flex-col gap-4">
+				{@render children?.()}
+			</main>
+		</Sidebar.Inset>
+	</Sidebar.Provider>
 {/if}
