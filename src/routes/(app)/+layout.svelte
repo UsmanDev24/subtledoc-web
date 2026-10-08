@@ -1,20 +1,21 @@
 <script lang="ts">
-	import { goto } from "$app/navigation";
-	import { authState } from "$lib/modules/auth/auth-state.svelte";
-	import { Loader } from "lucide-svelte";
-	import { resolve } from "$app/paths";
-  import * as Sidebar from "$lib/components/ui/sidebar/index.js";
-  
-  import AppSidebar from "$lib/components/app-sidebar.svelte";
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import AppSidebar from '$lib/components/app-sidebar.svelte';
+	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
+	import { authState, sessionHintState } from '$lib/modules/auth/auth-state.svelte';
+	import { Loader } from 'lucide-svelte';
+
+	let { children } = $props();
 	
   const isAuthenticated = $derived(!!authState.sessionStore?.data?.user?.id);
   const user = $derived(authState.sessionStore?.data?.user)
-  $effect(() => {
-    if (!isAuthenticated) {
-      goto(resolve("/"))
-    }
-  })
-	let { children } = $props();
+	$effect(() => {
+		if (!isAuthenticated && !sessionHintState.exists) {
+			goto(resolve('/'));
+		}
+	});
 </script>
 {#if !isAuthenticated} 
   <div class=" flex flex-col h-dvh justify-center items-center">
