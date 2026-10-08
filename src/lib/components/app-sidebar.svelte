@@ -55,10 +55,6 @@
     return tags;
   });
 
-  $effect(() => {
-    if (!tagsStore.isLoaded) tagsStore.load();
-  });
-
   function initials(name: string) {
     if (!name) return "U";
     return name

@@ -5,7 +5,9 @@
 	import AppSidebar from '$lib/components/app-sidebar.svelte';
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import { authState, sessionHintState } from '$lib/modules/auth/auth-state.svelte';
+	import { tagsStore } from '$lib/modules/tags/tag-store.svelte';
 	import { Loader } from 'lucide-svelte';
+	import { untrack } from 'svelte';
 
 	let { children } = $props();
 
@@ -21,6 +23,8 @@
 	$effect(() => {
 		if (!isAuthenticated && !sessionHintState.exists) {
 			goto(resolve('/'));
+		} else if (isAuthenticated && !tagsStore.isLoaded) {
+			untrack(() => tagsStore.load());
 		}
 	});
 </script>
