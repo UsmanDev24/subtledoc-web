@@ -249,8 +249,8 @@
     {/if}
 
     <!-- Editor: no card, no border. Clicking empty space focuses it. -->
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="min-h-[60vh] cursor-text" onclick={() => editor.focus()}>
+    
+    <div class="min-h-[60vh] cursor-text" >
       <div
         {@attach editor.mount}
         class="prose dark:prose-invert max-w-none min-h-[50vh] outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
@@ -261,13 +261,11 @@
   <!-- Mobile toolbar: fixed to the bottom, lifted above the touch keyboard -->
   {#if windowSize.isMobile && !saveDialogOpen}
     <!-- mousedown preventDefault keeps editor focus so the keyboard stays open -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="fixed inset-x-0 z-50 border-t bg-background"
       style="bottom: {windowSize.keyboardOffset}px; padding-bottom: {windowSize.isKeyboardOpen
         ? 0
         : 'env(safe-area-inset-bottom)'};"
-      onmousedown={(e) => e.preventDefault()}
     >
       <Toolbar className={toolbarClass} />
     </div>
