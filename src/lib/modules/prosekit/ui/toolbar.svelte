@@ -9,7 +9,7 @@
     Heading1,
     Heading2,
     Heading3,
-    Image as ImageIcon,
+   
     IndentDecrease,
     IndentIncrease,
     Italic,
@@ -26,7 +26,6 @@
     Undo2
   } from 'lucide-svelte';
 
-  import ImageUploadPopover from './image-upload-popover.svelte';
   import Button from './button.svelte';
 
   interface Props {
@@ -194,7 +193,7 @@
       onClick={$items.undo.command}
       tooltip="Undo"
     >
-      <Undo2 class="size-4 md:size-5" />
+      <Undo2 class="size-4 " />
     </Button>
   {/if}
   {#if $items.redo}
@@ -204,7 +203,7 @@
       onClick={$items.redo.command}
       tooltip="Redo"
     >
-      <Redo2 class="size-4 md:size-5" />
+      <Redo2 class="size-4 " />
     </Button>
   {/if}
 
@@ -215,7 +214,7 @@
       onClick={$items.bold.command}
       tooltip="Bold"
     >
-      <Bold class="size-4 md:size-5" />
+      <Bold class="size-4 " />
     </Button>
   {/if}
   {#if $items.italic}
@@ -225,7 +224,7 @@
       onClick={$items.italic.command}
       tooltip="Italic"
     >
-      <Italic class="size-4 md:size-5" />
+      <Italic class="size-4 " />
     </Button>
   {/if}
   {#if $items.underline}
@@ -235,7 +234,7 @@
       onClick={$items.underline.command}
       tooltip="Underline"
     >
-      <Underline class="size-4 md:size-5" />
+      <Underline class="size-4 " />
     </Button>
   {/if}
   {#if $items.strike}
@@ -245,7 +244,7 @@
       onClick={$items.strike.command}
       tooltip="Strike"
     >
-      <Strikethrough class="size-4 md:size-5" />
+      <Strikethrough class="size-4 " />
     </Button>
   {/if}
   {#if $items.code}
@@ -255,7 +254,7 @@
       onClick={$items.code.command}
       tooltip="Code"
     >
-      <Code class="size-4 md:size-5" />
+      <Code class="size-4 " />
     </Button>
   {/if}
   {#if $items.codeBlock}
@@ -265,7 +264,7 @@
       onClick={$items.codeBlock.command}
       tooltip="Code Block"
     >
-      <SquareCode class="size-4 md:size-5" />
+      <SquareCode class="size-4 " />
     </Button>
   {/if}
   {#if $items.heading1}
@@ -275,7 +274,7 @@
       onClick={$items.heading1.command}
       tooltip="Heading 1"
     >
-      <Heading1 class="size-4 md:size-5" />
+      <Heading1 class="size-4 " />
     </Button>
   {/if}
   {#if $items.heading2}
@@ -285,7 +284,7 @@
       onClick={$items.heading2.command}
       tooltip="Heading 2"
     >
-      <Heading2 class="size-4 md:size-5" />
+      <Heading2 class="size-4 " />
     </Button>
   {/if}
   {#if $items.heading3}
@@ -295,7 +294,7 @@
       onClick={$items.heading3.command}
       tooltip="Heading 3"
     >
-      <Heading3 class="size-4 md:size-5" />
+      <Heading3 class="size-4 " />
     </Button>
   {/if}
   {#if $items.horizontalRule}
@@ -305,7 +304,7 @@
       onClick={$items.horizontalRule.command}
       tooltip="Divider"
     >
-      <Minus class="size-4 md:size-5" />
+      <Minus class="size-4 " />
     </Button>
   {/if}
   {#if $items.blockquote}
@@ -315,7 +314,7 @@
       onClick={$items.blockquote.command}
       tooltip="Blockquote"
     >
-      <TextQuote class="size-4 md:size-5" />
+      <TextQuote class="size-4 " />
     </Button>
   {/if}
   {#if $items.bulletList}
@@ -325,7 +324,7 @@
       onClick={$items.bulletList.command}
       tooltip="Bullet List"
     >
-      <List class="size-4 md:size-5" />
+      <List class="size-4 " />
     </Button>
   {/if}
   {#if $items.orderedList}
@@ -335,7 +334,7 @@
       onClick={$items.orderedList.command}
       tooltip="Ordered List"
     >
-      <ListOrdered class="size-4 md:size-5" />
+      <ListOrdered class="size-4 " />
     </Button>
   {/if}
   {#if $items.taskList}
@@ -345,7 +344,7 @@
       onClick={$items.taskList.command}
       tooltip="Task List"
     >
-      <ListChecks class="size-4 md:size-5" />
+      <ListChecks class="size-4 " />
     </Button>
   {/if}
   {#if $items.toggleList}
@@ -355,7 +354,7 @@
       onClick={$items.toggleList.command}
       tooltip="Toggle List"
     >
-      <ListCollapse class="size-4 md:size-5" />
+      <ListCollapse class="size-4 " />
     </Button>
   {/if}
   {#if $items.indentList}
@@ -365,7 +364,7 @@
       onClick={$items.indentList.command}
       tooltip="Increase indentation"
     >
-      <IndentIncrease class="size-4 md:size-5" />
+      <IndentIncrease class="size-4 " />
     </Button>
   {/if}
   {#if $items.dedentList}
@@ -375,13 +374,8 @@
       onClick={$items.dedentList.command}
       tooltip="Decrease indentation"
     >
-      <IndentDecrease class="size-4 md:size-5" />
+      <IndentDecrease class="size-4 " />
     </Button>
   {/if}
 
-  {#if uploader && $items.insertImage}
-    <ImageUploadPopover {uploader} disabled={!$items.insertImage.canExec} tooltip="Insert Image">
-      <ImageIcon class="size-4 md:size-5" />
-    </ImageUploadPopover>
-  {/if}
 </div>
