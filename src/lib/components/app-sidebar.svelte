@@ -177,7 +177,28 @@
   </Sidebar.Header>
 
   <Sidebar.Content>
-    <!-- Section 1: Workspace & Storage -->
+    <!-- Primary action: separate from navigation so it never reads as a "page" -->
+    <Sidebar.Group class="pb-0">
+      <Sidebar.GroupContent>
+        <Sidebar.Menu>
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton
+              tooltipContent="New document"
+              class="bg-primary font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+            >
+              {#snippet child({ props })}
+                <a href="/documents/new" {...props}>
+                  <CirclePlus class="size-4" />
+                  <span>New document</span>
+                </a>
+              {/snippet}
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
+        </Sidebar.Menu>
+      </Sidebar.GroupContent>
+    </Sidebar.Group>
+
+    <!-- Workspace navigation -->
     <Sidebar.Group>
       <Sidebar.GroupLabel>Workspace</Sidebar.GroupLabel>
       <Sidebar.GroupContent>
