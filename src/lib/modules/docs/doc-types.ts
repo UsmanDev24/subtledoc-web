@@ -71,5 +71,5 @@ export type DocSnap = {
  remark: string | undefined | null;
  docId: string;
  authorId: string;
- createdAt: Date;
+ createdAt: string;
 }
