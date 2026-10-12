@@ -54,14 +54,14 @@
 		docs.filter((doc) => (doc.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()))
 	);
 
-	function formatDate(dateStr) {
-		const date = new Date(dateStr);
-		const today = new Date();
-		if (date.toDateString() === today.toDateString()) {
-			return date.toLocaleTimeString();
-		}
-		return date.toLocaleTimeString() + date.toLocaleDateString();
-	}
+	function formatDate(dateStr:string) {
+    return new Date(dateStr).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
 </script>
 
 <header class="flex h-14 shrink-0 items-center gap-2 border-b px-4">
