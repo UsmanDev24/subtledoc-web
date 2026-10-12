@@ -22,7 +22,6 @@
 	let docs: DocPreview[] = $state([]);
 
 	$effect(() => {
-		if (!tagsStore.isLoaded) tagsStore.load();
 		if (!docsStore.isDocPreviewsLoaded) docsStore.loadDocsPreviews();
 	});
 
