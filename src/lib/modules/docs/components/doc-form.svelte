@@ -248,8 +248,6 @@
       />
     {/if}
 
-    <!-- Editor: no card, no border. Clicking empty space focuses it. -->
-    
     <div class="min-h-[60vh] cursor-text" >
       <div
         {@attach editor.mount}
@@ -260,7 +258,6 @@
 
   <!-- Mobile toolbar: fixed to the bottom, lifted above the touch keyboard -->
   {#if windowSize.isMobile && !saveDialogOpen}
-    <!-- mousedown preventDefault keeps editor focus so the keyboard stays open -->
     <div
       class="fixed inset-x-0 z-50 border-t bg-background"
       style="bottom: {windowSize.keyboardOffset}px; padding-bottom: {windowSize.isKeyboardOpen
