@@ -148,6 +148,8 @@ class DocsStore {
     await tagsStore.load()
     this.docs.set(result.id, result);
     this.docsPreviews.set(result.id, this.toPreview(result));
+    if(backup)
+      this.docSnapPreviews.delete(input.id)
     return result;
   }
 
@@ -232,6 +234,8 @@ class DocsStore {
       return restored
     }
     this.docs.set(result.id, restored);
+    if(backup)
+      this.docSnapPreviews.delete(docId)
     this.docsPreviews.set(result.id, this.toPreview(restored));
     return restored;
   }
