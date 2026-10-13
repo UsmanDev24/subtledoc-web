@@ -253,7 +253,7 @@
     <div class="min-h-[60vh] cursor-text" >
       <div
         {@attach editor.mount}
-        class="prose dark:prose-invert max-w-none min-h-[50vh] outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
+        class=" ProseMirror pl-8 min-h-[50vh] outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
       ></div>
       <BlockHandle />
       <DropIndicator  class="z-10 transition-all bg-blue-500"/>
