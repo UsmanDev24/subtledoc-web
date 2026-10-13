@@ -13,7 +13,7 @@
   import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
   import { DropIndicator } from 'prosekit/svelte/drop-indicator'
   import { useWindowSize } from '$lib/hooks/window-size.svelte';
-
+  
   import { docsStore } from '../doc-store.svelte';
   import { authState } from '$lib/modules/auth/auth-state.svelte';
   import type { DocInput, DocUpdateInput } from '../doc-types';
@@ -25,6 +25,7 @@
   import * as Dialog from '$lib/components/ui/dialog/index.js';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
   import { Trash, Save, X, Ellipsis, Camera, LoaderCircle } from '@lucide/svelte';
+	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
 
   interface Props {
     documentId?: string;
@@ -257,6 +258,7 @@
       ></div>
       <BlockHandle />
       <DropIndicator  class="z-10 transition-all bg-blue-500"/>
+      <InlineMenu></InlineMenu>
     </div>
   </main>
 
