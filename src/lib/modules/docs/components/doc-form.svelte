@@ -193,7 +193,10 @@
 
 <ProseKit {editor}>
 	<!-- Fixed-height app shell: nothing here scrolls except the editor area -->
-	<div class="flex h-dvh w-full flex-col overflow-hidden bg-background">
+	<div
+		class="flex w-full flex-col overflow-hidden bg-background"
+		style="height: calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px);"
+	>
 		<!-- ───────────── Top bar ───────────── -->
 		<header
 			class="relative z-50 shrink-0 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}"
@@ -272,12 +275,7 @@
 
 		<!-- Mobile toolbar: stays pinned to the bottom, lifted above the keyboard -->
 		{#if windowSize.isMobile && !saveDialogOpen}
-			<div
-				class="fixed inset-x-0 z-50 border-t bg-background"
-				style="bottom: {windowSize.keyboardOffset}px; padding-bottom: {windowSize.isKeyboardOpen
-					? 0
-					: 'env(safe-area-inset-bottom)'};"
-			>
+			<div class="shrink-0 border-t bg-background">
 				<Toolbar className={toolbarClass} />
 			</div>
 		{/if}
