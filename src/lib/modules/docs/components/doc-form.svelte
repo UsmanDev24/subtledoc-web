@@ -191,88 +191,97 @@
 	</Button>
 {/snippet}
 
-<!-- ───────────── Top bar ───────────── -->
-<header class="sticky top-0 z-50 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}">
-	{#if windowSize.isMobile}
-		<!-- Mobile: [×]  status ............ [⋯] [Save] -->
-		<div class="flex h-full items-center gap-1 px-2">
-			<Button variant="ghost" size="icon" class="h-8 w-8" onclick={handleCancel}>
-				<X class="h-4 w-4" />
-				<span class="sr-only">Cancel</span>
-			</Button>
-			<h1 class="min-w-0 flex-1 truncate px-1 text-sm font-medium text-muted-foreground">
-				{isEditing ? 'Editing…' : 'New document'}
-			</h1>
-			{@render optionsMenu()}
-			{@render saveButton()}
-		</div>
-	{:else}
-		<!-- Desktop: same column as the editor. [Title ........] [⋯] [Cancel] [Save] -->
-		<div class="mx-auto flex h-full w-full max-w-3xl items-center gap-2 px-4 sm:px-6">
-			<input
-				type="text"
-				bind:value={title}
-				placeholder="Untitled document"
-				aria-label="Title"
-				class="bare-input min-w-0 flex-1 truncate bg-transparent p-0 text-xl font-semibold tracking-tight placeholder:text-muted-foreground/40"
-			/>
-			{@render optionsMenu()}
-			<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={handleCancel}>Cancel</Button>
-			{@render saveButton()}
-		</div>
-	{/if}
-</header>
-
 <ProseKit {editor}>
-	<!-- Desktop toolbar: one clean divider line under the whole top area -->
-	{#if !windowSize.isMobile}
-		<div class="sticky top-14 z-40 border-b bg-background">
-			<div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
-				<div class="-mx-1.5">
-					<Toolbar className={toolbarClass} />
+	<!-- Fixed-height app shell: nothing here scrolls except the editor area -->
+	<div class="flex h-dvh w-full flex-col overflow-hidden bg-background">
+		<!-- ───────────── Top bar ───────────── -->
+		<header
+			class="relative z-50 shrink-0 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}"
+		>
+			{#if windowSize.isMobile}
+				<div class="flex h-full items-center gap-1 px-2">
+					<Button variant="ghost" size="icon" class="h-8 w-8" onclick={handleCancel}>
+						<X class="h-4 w-4" />
+						<span class="sr-only">Cancel</span>
+					</Button>
+					<h1 class="min-w-0 flex-1 truncate px-1 text-sm font-medium text-muted-foreground">
+						{isEditing ? 'Editing…' : 'New document'}
+					</h1>
+					{@render optionsMenu()}
+					{@render saveButton()}
+				</div>
+			{:else}
+				<div class="mx-auto flex h-full w-full max-w-3xl items-center gap-2 px-4 sm:px-6">
+					<input
+						type="text"
+						bind:value={title}
+						placeholder="Untitled document"
+						aria-label="Title"
+						class="bare-input min-w-0 flex-1 truncate bg-transparent p-0 text-xl font-semibold tracking-tight placeholder:text-muted-foreground/40"
+					/>
+					{@render optionsMenu()}
+					<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={handleCancel}>
+						Cancel
+					</Button>
+					{@render saveButton()}
+				</div>
+			{/if}
+		</header>
+
+		<!-- Desktop toolbar -->
+		{#if !windowSize.isMobile}
+			<div class="relative z-40 shrink-0 border-b bg-background">
+				<div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
+					<div class="-mx-1.5">
+						<Toolbar className={toolbarClass} />
+					</div>
 				</div>
 			</div>
-		</div>
-	{/if}
-
-	<main
-		class="mx-auto flex w-full max-w-3xl flex-col px-4 sm:px-6 {windowSize.isMobile
-			? 'pt-2 pb-28'
-			: 'pt-2 pb-24'}"
-	>
-		{#if windowSize.isMobile}
-			<!-- Mobile: title right under the top bar (desktop has it in the top bar) -->
-			<input
-				type="text"
-				bind:value={title}
-				placeholder="Untitled document"
-				aria-label="Title"
-				class="bare-input mb-4 w-full bg-transparent p-0 text-3xl font-bold tracking-tight placeholder:text-muted-foreground/40"
-			/>
 		{/if}
 
-		<div class="min-h-[60vh] cursor-text">
-			<div
-				{@attach editor.mount}
-				class=" ProseMirror min-h-[50vh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
-			></div>
-			<BlockHandle />
-			<DropIndicator class="z-10 bg-blue-500 transition-all" />
-			<InlineMenu></InlineMenu>
-		</div>
-	</main>
+		<!-- The ONLY scrolling region.
+		     `isolate` + `relative z-0` traps the block handle / drop indicator in a
+		     stacking context below the header & toolbar, so they can't overlap them. -->
+		<div class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+			<main
+				class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 sm:px-6 {windowSize.isMobile
+					? 'pt-2 pb-28'
+					: 'pt-4 pb-24'}"
+			>
+				{#if windowSize.isMobile}
+					<input
+						type="text"
+						bind:value={title}
+						placeholder="Untitled document"
+						aria-label="Title"
+						class="bare-input mb-4 w-full bg-transparent p-0 text-3xl font-bold tracking-tight placeholder:text-muted-foreground/40"
+					/>
+				{/if}
 
-	<!-- Mobile toolbar: fixed to the bottom, lifted above the touch keyboard -->
-	{#if windowSize.isMobile && !saveDialogOpen}
-		<div
-			class="fixed inset-x-0 z-50 border-t bg-background"
-			style="bottom: {windowSize.keyboardOffset}px; padding-bottom: {windowSize.isKeyboardOpen
-				? 0
-				: 'env(safe-area-inset-bottom)'};"
-		>
-			<Toolbar className={toolbarClass} />
+				<div class="relative flex-1 cursor-text">
+					<div
+						{@attach editor.mount}
+						class="ProseMirror min-h-[50vh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
+					></div>
+					<BlockHandle />
+					<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
+					<InlineMenu></InlineMenu>
+				</div>
+			</main>
 		</div>
-	{/if}
+
+		<!-- Mobile toolbar: stays pinned to the bottom, lifted above the keyboard -->
+		{#if windowSize.isMobile && !saveDialogOpen}
+			<div
+				class="fixed inset-x-0 z-50 border-t bg-background"
+				style="bottom: {windowSize.keyboardOffset}px; padding-bottom: {windowSize.isKeyboardOpen
+					? 0
+					: 'env(safe-area-inset-bottom)'};"
+			>
+				<Toolbar className={toolbarClass} />
+			</div>
+		{/if}
+	</div>
 </ProseKit>
 
 <!-- ───────────── Save dialog (edits only) ───────────── -->
