@@ -10,6 +10,8 @@
   import { ProseKit } from 'prosekit/svelte';
   import { defineExtension } from '$lib/modules/prosekit/extention';
   import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
+  import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
+  import { DropIndicator } from 'prosekit/svelte/drop-indicator'
   import { useWindowSize } from '$lib/hooks/window-size.svelte';
 
   import { docsStore } from '../doc-store.svelte';
@@ -253,6 +255,8 @@
         {@attach editor.mount}
         class="prose dark:prose-invert max-w-none min-h-[50vh] outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
       ></div>
+      <BlockHandle />
+      <DropIndicator  class="z-10 transition-all bg-blue-500"/>
     </div>
   </main>
 
