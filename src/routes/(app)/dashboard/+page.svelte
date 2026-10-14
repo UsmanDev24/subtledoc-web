@@ -18,7 +18,7 @@
 
 	let searchQuery = $state('');
 	let activeTagId: string | null = $state(null);
-
+	let isLoading = $state(true)
 	let docs: DocPreview[] = $state([]);
 
 	$effect(() => {
@@ -26,8 +26,10 @@
 	});
 
 	async function loadDocs(tagId: string | null) {
+		isLoading = true
 		if (!tagId) {
 			const data = await docsStore.getDocsPreviews();
+			isLoading = false
 			if (data instanceof Error) {
 				toast.error(data.message);
 				return;
@@ -36,6 +38,7 @@
 			return;
 		}
 		const data = await docsStore.getDocsPreviewsForTag(tagId);
+		isLoading = false
 		if (data instanceof Error) {
 			toast.error(data.message);
 			return;
@@ -106,7 +109,7 @@
 		</div>
 	{/if}
 
-	{#if docsStore.isLoading}
+	{#if isLoading}
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{#each Array.from({ length: 6 })}
 				<Skeleton class="h-32 w-full rounded-xl" />
