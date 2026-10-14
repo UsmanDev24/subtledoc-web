@@ -11,6 +11,7 @@
 		disabled?: boolean;
 		onClick?: () => void;
 		tooltip?: string;
+		size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg" | undefined
     
 		children?: import('svelte').Snippet;
 	}
@@ -24,7 +25,7 @@
 		<Button
 			data-state={pressed ? 'on' : 'off'}
 			{disabled}
-			size= "icon"
+			size= {props.size??"icon"}
 			onclick={props.onClick}
 			onmousedown={(e) => e.preventDefault()}
 			variant={pressed ? 'default' : 'ghost'}

@@ -6,7 +6,8 @@ import type { EditorState } from 'prosekit/pm/state'
 import { useEditor, useEditorDerivedValue } from 'prosekit/svelte'
 import { InlinePopoverPopup, InlinePopoverPositioner, InlinePopoverRoot } from 'prosekit/svelte/inline-popover'
 import Button from './button.svelte';
-
+import { useWindowSize } from '$lib/hooks/window-size.svelte';
+const windowSize = useWindowSize();
 
 function getInlineMenuItems(editor: Editor<BasicExtension>) {
   return {
@@ -94,63 +95,69 @@ function handleLinkUpdate(href?: string) {
     if (!event.detail) linkMenuOpen = false
   }}
 >
-  <InlinePopoverPositioner class="block overflow-visible w-min h-min z-50 ease-out transition-transform duration-100 motion-reduce:transition-none">
+  <InlinePopoverPositioner placement={windowSize.isMobile?"bottom-end": "top"}  class="block overflow-visible w-min h-min z-50 ease-out transition-transform duration-100 motion-reduce:transition-none">
     <InlinePopoverPopup
       data-testid="inline-menu-main"
-      class="box-border origin-(--transform-origin) transition-[opacity,scale] transition-discrete motion-reduce:transition-none data-[state=closed]:duration-150 data-[state=closed]:opacity-0 starting:opacity-0 data-[state=closed]:scale-95 starting:scale-95 duration-40 border border-gray-200 dark:border-gray-800 shadow-lg bg-[canvas] relative flex min-w-32 space-x-1 overflow-auto whitespace-nowrap rounded-lg p-1"
+      class="box-border origin-(--transform-origin) transition-[opacity,scale] transition-discrete motion-reduce:transition-none data-[state=closed]:duration-150 data-[state=closed]:opacity-0 starting:opacity-0 data-[state=closed]:scale-95 starting:scale-95 duration-40 border border-gray-200 dark:border-gray-800 shadow-lg bg-[canvas] relative flex min-w-24 space-x-1 overflow-auto whitespace-nowrap rounded-lg p-1"
     >
       {#if $items.bold}
         <Button
+          size="icon-sm"
           pressed={$items.bold.isActive}
           disabled={!$items.bold.canExec}
           onClick={$items.bold.command}
           tooltip="Bold"
         >
-          <div class="i-lucide-bold size-4 block"></div>
+          <div class="i-lucide-bold size-3.5 block"></div>
         </Button>
       {/if}
       {#if $items.italic}
         <Button
+        size="icon-sm"
           pressed={$items.italic.isActive}
           disabled={!$items.italic.canExec}
           onClick={$items.italic.command}
           tooltip="Italic"
         >
-          <div class="i-lucide-italic size-4 block"></div>
+          <div class="i-lucide-italic size-3.5 block"></div>
         </Button>
       {/if}
       {#if $items.underline}
         <Button
+        size="icon-sm"
           pressed={$items.underline.isActive}
           disabled={!$items.underline.canExec}
           onClick={$items.underline.command}
           tooltip="Underline"
         >
-          <div class="i-lucide-underline size-4 block"></div>
+          <div class="i-lucide-underline size-3.5 block"></div>
         </Button>
       {/if}
       {#if $items.strike}
         <Button
+        size="icon-sm"
           pressed={$items.strike.isActive}
           disabled={!$items.strike.canExec}
           onClick={$items.strike.command}
           tooltip="Strikethrough"
         >
-          <div class="i-lucide-strikethrough size-4 block"></div>
+          <div class="i-lucide-strikethrough size-3.5 block"></div>
         </Button>
       {/if}
       {#if $items.code}
         <Button
+        size="icon-sm"
           pressed={$items.code.isActive}
           disabled={!$items.code.canExec}
           onClick={$items.code.command}
           tooltip="Code"
         >
-          <div class="i-lucide-code size-4 block"></div>
+          <div class="i-lucide-code size-3.5 block"></div>
         </Button>
       {/if}
       {#if $items.link?.canExec && $items.link}
         <Button
+        size="icon-sm"
           pressed={$items.link.isActive}
           onClick={() => {
             $items.link!.command()
@@ -158,7 +165,7 @@ function handleLinkUpdate(href?: string) {
           }}
           tooltip="Link"
         >
-          <div class="i-lucide-link size-4 block"></div>
+          <div class="i-lucide-link size-3.5 block"></div>
         </Button>
       {/if}
     </InlinePopoverPopup>
@@ -175,10 +182,11 @@ function handleLinkUpdate(href?: string) {
   <InlinePopoverPositioner placement="bottom" class="block overflow-visible w-min h-min z-50 ease-out transition-transform duration-100 motion-reduce:transition-none">
     <InlinePopoverPopup
       data-testid="inline-menu-link"
-      class="box-border origin-(--transform-origin) transition-[opacity,scale] transition-discrete motion-reduce:transition-none data-[state=closed]:duration-150 data-[state=closed]:opacity-0 starting:opacity-0 data-[state=closed]:scale-95 starting:scale-95 duration-40 border border-gray-200 dark:border-gray-800 shadow-lg bg-[canvas] relative flex flex-col w-xs rounded-lg p-4 gap-y-2 items-stretch"
+      class="box-border origin-(--transform-origin) transition-[opacity,scale] transition-discrete motion-reduce:transition-none data-[state=closed]:duration-150 data-[state=closed]:opacity-0 starting:opacity-0 data-[state=closed]:scale-95 starting:scale-95 duration-40 border border-border shadow-md bg-popover text-popover-foreground relative flex flex-col w-[min(17rem,calc(100vw-2rem))] rounded-md p-1.5 gap-y-1.5 items-stretch"
     >
       {#if linkMenuOpen && $items.link}
         <form
+          class="flex items-center gap-1.5"
           onsubmit={(event) => {
             event.preventDefault()
             const target = event.target as HTMLFormElement | null
@@ -188,14 +196,27 @@ function handleLinkUpdate(href?: string) {
         >
           <input
             placeholder="Paste the link..."
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="done"
             value={$items.link.currentLink || ''}
-            class="flex h-9 rounded-md w-full bg-[canvas] px-3 py-2 text-sm placeholder:text-gray-500 dark:placeholder:text-gray-500 transition border box-border border-gray-200 dark:border-gray-800 border-solid ring-0 ring-transparent focus-visible:ring-2 focus-visible:ring-gray-900 dark:focus-visible:ring-gray-300 focus-visible:ring-offset-0 outline-hidden focus-visible:outline-hidden file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:cursor-not-allowed disabled:opacity-50"
+            class="flex h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
+          <button
+            type="submit"
+            class="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md px-3 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            onmousedown={(e) => e.preventDefault()}
+          >
+            {$items.link.isActive ? 'Update' : 'Apply'}
+          </button>
         </form>
       {/if}
       {#if $items.link?.isActive}
         <button
-          class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white dark:ring-offset-gray-950 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gray-900 dark:focus-visible:ring-gray-300 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border-0 bg-gray-900 dark:bg-gray-50 text-gray-50 dark:text-gray-900 hover:bg-gray-900/90 dark:hover:bg-gray-50/90 h-9 px-3"
+          type="button"
+          class="inline-flex h-8 w-full items-center justify-center whitespace-nowrap rounded-md px-3 text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           onclick={() => handleLinkUpdate()}
           onmousedown={(e) => e.preventDefault()}
         >
