@@ -58,7 +58,7 @@
 	const canConfirm = $derived(!isSaving && (!remarkRequired || remark.trim().length > 0));
 
 	const toolbarClass =
-		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1 [-ms-overflow-style:none] [scrollbar-width:thin] [&::-webkit-scrollbar]:hidden';
 
 	// ───────────── iOS keyboard fix ─────────────
 	// Chrome resizes the page itself (interactive-widget=resizes-content).
@@ -68,7 +68,6 @@
 	onMount(() => {
 		const vv = window.visualViewport;
 		const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
-		console.log(isIOS)
 		if (!vv || !isIOS) return;
 
 		const update = () => {

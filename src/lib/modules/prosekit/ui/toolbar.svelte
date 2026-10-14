@@ -221,9 +221,8 @@
   const items = useEditorDerivedValue(getToolbarItems);
 </script>
 
-<div
-  class={props.className}
->
+<div class={props.className}>
+  <!-- History -->
   {#if $items.undo}
     <Button
       pressed={$items.undo.isActive}
@@ -231,7 +230,7 @@
       onClick={$items.undo.command}
       tooltip="Undo"
     >
-      <Undo2 class="size-4 " />
+      <Undo2 class="size-4" />
     </Button>
   {/if}
   {#if $items.redo}
@@ -241,70 +240,13 @@
       onClick={$items.redo.command}
       tooltip="Redo"
     >
-      <Redo2 class="size-4 " />
+      <Redo2 class="size-4" />
     </Button>
   {/if}
 
-  {#if $items.bold}
-    <Button
-      pressed={$items.bold.isActive}
-      disabled={!$items.bold.canExec}
-      onClick={$items.bold.command}
-      tooltip="Bold"
-    >
-      <Bold class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.italic}
-    <Button
-      pressed={$items.italic.isActive}
-      disabled={!$items.italic.canExec}
-      onClick={$items.italic.command}
-      tooltip="Italic"
-    >
-      <Italic class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.underline}
-    <Button
-      pressed={$items.underline.isActive}
-      disabled={!$items.underline.canExec}
-      onClick={$items.underline.command}
-      tooltip="Underline"
-    >
-      <Underline class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.strike}
-    <Button
-      pressed={$items.strike.isActive}
-      disabled={!$items.strike.canExec}
-      onClick={$items.strike.command}
-      tooltip="Strike"
-    >
-      <Strikethrough class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.code}
-    <Button
-      pressed={$items.code.isActive}
-      disabled={!$items.code.canExec}
-      onClick={$items.code.command}
-      tooltip="Code"
-    >
-      <Code class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.codeBlock}
-    <Button
-      pressed={$items.codeBlock.isActive}
-      disabled={!$items.codeBlock.canExec}
-      onClick={$items.codeBlock.command}
-      tooltip="Code Block"
-    >
-      <SquareCode class="size-4 " />
-    </Button>
-  {/if}
+  <div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+
+  <!-- Headings -->
   {#if $items.heading1}
     <Button
       pressed={$items.heading1.isActive}
@@ -312,7 +254,7 @@
       onClick={$items.heading1.command}
       tooltip="Heading 1"
     >
-      <Heading1 class="size-4 " />
+      <Heading1 class="size-4" />
     </Button>
   {/if}
   {#if $items.heading2}
@@ -322,7 +264,7 @@
       onClick={$items.heading2.command}
       tooltip="Heading 2"
     >
-      <Heading2 class="size-4 " />
+      <Heading2 class="size-4" />
     </Button>
   {/if}
   {#if $items.heading3}
@@ -332,90 +274,67 @@
       onClick={$items.heading3.command}
       tooltip="Heading 3"
     >
-      <Heading3 class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.horizontalRule}
-    <Button
-      pressed={$items.horizontalRule.isActive}
-      disabled={!$items.horizontalRule.canExec}
-      onClick={$items.horizontalRule.command}
-      tooltip="Divider"
-    >
-      <Minus class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.blockquote}
-    <Button
-      pressed={$items.blockquote.isActive}
-      disabled={!$items.blockquote.canExec}
-      onClick={$items.blockquote.command}
-      tooltip="Blockquote"
-    >
-      <TextQuote class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.bulletList}
-    <Button
-      pressed={$items.bulletList.isActive}
-      disabled={!$items.bulletList.canExec}
-      onClick={$items.bulletList.command}
-      tooltip="Bullet List"
-    >
-      <List class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.orderedList}
-    <Button
-      pressed={$items.orderedList.isActive}
-      disabled={!$items.orderedList.canExec}
-      onClick={$items.orderedList.command}
-      tooltip="Ordered List"
-    >
-      <ListOrdered class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.taskList}
-    <Button
-      pressed={$items.taskList.isActive}
-      disabled={!$items.taskList.canExec}
-      onClick={$items.taskList.command}
-      tooltip="Task List"
-    >
-      <ListChecks class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.toggleList}
-    <Button
-      pressed={$items.toggleList.isActive}
-      disabled={!$items.toggleList.canExec}
-      onClick={$items.toggleList.command}
-      tooltip="Toggle List"
-    >
-      <ListCollapse class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.indentList}
-    <Button
-      pressed={$items.indentList.isActive}
-      disabled={!$items.indentList.canExec}
-      onClick={$items.indentList.command}
-      tooltip="Increase indentation"
-    >
-      <IndentIncrease class="size-4 " />
-    </Button>
-  {/if}
-  {#if $items.dedentList}
-    <Button
-      pressed={$items.dedentList.isActive}
-      disabled={!$items.dedentList.canExec}
-      onClick={$items.dedentList.command}
-      tooltip="Decrease indentation"
-    >
-      <IndentDecrease class="size-4 " />
+      <Heading3 class="size-4" />
     </Button>
   {/if}
 
+  <div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+
+  <!-- Marks -->
+  {#if $items.bold}
+    <Button
+      pressed={$items.bold.isActive}
+      disabled={!$items.bold.canExec}
+      onClick={$items.bold.command}
+      tooltip="Bold"
+    >
+      <Bold class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.italic}
+    <Button
+      pressed={$items.italic.isActive}
+      disabled={!$items.italic.canExec}
+      onClick={$items.italic.command}
+      tooltip="Italic"
+    >
+      <Italic class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.underline}
+    <Button
+      pressed={$items.underline.isActive}
+      disabled={!$items.underline.canExec}
+      onClick={$items.underline.command}
+      tooltip="Underline"
+    >
+      <Underline class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.strike}
+    <Button
+      pressed={$items.strike.isActive}
+      disabled={!$items.strike.canExec}
+      onClick={$items.strike.command}
+      tooltip="Strike"
+    >
+      <Strikethrough class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.code}
+    <Button
+      pressed={$items.code.isActive}
+      disabled={!$items.code.canExec}
+      onClick={$items.code.command}
+      tooltip="Code"
+    >
+      <Code class="size-4" />
+    </Button>
+  {/if}
+
+  <div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+
+  <!-- Align -->
   {#if $items.alignLeft}
     <Button
       pressed={$items.alignLeft.isActive}
@@ -423,7 +342,7 @@
       onClick={$items.alignLeft.command}
       tooltip="Align left"
     >
-      <AlignLeft class="size-4 " />
+      <AlignLeft class="size-4" />
     </Button>
   {/if}
   {#if $items.alignCenter}
@@ -433,7 +352,7 @@
       onClick={$items.alignCenter.command}
       tooltip="Align center"
     >
-      <AlignCenter class="size-4 " />
+      <AlignCenter class="size-4" />
     </Button>
   {/if}
   {#if $items.alignRight}
@@ -443,7 +362,7 @@
       onClick={$items.alignRight.command}
       tooltip="Align right"
     >
-      <AlignRight class="size-4 " />
+      <AlignRight class="size-4" />
     </Button>
   {/if}
   {#if $items.alignJustify}
@@ -453,7 +372,105 @@
       onClick={$items.alignJustify.command}
       tooltip="Justify"
     >
-      <AlignJustify class="size-4 " />
+      <AlignJustify class="size-4" />
+    </Button>
+  {/if}
+
+  <div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+
+  <!-- Lists -->
+  {#if $items.bulletList}
+    <Button
+      pressed={$items.bulletList.isActive}
+      disabled={!$items.bulletList.canExec}
+      onClick={$items.bulletList.command}
+      tooltip="Bullet List"
+    >
+      <List class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.orderedList}
+    <Button
+      pressed={$items.orderedList.isActive}
+      disabled={!$items.orderedList.canExec}
+      onClick={$items.orderedList.command}
+      tooltip="Ordered List"
+    >
+      <ListOrdered class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.taskList}
+    <Button
+      pressed={$items.taskList.isActive}
+      disabled={!$items.taskList.canExec}
+      onClick={$items.taskList.command}
+      tooltip="Task List"
+    >
+      <ListChecks class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.toggleList}
+    <Button
+      pressed={$items.toggleList.isActive}
+      disabled={!$items.toggleList.canExec}
+      onClick={$items.toggleList.command}
+      tooltip="Toggle List"
+    >
+      <ListCollapse class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.indentList}
+    <Button
+      pressed={$items.indentList.isActive}
+      disabled={!$items.indentList.canExec}
+      onClick={$items.indentList.command}
+      tooltip="Increase indentation"
+    >
+      <IndentIncrease class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.dedentList}
+    <Button
+      pressed={$items.dedentList.isActive}
+      disabled={!$items.dedentList.canExec}
+      onClick={$items.dedentList.command}
+      tooltip="Decrease indentation"
+    >
+      <IndentDecrease class="size-4" />
+    </Button>
+  {/if}
+
+  <div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+
+  <!-- Insert -->
+  {#if $items.blockquote}
+    <Button
+      pressed={$items.blockquote.isActive}
+      disabled={!$items.blockquote.canExec}
+      onClick={$items.blockquote.command}
+      tooltip="Blockquote"
+    >
+      <TextQuote class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.codeBlock}
+    <Button
+      pressed={$items.codeBlock.isActive}
+      disabled={!$items.codeBlock.canExec}
+      onClick={$items.codeBlock.command}
+      tooltip="Code Block"
+    >
+      <SquareCode class="size-4" />
+    </Button>
+  {/if}
+  {#if $items.horizontalRule}
+    <Button
+      pressed={$items.horizontalRule.isActive}
+      disabled={!$items.horizontalRule.canExec}
+      onClick={$items.horizontalRule.command}
+      tooltip="Divider"
+    >
+      <Minus class="size-4" />
     </Button>
   {/if}
 </div>
