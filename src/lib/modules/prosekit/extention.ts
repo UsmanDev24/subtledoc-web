@@ -3,6 +3,7 @@ import { union } from 'prosekit/core'
 import { defineDropCursor } from 'prosekit/extensions/drop-cursor'
 import { defineBackgroundColor } from 'prosekit/extensions/background-color'
 import { defineTextColor } from 'prosekit/extensions/text-color'
+import { defineTextAlign } from 'prosekit/extensions/text-align'
 
 export function defineExtension() {
   return union(
@@ -13,7 +14,8 @@ export function defineExtension() {
       class: 'transition-all bg-blue-500',
     }),
     defineTextColor(),
-    defineBackgroundColor()
+    defineBackgroundColor(),
+    defineTextAlign({ types: ['paragraph', 'heading'] }),
   )
 }
 

@@ -1,15 +1,17 @@
 <script lang="ts">
-  import type { BasicExtension } from 'prosekit/basic';
   import type { Editor } from 'prosekit/core';
   import type { Uploader } from 'prosekit/extensions/file';
   import { useEditorDerivedValue } from 'prosekit/svelte';
   import {
+    AlignCenter,
+    AlignJustify,
+    AlignLeft,
+    AlignRight,
     Bold,
     Code,
     Heading1,
     Heading2,
     Heading3,
-   
     IndentDecrease,
     IndentIncrease,
     Italic,
@@ -27,6 +29,7 @@
   } from 'lucide-svelte';
 
   import Button from './button.svelte';
+  import type { EditorExtension } from '../extention';
 
   interface Props {
     uploader?: Uploader<string>;
@@ -36,7 +39,14 @@
   const props: Props = $props();
   const uploader = $derived(props.uploader);
 
-  function getToolbarItems(editor: Editor<BasicExtension>) {
+  function isTextAlignActive(editor: Editor<EditorExtension>, value: string) {
+    return Object.values(editor.nodes).some((node) => {
+      // @ts-expect-error textAlign may not be available on every node
+      return node.isActive({ textAlign: value });
+    });
+  }
+
+  function getToolbarItems(editor: Editor<EditorExtension>) {
     return {
       undo: editor.commands.undo
         ? {
@@ -96,21 +106,21 @@
         : undefined,
       heading1: editor.commands.toggleHeading
         ? {
-            isActive: editor.nodes.heading.isActive({ level: 1 }),
+            isActive: editor.nodes.heading.isActive({ level: 1, textAlign: null }),
             canExec: editor.commands.toggleHeading.canExec({ level: 1 }),
             command: () => editor.commands.toggleHeading({ level: 1 })
           }
         : undefined,
       heading2: editor.commands.toggleHeading
         ? {
-            isActive: editor.nodes.heading.isActive({ level: 2 }),
+            isActive: editor.nodes.heading.isActive({ level: 2, textAlign: null }),
             canExec: editor.commands.toggleHeading.canExec({ level: 2 }),
             command: () => editor.commands.toggleHeading({ level: 2 })
           }
         : undefined,
       heading3: editor.commands.toggleHeading
         ? {
-            isActive: editor.nodes.heading.isActive({ level: 3 }),
+            isActive: editor.nodes.heading.isActive({ level: 3, textAlign: null }),
             canExec: editor.commands.toggleHeading.canExec({ level: 3 }),
             command: () => editor.commands.toggleHeading({ level: 3 })
           }
@@ -175,6 +185,34 @@
         ? {
             isActive: false,
             canExec: editor.commands.insertImage.canExec()
+          }
+        : undefined,
+      alignLeft: editor.commands.setTextAlign
+        ? {
+            isActive: isTextAlignActive(editor, 'left'),
+            canExec: editor.commands.setTextAlign.canExec('left'),
+            command: () => editor.commands.setTextAlign('left')
+          }
+        : undefined,
+      alignCenter: editor.commands.setTextAlign
+        ? {
+            isActive: isTextAlignActive(editor, 'center'),
+            canExec: editor.commands.setTextAlign.canExec('center'),
+            command: () => editor.commands.setTextAlign('center')
+          }
+        : undefined,
+      alignRight: editor.commands.setTextAlign
+        ? {
+            isActive: isTextAlignActive(editor, 'right'),
+            canExec: editor.commands.setTextAlign.canExec('right'),
+            command: () => editor.commands.setTextAlign('right')
+          }
+        : undefined,
+      alignJustify: editor.commands.setTextAlign
+        ? {
+            isActive: isTextAlignActive(editor, 'justify'),
+            canExec: editor.commands.setTextAlign.canExec('justify'),
+            command: () => editor.commands.setTextAlign('justify')
           }
         : undefined
     };
@@ -378,4 +416,44 @@
     </Button>
   {/if}
 
+  {#if $items.alignLeft}
+    <Button
+      pressed={$items.alignLeft.isActive}
+      disabled={!$items.alignLeft.canExec}
+      onClick={$items.alignLeft.command}
+      tooltip="Align left"
+    >
+      <AlignLeft class="size-4 " />
+    </Button>
+  {/if}
+  {#if $items.alignCenter}
+    <Button
+      pressed={$items.alignCenter.isActive}
+      disabled={!$items.alignCenter.canExec}
+      onClick={$items.alignCenter.command}
+      tooltip="Align center"
+    >
+      <AlignCenter class="size-4 " />
+    </Button>
+  {/if}
+  {#if $items.alignRight}
+    <Button
+      pressed={$items.alignRight.isActive}
+      disabled={!$items.alignRight.canExec}
+      onClick={$items.alignRight.command}
+      tooltip="Align right"
+    >
+      <AlignRight class="size-4 " />
+    </Button>
+  {/if}
+  {#if $items.alignJustify}
+    <Button
+      pressed={$items.alignJustify.isActive}
+      disabled={!$items.alignJustify.canExec}
+      onClick={$items.alignJustify.command}
+      tooltip="Justify"
+    >
+      <AlignJustify class="size-4 " />
+    </Button>
+  {/if}
 </div>
