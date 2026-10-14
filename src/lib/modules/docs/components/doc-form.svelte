@@ -2,6 +2,7 @@
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
 
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
@@ -11,6 +12,7 @@
 	import { defineExtension } from '$lib/modules/prosekit/extention';
 	import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
 	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
+	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 
@@ -25,7 +27,6 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import { Trash, Save, X, Ellipsis, Camera, LoaderCircle } from '@lucide/svelte';
-	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
 
 	interface Props {
 		documentId?: string;
@@ -47,7 +48,7 @@
 
 	// Form state
 	let title = $derived(initialTitle);
-	let remark = $state(''); // a remark describes *this* save, so it always starts empty
+	let remark = $state('');
 	let createBackup = $state(true);
 	let saveDialogOpen = $state(false);
 	let isSaving = $state(false);
@@ -59,6 +60,29 @@
 	const toolbarClass =
 		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
+	// ───────────── iOS keyboard fix ─────────────
+	// Chrome resizes the page itself (interactive-widget=resizes-content).
+	// iOS Safari doesn't, so on iOS only we size the shell to the visible area.
+	let shellEl: HTMLDivElement;
+
+	onMount(() => {
+		const vv = window.visualViewport;
+		const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+		console.log(isIOS)
+		if (!vv || !isIOS) return;
+
+		const update = () => {
+			if (vv.scale > 1.01) return; // ignore while pinch-zoomed
+			shellEl.style.height = `${vv.height}px`;
+			window.scrollTo(0, 0); // stop iOS from pushing the header off-screen
+		};
+
+		update();
+		vv.addEventListener('resize', update);
+		return () => vv.removeEventListener('resize', update);
+	});
+
+	// ───────────── Actions ─────────────
 	function generatePreview(text: string, maxLength = 160) {
 		const plain = text.replace(/\s+/g, ' ').trim();
 		return plain.length > maxLength ? plain.slice(0, maxLength).trimEnd() + '…' : plain;
@@ -192,15 +216,10 @@
 {/snippet}
 
 <ProseKit {editor}>
-	<!-- Fixed-height app shell: nothing here scrolls except the editor area -->
-	<div
-		class="flex w-full flex-col overflow-hidden bg-background"
-		style="height: calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px);"
-	>
-		<!-- ───────────── Top bar ───────────── -->
-		<header
-			class="relative z-50 shrink-0 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}"
-		>
+	<!-- Fixed shell: header / toolbar never move, only the editor area scrolls -->
+	<div bind:this={shellEl} class="fixed inset-0 flex flex-col overflow-hidden bg-background">
+		<!-- Top bar -->
+		<header class="relative z-50 shrink-0 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}">
 			{#if windowSize.isMobile}
 				<div class="flex h-full items-center gap-1 px-2">
 					<Button variant="ghost" size="icon" class="h-8 w-8" onclick={handleCancel}>
@@ -242,15 +261,9 @@
 			</div>
 		{/if}
 
-		<!-- The ONLY scrolling region.
-		     `isolate` + `relative z-0` traps the block handle / drop indicator in a
-		     stacking context below the header & toolbar, so they can't overlap them. -->
+		<!-- The only scrolling region. `isolate` keeps the block handle below the header/toolbar. -->
 		<div class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain">
-			<main
-				class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 sm:px-6 {windowSize.isMobile
-					? 'pt-2 pb-28'
-					: 'pt-4 pb-24'}"
-			>
+			<main class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-4 pb-16 sm:px-6">
 				{#if windowSize.isMobile}
 					<input
 						type="text"
@@ -268,12 +281,12 @@
 					></div>
 					<BlockHandle />
 					<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
-					<InlineMenu></InlineMenu>
+					<InlineMenu />
 				</div>
 			</main>
 		</div>
 
-		<!-- Mobile toolbar: stays pinned to the bottom, lifted above the keyboard -->
+		<!-- Mobile toolbar: normal flex row at the bottom of the shell -->
 		{#if windowSize.isMobile && !saveDialogOpen}
 			<div class="shrink-0 border-t bg-background">
 				<Toolbar className={toolbarClass} />
@@ -282,7 +295,7 @@
 	</div>
 </ProseKit>
 
-<!-- ───────────── Save dialog (edits only) ───────────── -->
+<!-- Save dialog (edits only) -->
 <Dialog.Root bind:open={saveDialogOpen}>
 	<Dialog.Content class="sm:max-w-md">
 		<form
@@ -316,7 +329,7 @@
 				class="flex cursor-pointer items-center justify-between gap-3 rounded-md border p-3 select-none"
 			>
 				<span class="flex items-center gap-2.5">
-					<Camera class="text h-4 w-4" />
+					<Camera class="h-4 w-4" />
 					<span class="flex flex-col">
 						<span class="text-sm font-medium">Save a snapshot</span>
 						<span class="hidden text-sm text-muted-foreground lg:inline">
@@ -351,8 +364,7 @@
 </Dialog.Root>
 
 <style>
-	/* Borderless inputs with no focus ring. Scoped CSS beats global base styles
-     (e.g. shadcn's `* { outline-ring/50 }`) that were drawing the blue outline. */
+	/* Borderless inputs with no focus ring (beats global base styles). */
 	.bare-input,
 	.bare-input:hover,
 	.bare-input:focus,
@@ -362,5 +374,12 @@
 		box-shadow: none;
 		-webkit-appearance: none;
 		appearance: none;
+	}
+
+	/* iOS Safari zooms into any editable field under 16px. */
+	@media (max-width: 767px) {
+		:global(.ProseMirror) {
+			font-size: 16px;
+		}
 	}
 </style>
