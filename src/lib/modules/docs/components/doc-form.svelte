@@ -1,8 +1,6 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
@@ -59,27 +57,6 @@
 
 	const toolbarClass =
 		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1 [-ms-overflow-style:none] [scrollbar-width:thin] [&::-webkit-scrollbar]:hidden';
-
-	// ───────────── iOS keyboard fix ─────────────
-	// Chrome resizes the page itself (interactive-widget=resizes-content).
-	// iOS Safari doesn't, so on iOS only we size the shell to the visible area.
-	let shellEl: HTMLDivElement;
-
-	onMount(() => {
-		const vv = window.visualViewport;
-		const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
-		if (!vv || !isIOS) return;
-
-		const update = () => {
-			if (vv.scale > 1.01) return; // ignore while pinch-zoomed
-			shellEl.style.height = `${vv.height}px`;
-			window.scrollTo(0, 0); // stop iOS from pushing the header off-screen
-		};
-
-		update();
-		vv.addEventListener('resize', update);
-		return () => vv.removeEventListener('resize', update);
-	});
 
 	// ───────────── Actions ─────────────
 	function generatePreview(text: string, maxLength = 160) {
@@ -216,9 +193,14 @@
 
 <ProseKit {editor}>
 	<!-- Fixed shell: header / toolbar never move, only the editor area scrolls -->
-	<div bind:this={shellEl} class="fixed inset-0 flex flex-col overflow-hidden bg-background">
+	<div
+		class="fixed inset-0 flex h-dvh flex-col overflow-hidden bg-background"
+		style="height: calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px);"
+	>
 		<!-- Top bar -->
-		<header class="relative z-50 shrink-0 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}">
+		<header
+			class="relative z-50 shrink-0 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}"
+		>
 			{#if windowSize.isMobile}
 				<div class="flex h-full items-center gap-1 px-2">
 					<Button variant="ghost" size="icon" class="h-8 w-8" onclick={handleCancel}>
@@ -276,8 +258,9 @@
 				<div class="relative flex-1 cursor-text">
 					<div
 						{@attach editor.mount}
-						class="ProseMirror min-h-[50vh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
+						class="ProseMirror min-h-[30vh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
 					></div>
+
 					<BlockHandle />
 					<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
 					<InlineMenu />
@@ -321,6 +304,7 @@
 					bind:value={remark}
 					placeholder="e.g. Updated section 2, fixed typos…"
 					autocomplete="off"
+					class="text-base md:text-sm"
 				/>
 			</div>
 
