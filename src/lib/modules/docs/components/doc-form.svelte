@@ -1,19 +1,15 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import { toast } from 'svelte-sonner';
-
-	import { createEditor } from 'prosekit/core';
+	import { createEditor, nodeFromJSON } from 'prosekit/core';
 	import { ProseKit } from 'prosekit/svelte';
 	import { defineExtension } from '$lib/modules/prosekit/extention';
 	import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
 	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
 	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
-	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 
+	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 	import { docsStore } from '../doc-store.svelte';
 	import { authState } from '$lib/modules/auth/auth-state.svelte';
 	import type { DocInput, DocUpdateInput } from '../doc-types';
@@ -25,14 +21,19 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import { Trash, Save, X, Ellipsis, Camera, LoaderCircle } from '@lucide/svelte';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { toast } from 'svelte-sonner';
 
 	interface Props {
 		documentId?: string;
 		initialTitle?: string;
 		initialContent?: string;
 	}
+	
+	const emptyDoc = JSON.stringify({"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left"}}]})
 
-	let { documentId = undefined, initialTitle = '', initialContent = '<p></p>' }: Props = $props();
+	let { documentId = undefined, initialTitle = '', initialContent = emptyDoc }: Props = $props();
 
 	const isEditing = $derived(documentId !== undefined);
 	const user = $derived(authState.sessionStore?.data?.user);
@@ -41,7 +42,7 @@
 	// ProseKit
 	const editor = createEditor({
 		extension: defineExtension(),
-		defaultContent: (() => initialContent)()
+		defaultContent: (() => JSON.parse(initialContent))()
 	});
 
 	// Form state
@@ -99,7 +100,7 @@
 
 		const base = {
 			title: title.trim(),
-			content: editor.getDocHTML(),
+			content: JSON.stringify(editor.getDocJSON()),
 			preview: generatePreview(editor.view.state.doc.textContent),
 			remark: isEditing ? remark.trim() || undefined : undefined,
 			authorId: user.id
