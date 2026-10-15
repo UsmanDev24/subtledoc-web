@@ -16,6 +16,7 @@ export function defineExtension() {
     defineTextColor(),
     defineBackgroundColor(),
     defineTextAlign({ types: ['paragraph', 'heading'] }),
+    
   )
 }
 

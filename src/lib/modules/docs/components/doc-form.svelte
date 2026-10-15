@@ -1,9 +1,9 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-	import { createEditor, nodeFromJSON } from 'prosekit/core';
+	import { createEditor} from 'prosekit/core';
 	import { ProseKit } from 'prosekit/svelte';
-	import { defineExtension } from '$lib/modules/prosekit/extention';
+	import { defineExtension } from '$lib/modules/prosekit/extensions-main';
 	import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
 	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
 	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';

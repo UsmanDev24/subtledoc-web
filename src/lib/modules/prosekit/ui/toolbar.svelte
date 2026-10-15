@@ -29,7 +29,7 @@
   } from 'lucide-svelte';
 
   import Button from './button.svelte';
-  import type { EditorExtension } from '../extention';
+  import type { EditorExtension } from '../extensions-main';
 
   interface Props {
     uploader?: Uploader<string>;

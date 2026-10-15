@@ -7,7 +7,7 @@ import { InlinePopoverPopup, InlinePopoverPositioner, InlinePopoverRoot } from '
 import { toStore } from 'svelte/store'
 import Button from './button.svelte';
 import { useWindowSize } from '$lib/hooks/window-size.svelte';
-import type { EditorExtension } from "../extention"
+import type { EditorExtension } from "../extensions-main"
 
 const windowSize = useWindowSize();
 
