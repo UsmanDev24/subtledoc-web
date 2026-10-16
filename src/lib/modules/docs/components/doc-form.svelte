@@ -11,23 +11,22 @@
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
 
 	import DocDiffView from './doc-diff-view.svelte';
-	import DocSidePanel from './doc-side-panel.svelte';
+	import DocPanel from './doc-panel.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
+	import DocSaveDialog from './doc-save-dialog.svelte';
 
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 	import { docsStore } from '../doc-store.svelte';
 	import { authState } from '$lib/modules/auth/auth-state.svelte';
 	import type { DocInput, DocUpdateInput } from '../doc-types';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import { X } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
-	import DocSaveDialog from './doc-save-dialog.svelte';
 
 	interface Props {
 		documentId?: string;
@@ -211,10 +210,6 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#snippet diffView()}
-	<DocDiffView schema={editor.schema} parent={baseDocJSON} doc={currentDocJSON} {focusPos} />
-{/snippet}
-
 <ProseKit {editor}>
 	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
 	<div
@@ -322,31 +317,20 @@
 			{/if}
 		</div>
 
-		<!-- Desktop side panel -->
-		{#if isEditing && panelOpen && !windowSize.isMobile}
-			<aside class="w-[clamp(320px,33%,440px)] shrink-0 border-l bg-background">
-				<DocSidePanel title="Changes" onclose={() => (panelOpen = false)}>
-					{@render diffView()}
-				</DocSidePanel>
-			</aside>
+		<!-- Side panel: a sibling AFTER the left column, so it sits on the right.
+		     Aside on desktop, dialog on mobile. -->
+		{#if isEditing}
+			<DocPanel
+				bind:open={panelOpen}
+				isMobile={windowSize.isMobile}
+				title="Changes"
+				description="Compared to the saved version."
+			>
+				<DocDiffView schema={editor.schema} parent={baseDocJSON} doc={currentDocJSON} {focusPos} />
+			</DocPanel>
 		{/if}
 	</div>
 </ProseKit>
-
-<!-- Mobile panel (dialog) -->
-{#if isEditing && windowSize.isMobile}
-	<Dialog.Root bind:open={panelOpen}>
-		<Dialog.Content class="flex max-h-[80dvh] flex-col gap-3">
-			<Dialog.Header>
-				<Dialog.Title>Changes</Dialog.Title>
-				<Dialog.Description>Compared to the saved version.</Dialog.Description>
-			</Dialog.Header>
-			<div class="min-h-0 flex-1 overflow-y-auto">
-				{@render diffView()}
-			</div>
-		</Dialog.Content>
-	</Dialog.Root>
-{/if}
 
 <!-- Save dialog (edits only) -->
 <DocSaveDialog
