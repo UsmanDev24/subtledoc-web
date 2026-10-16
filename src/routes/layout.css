@@ -3,12 +3,10 @@
 @import 'shadcn-svelte/tailwind.css';
 @import '@fontsource-variable/figtree';
 
-
 @custom-variant dark (&:is(.dark *));
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 @plugin '@egoist/tailwindcss-icons';
-
 
 :root {
 	/* Canvas & Base Text (Shifted for higher contrast: brighter background, deeper text) */
@@ -142,5 +140,12 @@
 		@apply font-sans;
 		-webkit-text-size-adjust: 100%; /* Fixes iOS Safari */
 		text-size-adjust: 100%;
+	}
+	html,
+	body,
+	* {
+		/* Forces modern standard support for engines like Firefox */
+		scrollbar-width: thin;
+		scrollbar-color: rgba(97, 97, 97, 0.45) transparent;
 	}
 }
