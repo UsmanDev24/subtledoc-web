@@ -1,7 +1,7 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-	import { createEditor, type NodeJSON } from 'prosekit/core';
+	import { createEditor, defineUpdateHandler, type NodeJSON } from 'prosekit/core';
 	import { ProseKit, useDocChange } from 'prosekit/svelte';
 	import { defineExtension } from '$lib/modules/prosekit/extensions-main';
 
@@ -66,6 +66,8 @@
 	let hasChanges = $state(false);
 	// Raw: large doc JSON shouldn't be deep-proxied.
 	let currentDocJSON = $state.raw<NodeJSON>(baseDocJSON);
+	// Where the user's cursor is in the main editor; the diff view scrolls to it.
+	let focusPos = $state(0);
 
 	function syncCurrentDoc() {
 		currentDocJSON = editor.getDocJSON();
@@ -79,9 +81,23 @@
 		{ editor }
 	);
 
+	// Follow the cursor (selection moves as well as edits) while the panel is open
+	$effect(() =>
+		editor.use(
+			defineUpdateHandler((view) => {
+				if (panelOpen) focusPos = view.state.selection.head;
+			})
+		)
+	);
+
 	// Sync immediately when the panel opens
 	$effect(() => {
-		if (panelOpen) untrack(syncCurrentDoc);
+		if (panelOpen) {
+			untrack(() => {
+				syncCurrentDoc();
+				focusPos = editor.state.selection.head;
+			});
+		}
 	});
 
 	// Clear any pending timer on teardown
@@ -256,7 +272,7 @@
 {/snippet}
 
 {#snippet diffView()}
-	<DocDiffView schema={editor.schema} parent={baseDocJSON} doc={currentDocJSON} />
+	<DocDiffView schema={editor.schema} parent={baseDocJSON} doc={currentDocJSON} {focusPos} />
 {/snippet}
 
 <ProseKit {editor}>
