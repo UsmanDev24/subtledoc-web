@@ -19,17 +19,15 @@
 	import type { DocInput, DocUpdateInput } from '../doc-types';
 
 	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Label } from '$lib/components/ui/label/index.js';
-	import { Switch } from '$lib/components/ui/switch/index.js';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Trash, Save, X, Ellipsis, Camera, LoaderCircle, PanelRight } from '@lucide/svelte';
+	import { Trash, Save, X, Ellipsis, LoaderCircle, PanelRight } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
-
+	import DocSaveDialog from './doc-save-dialog.svelte';
+	
 	interface Props {
 		documentId?: string;
 		initialTitle?: string;
@@ -388,74 +386,15 @@
 {/if}
 
 <!-- Save dialog (edits only) -->
-<Dialog.Root bind:open={saveDialogOpen}>
-	<Dialog.Content class="sm:max-w-md">
-		<form
-			class="flex flex-col gap-5"
-			onsubmit={(e) => {
-				e.preventDefault();
-				confirmSave();
-			}}
-		>
-			<Dialog.Header>
-				<Dialog.Title>Save changes</Dialog.Title>
-				<Dialog.Description>Describe what changed in this revision.</Dialog.Description>
-			</Dialog.Header>
-
-			<div class="space-y-2">
-				<Label for="remark" class="flex items-center gap-1.5">
-					Remark
-					<span class="text-xs font-normal text-muted-foreground">
-						{remarkRequired ? '(required)' : '(optional)'}
-					</span>
-				</Label>
-				<Input
-					id="remark"
-					bind:value={remark}
-					placeholder="e.g. Updated section 2, fixed typos…"
-					autocomplete="off"
-					class="text-base md:text-sm"
-				/>
-			</div>
-
-			<label
-				class="flex cursor-pointer items-center justify-between gap-3 rounded-md border p-3 select-none"
-			>
-				<span class="flex items-center gap-2.5">
-					<Camera class="h-4 w-4" />
-					<span class="flex flex-col">
-						<span class="text-sm font-medium">Save a snapshot</span>
-						<span class="hidden text-sm text-muted-foreground lg:inline">
-							Keeps this version in the history.
-						</span>
-					</span>
-				</span>
-				<Switch bind:checked={createBackup} />
-			</label>
-
-			<Dialog.Footer class="gap-2 sm:gap-0">
-				<Button
-					type="button"
-					variant="ghost"
-					onclick={() => (saveDialogOpen = false)}
-					disabled={isSaving}
-				>
-					Cancel
-				</Button>
-				<Button type="submit" class="gap-1.5" disabled={!canConfirm}>
-					{#if isSaving}
-						<LoaderCircle class="h-4 w-4 animate-spin" />
-						Saving...
-					{:else}
-						<Save class="h-4 w-4" />
-						Save
-					{/if}
-				</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
-
+<DocSaveDialog
+	bind:open={saveDialogOpen}
+	bind:remark
+	bind:createBackup
+	{isSaving}
+	{canConfirm}
+	{remarkRequired}
+	onconfirm={confirmSave}
+/>
 <style>
 	/* Borderless inputs with no focus ring (beats global base styles). */
 	.bare-input,
