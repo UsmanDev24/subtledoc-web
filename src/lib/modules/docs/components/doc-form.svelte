@@ -6,16 +6,14 @@
 	import { defineExtension } from '$lib/modules/prosekit/extensions-main';
 
 	import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
-	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
-	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
-	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
-
+	
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel from './doc-panel.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
+	import DocEditorSurface from './doc-editor-surface.svelte';
 
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 	import { docsStore } from '../doc-store.svelte';
@@ -284,30 +282,7 @@
 			{/if}
 
 			<!-- The only scrolling region of this column. `isolate` keeps the block handle below the header/toolbar. -->
-			<div class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain">
-				<main class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-4 pb-16 sm:px-6">
-					{#if windowSize.isMobile}
-						<input
-							type="text"
-							bind:value={title}
-							placeholder="Untitled document"
-							aria-label="Title"
-							class="bare-input mb-4 w-full bg-transparent p-0 text-3xl font-bold tracking-tight placeholder:text-muted-foreground/40"
-						/>
-					{/if}
-
-					<div class="relative flex-1 cursor-text">
-						<div
-							{@attach editor.mount}
-							class="ProseMirror min-h-[30vh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
-						></div>
-
-						<BlockHandle />
-						<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
-						<InlineMenu />
-					</div>
-				</main>
-			</div>
+			<DocEditorSurface {editor} bind:title isMobile={windowSize.isMobile} />
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
 			{#if windowSize.isMobile && !saveDialogOpen && !panelOpen}
