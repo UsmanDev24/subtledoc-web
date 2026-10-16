@@ -9,25 +9,26 @@
 	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
 	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
-	
+
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocSidePanel from './doc-side-panel.svelte';
+	import DocOptionsMenu from './doc-options-menu.svelte';
+	import DocSaveButton from './doc-save-button.svelte';
+	import DocPanelToggle from './doc-panel-toggle.svelte';
 
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 	import { docsStore } from '../doc-store.svelte';
 	import { authState } from '$lib/modules/auth/auth-state.svelte';
 	import type { DocInput, DocUpdateInput } from '../doc-types';
-
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Trash, Save, X, Ellipsis, LoaderCircle, PanelRight } from '@lucide/svelte';
+	import { X } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
-	
+
 	interface Props {
 		documentId?: string;
 		initialTitle?: string;
@@ -46,7 +47,7 @@
 	const windowSize = useWindowSize();
 
 	// ───────────── ProseKit ─────────────
-	
+
 	const editor = createEditor({
 		extension: defineExtension(),
 		defaultContent: JSON.parse(initialContent)
@@ -96,7 +97,6 @@
 	});
 
 	// Clear any pending timer on teardown
-	
 
 	// ───────────── Form state ─────────────
 	let title = $derived(initialTitle);
@@ -211,61 +211,6 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#snippet optionsMenu()}
-	{#if isEditing}
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger>
-				{#snippet child({ props })}
-					<Button {...props} variant="ghost" size="icon" class="h-8 w-8">
-						<Ellipsis class="h-4 w-4" />
-						<span class="sr-only">Document options</span>
-					</Button>
-				{/snippet}
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end" class="w-44">
-				<DropdownMenu.Item
-					class="gap-2 text-destructive focus:text-destructive"
-					onclick={handleDelete}
-					disabled={isDeleting}
-				>
-					<Trash class="h-4 w-4" />
-					{isDeleting ? 'Deleting...' : 'Delete'}
-				</DropdownMenu.Item>
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
-	{/if}
-{/snippet}
-
-{#snippet saveButton()}
-	<Button size="sm" class="h-8 gap-1.5" onclick={handleSaveClick} disabled={isSaving}>
-		{#if isSaving && !saveDialogOpen}
-			<LoaderCircle class="h-4 w-4 animate-spin" />
-			Saving...
-		{:else}
-			<Save class="h-4 w-4" />
-			Save
-		{/if}
-	</Button>
-{/snippet}
-
-{#snippet panelToggle()}
-	{#if isEditing}
-		<Button
-			variant={panelOpen ? 'secondary' : 'ghost'}
-			size="icon"
-			class="relative h-8 w-8 shrink-0"
-			onclick={() => (panelOpen = !panelOpen)}
-			aria-pressed={panelOpen}
-		>
-			<PanelRight class="h-4 w-4" />
-			<span class="sr-only">{panelOpen ? 'Hide side panel' : 'Show side panel'}</span>
-			{#if hasChanges && !panelOpen}
-				<span class="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-blue-500"></span>
-			{/if}
-		</Button>
-	{/if}
-{/snippet}
-
 {#snippet diffView()}
 	<DocDiffView schema={editor.schema} parent={baseDocJSON} doc={currentDocJSON} {focusPos} />
 {/snippet}
@@ -280,7 +225,9 @@
 		<div class="flex min-w-0 flex-1 flex-col">
 			<!-- Top bar -->
 			<header
-				class="relative z-50 shrink-0 bg-background {windowSize.isMobile ? 'h-12 border-b' : 'h-14'}"
+				class="relative z-50 shrink-0 bg-background {windowSize.isMobile
+					? 'h-12 border-b'
+					: 'h-14'}"
 			>
 				{#if windowSize.isMobile}
 					<div class="flex h-full items-center gap-1 px-2">
@@ -291,9 +238,17 @@
 						<h1 class="min-w-0 flex-1 truncate px-1 text-sm font-medium text-muted-foreground">
 							{isEditing ? 'Editing…' : 'New document'}
 						</h1>
-						{@render optionsMenu()}
-						{@render saveButton()}
-						{@render panelToggle()}
+						{#if isEditing}
+							<DocOptionsMenu {isDeleting} ondelete={handleDelete} />
+						{/if}
+						<DocSaveButton
+							saving={isSaving && !saveDialogOpen}
+							disabled={isSaving}
+							onclick={handleSaveClick}
+						/>
+						{#if isEditing}
+							<DocPanelToggle bind:open={panelOpen} {hasChanges} />
+						{/if}
 					</div>
 				{:else}
 					<div class="mx-auto flex h-full w-full max-w-3xl items-center gap-2 px-4 sm:px-6">
@@ -304,12 +259,20 @@
 							aria-label="Title"
 							class="bare-input min-w-0 flex-1 truncate bg-transparent p-0 text-xl font-semibold tracking-tight placeholder:text-muted-foreground/40"
 						/>
-						{@render optionsMenu()}
+						{#if isEditing}
+							<DocOptionsMenu {isDeleting} ondelete={handleDelete} />
+						{/if}
 						<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={handleCancel}>
 							Cancel
 						</Button>
-						{@render saveButton()}
-						{@render panelToggle()}
+						<DocSaveButton
+							saving={isSaving && !saveDialogOpen}
+							disabled={isSaving}
+							onclick={handleSaveClick}
+						/>
+						{#if isEditing}
+							<DocPanelToggle bind:open={panelOpen} {hasChanges} />
+						{/if}
 					</div>
 				{/if}
 			</header>
@@ -395,6 +358,7 @@
 	{remarkRequired}
 	onconfirm={confirmSave}
 />
+
 <style>
 	/* Borderless inputs with no focus ring (beats global base styles). */
 	.bare-input,
