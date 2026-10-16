@@ -28,6 +28,7 @@
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
+	import { commitBetween } from '$lib/modules/prosekit/commit-between';
 
 	interface Props {
 		documentId?: string;
@@ -62,24 +63,8 @@
 	let hasChanges = $state(false);
 	let commit: Commit | null = $state(null);
 
-	// `commitRecorder.commit()` only returns the changes since its previous call and then
-	// moves its baseline to the current doc. So we never hand its result to the viewer
-	// directly. Instead we fold every result into one cumulative commit whose `parent` is
-	// always the saved doc. Steps are sequential, so concatenating them is valid.
-	// This function must be the only caller of `commitRecorder.commit()`.
-	let allSteps: Commit['steps'] = [];
-	let currentDoc: Commit['doc'] = baseDocJSON;
-
 	function collect() {
-		const delta = commitRecorder.commit(); // null when nothing changed since the last call
-		if (delta) {
-			allSteps = [...allSteps, ...delta.steps];
-			currentDoc = delta.doc;
-		}
-		commit =
-			hasChanges && allSteps.length > 0
-				? { parent: baseDocJSON, doc: currentDoc, steps: allSteps }
-				: null;
+		commit = commitBetween(editor.schema, baseDocJSON, editor.getDocJSON())
 	}
 
 	useDocChange(
@@ -368,12 +353,7 @@
 				<aside class="flex w-80 shrink-0 flex-col border-l bg-background xl:w-96">
 					<div class="flex h-10 shrink-0 items-center justify-between border-b px-4">
 						<h2 class="text-sm font-medium">Changes</h2>
-						<Button
-							variant="ghost"
-							size="icon"
-							class="h-7 w-7"
-							onclick={() => (showDiff = false)}
-						>
+						<Button variant="ghost" size="icon" class="h-7 w-7" onclick={() => (showDiff = false)}>
 							<X class="h-4 w-4" />
 							<span class="sr-only">Close</span>
 						</Button>
