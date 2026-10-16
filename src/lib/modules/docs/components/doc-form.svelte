@@ -9,8 +9,7 @@
 	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
 	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
-	import { CommitRecorder } from 'prosekit/extensions/commit';
-
+	
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocSidePanel from './doc-side-panel.svelte';
 
@@ -49,11 +48,9 @@
 	const windowSize = useWindowSize();
 
 	// ───────────── ProseKit ─────────────
-	// The recorder is no longer used by the diff. It is kept only so extensions-main's
-	// signature stays unchanged; removing it is a separate cleanup.
-	const commitRecorder = new CommitRecorder();
+	
 	const editor = createEditor({
-		extension: defineExtension(commitRecorder),
+		extension: defineExtension(),
 		defaultContent: JSON.parse(initialContent)
 	});
 

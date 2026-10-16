@@ -4,9 +4,8 @@ import { defineDropCursor } from 'prosekit/extensions/drop-cursor'
 import { defineBackgroundColor } from 'prosekit/extensions/background-color'
 import { defineTextColor } from 'prosekit/extensions/text-color'
 import { defineTextAlign } from 'prosekit/extensions/text-align'
-import { defineCommitRecorder, type CommitRecorder } from 'prosekit/extensions/commit'
 
-export function defineExtension(commitRecorder: CommitRecorder) {
+export function defineExtension() {
   return union(
     defineBasicExtension(),
     defineDropCursor({
@@ -17,7 +16,6 @@ export function defineExtension(commitRecorder: CommitRecorder) {
     defineTextColor(),
     defineBackgroundColor(),
     defineTextAlign({ types: ['paragraph', 'heading'] }),
-    defineCommitRecorder(commitRecorder),
   )
 }
 
