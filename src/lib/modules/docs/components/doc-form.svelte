@@ -97,7 +97,7 @@
 						<DocOptionsMenu isDeleting={docActions.isDeleting} ondelete={docActions.handleDelete} />
 					{/if}
 				{/snippet}
-				{#snippet actionButtons()}
+				{#snippet actions()}
 					<DocSaveButton
 						saving={docActions.isSaving && !docActions.saveDialogOpen}
 						disabled={docActions.isSaving}
