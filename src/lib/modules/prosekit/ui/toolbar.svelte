@@ -106,21 +106,21 @@
         : undefined,
       heading1: editor.commands.toggleHeading
         ? {
-            isActive: editor.nodes.heading.isActive({ level: 1, textAlign: null }),
+            isActive: editor.nodes.heading.isActive({ level: 1 }),
             canExec: editor.commands.toggleHeading.canExec({ level: 1 }),
             command: () => editor.commands.toggleHeading({ level: 1 })
           }
         : undefined,
       heading2: editor.commands.toggleHeading
         ? {
-            isActive: editor.nodes.heading.isActive({ level: 2, textAlign: null }),
+            isActive: editor.nodes.heading.isActive({ level: 2 }),
             canExec: editor.commands.toggleHeading.canExec({ level: 2 }),
             command: () => editor.commands.toggleHeading({ level: 2 })
           }
         : undefined,
       heading3: editor.commands.toggleHeading
         ? {
-            isActive: editor.nodes.heading.isActive({ level: 3, textAlign: null }),
+            isActive: editor.nodes.heading.isActive({ level: 3 }),
             canExec: editor.commands.toggleHeading.canExec({ level: 3 }),
             command: () => editor.commands.toggleHeading({ level: 3 })
           }
