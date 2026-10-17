@@ -10,6 +10,7 @@
 	import DocHeader from './doc-header.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel from './doc-panel.svelte';
+	import DocSidePanel from './doc-side-panel.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
@@ -49,14 +50,10 @@
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
 
-	const actions = createDocActions({
+	const docActions = createDocActions({
 		editor,
 		getDocumentId: () => documentId,
-		getTitle: () => title,
-		// On mobile the panel is a dialog too; don't stack two dialogs.
-		onBeforeSaveDialog: () => {
-			if (windowSize.isMobile) diff.panelOpen = false;
-		}
+		getTitle: () => title
 	});
 
 	const toolbarClass =
@@ -65,12 +62,21 @@
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
-			actions.handleSaveClick();
+			docActions.handleSaveClick();
 		}
 	}
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
+
+{#snippet diffView()}
+	<DocDiffView
+		schema={editor.schema}
+		parent={diff.baseDocJSON}
+		doc={diff.currentDocJSON}
+		focusPos={diff.focusPos}
+	/>
+{/snippet}
 
 <ProseKit {editor}>
 	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
@@ -84,18 +90,18 @@
 				bind:title
 				isMobile={windowSize.isMobile}
 				mobileLabel={isEditing ? 'Editing…' : 'New document'}
-				oncancel={actions.handleCancel}
+				oncancel={docActions.handleCancel}
 			>
 				{#snippet menu()}
 					{#if isEditing}
-						<DocOptionsMenu isDeleting={actions.isDeleting} ondelete={actions.handleDelete} />
+						<DocOptionsMenu isDeleting={docActions.isDeleting} ondelete={docActions.handleDelete} />
 					{/if}
 				{/snippet}
 				{#snippet actionButtons()}
 					<DocSaveButton
-						saving={actions.isSaving && !actions.saveDialogOpen}
-						disabled={actions.isSaving}
-						onclick={actions.handleSaveClick}
+						saving={docActions.isSaving && !docActions.saveDialogOpen}
+						disabled={docActions.isSaving}
+						onclick={docActions.handleSaveClick}
 					/>
 					{#if isEditing}
 						<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
@@ -114,31 +120,35 @@
 				</div>
 			{/if}
 
-			<DocEditorSurface {editor} bind:title isMobile={windowSize.isMobile} />
+			<!-- On mobile the editor stays mounted (keeps state) but hides while the panel is open -->
+			<DocEditorSurface
+				{editor}
+				bind:title
+				isMobile={windowSize.isMobile}
+				hidden={windowSize.isMobile && diff.panelOpen}
+			/>
+
+			<!-- Mobile: the panel takes the editor's place (no dialog) -->
+			{#if isEditing && windowSize.isMobile && diff.panelOpen}
+				<div class="min-h-0 flex-1">
+					<DocSidePanel title="Changes" onclose={() => (diff.panelOpen = false)}>
+						{@render diffView()}
+					</DocSidePanel>
+				</div>
+			{/if}
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
-			{#if windowSize.isMobile && !actions.saveDialogOpen && !diff.panelOpen}
+			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen}
 				<div class="shrink-0 border-t bg-background">
 					<Toolbar className={toolbarClass} />
 				</div>
 			{/if}
 		</div>
 
-		<!-- Side panel: a sibling AFTER the left column, so it sits on the right.
-		     Aside on desktop, dialog on mobile. -->
-		{#if isEditing}
-			<DocPanel
-				bind:open={diff.panelOpen}
-				isMobile={windowSize.isMobile}
-				title="Changes"
-				description="Compared to the saved version."
-			>
-				<DocDiffView
-					schema={editor.schema}
-					parent={diff.baseDocJSON}
-					doc={diff.currentDocJSON}
-					focusPos={diff.focusPos}
-				/>
+		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
+		{#if isEditing && !windowSize.isMobile}
+			<DocPanel bind:open={diff.panelOpen} title="Changes">
+				{@render diffView()}
 			</DocPanel>
 		{/if}
 	</div>
@@ -146,13 +156,13 @@
 
 <!-- Save dialog (edits only) -->
 <DocSaveDialog
-	bind:open={actions.saveDialogOpen}
-	bind:remark={actions.remark}
-	bind:createBackup={actions.createBackup}
-	isSaving={actions.isSaving}
-	canConfirm={actions.canConfirm}
-	remarkRequired={actions.remarkRequired}
-	onconfirm={actions.confirmSave}
+	bind:open={docActions.saveDialogOpen}
+	bind:remark={docActions.remark}
+	bind:createBackup={docActions.createBackup}
+	isSaving={docActions.isSaving}
+	canConfirm={docActions.canConfirm}
+	remarkRequired={docActions.remarkRequired}
+	onconfirm={docActions.confirmSave}
 />
 
 <style>

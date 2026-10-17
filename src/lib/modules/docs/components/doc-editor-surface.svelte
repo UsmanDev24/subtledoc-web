@@ -10,13 +10,30 @@
 		/** On mobile the title sits above the editor instead of in the header. */
 		title: string;
 		isMobile: boolean;
+		/** Keep the editor mounted but out of sight (e.g. while a panel replaces it on mobile). */
+		hidden?: boolean;
 	}
 
-	let { editor, title = $bindable(), isMobile }: Props = $props();
+	let { editor, title = $bindable(), isMobile, hidden = false }: Props = $props();
+
+	let scroller: HTMLElement | undefined = $state();
+	let savedScrollTop = 0;
+
+	// display:none drops the scroll offset, so remember it before hiding and restore it after.
+	$effect.pre(() => {
+		if (hidden && scroller) savedScrollTop = scroller.scrollTop;
+	});
+	$effect(() => {
+		if (!hidden && scroller) scroller.scrollTop = savedScrollTop;
+	});
 </script>
 
 <!-- The only scrolling region of the column. `isolate` keeps the block handle below the header/toolbar. -->
-<div class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+<div
+	bind:this={scroller}
+	class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain"
+	class:hidden
+>
 	<main class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-4 pb-16 sm:px-6">
 		{#if isMobile}
 			<DocTitleInput bind:value={title} class="mb-4 w-full text-3xl font-bold tracking-tight" />
