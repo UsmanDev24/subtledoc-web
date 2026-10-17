@@ -1,21 +1,32 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Trash, Ellipsis } from '@lucide/svelte';
+	import { Trash, Ellipsis, EllipsisVertical } from '@lucide/svelte';
 
 	interface Props {
 		isDeleting: boolean;
 		ondelete: () => void;
+		/** Vertical dots and a larger tap target, for the mobile header. */
+		vertical?: boolean;
 	}
 
-	let { isDeleting, ondelete }: Props = $props();
+	let { isDeleting, ondelete, vertical = false }: Props = $props();
 </script>
 
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
-			<Button {...props} variant="ghost" size="icon" class="h-8 w-8">
-				<Ellipsis class="h-4 w-4" />
+			<Button
+				{...props}
+				variant="ghost"
+				size="icon"
+				class={vertical ? 'h-10 w-10 shrink-0' : 'h-8 w-8'}
+			>
+				{#if vertical}
+					<EllipsisVertical class="h-5 w-5" />
+				{:else}
+					<Ellipsis class="h-4 w-4" />
+				{/if}
 				<span class="sr-only">Document options</span>
 			</Button>
 		{/snippet}

@@ -10,13 +10,15 @@
 		tab: DocPanelTab;
 		/** Tabs this page offers. The tab bar is only shown when there is more than one. */
 		tabs: DocPanelTab[];
+		/** Set to false when the tabs are switched elsewhere (the mobile header). */
+		showTabBar?: boolean;
 		/** Content of the "changes" tab. Only the active tab is rendered. */
 		changes?: Snippet;
 		/** Content of the "history" tab. */
 		history?: Snippet;
 	}
 
-	let { tab = $bindable(), tabs, changes, history }: Props = $props();
+	let { tab = $bindable(), tabs, showTabBar = true, changes, history }: Props = $props();
 
 	const labels: Record<DocPanelTab, string> = {
 		changes: 'Changes',
@@ -24,7 +26,7 @@
 	};
 </script>
 
-{#if tabs.length > 1}
+{#if showTabBar && tabs.length > 1}
 	<div role="tablist" class="mb-3 flex gap-1 border-b">
 		{#each tabs as item (item)}
 			<button

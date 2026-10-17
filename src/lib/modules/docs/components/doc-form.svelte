@@ -10,12 +10,12 @@
 	import DocHeader from './doc-header.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel from './doc-panel.svelte';
-	import DocSidePanel from './doc-side-panel.svelte';
 	import DocSideContent, { type DocPanelTab } from './doc-side-content.svelte';
 	import DocHistoryList from './doc-history-list.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
+	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
@@ -60,6 +60,24 @@
 		getTitle: () => title
 	});
 
+	// Mobile: one "view" at a time, the editor or a panel tab.
+	const mobileView: DocView = $derived(diff.panelOpen ? panelTab : 'edit');
+
+	function selectMobileView(view: DocView) {
+		if (view === 'edit') {
+			diff.panelOpen = false;
+			return;
+		}
+		panelTab = view;
+		diff.panelOpen = true;
+	}
+
+	/** Leave the page, asking first if that would throw edits away. */
+	function handleClose() {
+		if (diff.hasChanges && !confirm('Discard your changes?')) return;
+		docActions.handleCancel();
+	}
+
 	const toolbarClass =
 		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1 [-ms-overflow-style:none] [scrollbar-width:thin] [&::-webkit-scrollbar]:hidden';
 
@@ -73,8 +91,8 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#snippet sideContent()}
-	<DocSideContent bind:tab={panelTab} tabs={['changes', 'history']}>
+{#snippet sideContent(showTabBar: boolean)}
+	<DocSideContent bind:tab={panelTab} tabs={['changes', 'history']} {showTabBar}>
 		{#snippet changes()}
 			<div class="mb-3 flex items-center justify-between gap-2">
 				<p class="text-xs text-muted-foreground">Your edits compared with {diff.parentLabel}</p>
@@ -122,12 +140,26 @@
 			<DocHeader
 				bind:title
 				isMobile={windowSize.isMobile}
-				mobileLabel={isEditing ? 'Editing…' : 'New document'}
-				oncancel={docActions.handleCancel}
+				oncancel={handleClose}
 			>
+				{#snippet lead()}
+					{#if isEditing}
+						<DocViewSwitcher
+							view={mobileView}
+							hasChanges={diff.hasChanges}
+							onselect={selectMobileView}
+						/>
+					{:else}
+						<span class="px-2 text-sm font-medium text-muted-foreground">New document</span>
+					{/if}
+				{/snippet}
 				{#snippet menu()}
 					{#if isEditing}
-						<DocOptionsMenu isDeleting={docActions.isDeleting} ondelete={docActions.handleDelete} />
+						<DocOptionsMenu
+							vertical={windowSize.isMobile}
+							isDeleting={docActions.isDeleting}
+							ondelete={docActions.handleDelete}
+						/>
 					{/if}
 				{/snippet}
 				{#snippet actions()}
@@ -136,7 +168,7 @@
 						disabled={docActions.isSaving}
 						onclick={docActions.handleSaveClick}
 					/>
-					{#if isEditing}
+					{#if isEditing && !windowSize.isMobile}
 						<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
 					{/if}
 				{/snippet}
@@ -161,12 +193,10 @@
 				hidden={windowSize.isMobile && diff.panelOpen}
 			/>
 
-			<!-- Mobile: the panel takes the editor's place (no dialog) -->
+			<!-- Mobile: the panel takes the editor's place. The header's view switcher replaces the tab bar. -->
 			{#if isEditing && windowSize.isMobile && diff.panelOpen}
-				<div class="min-h-0 flex-1">
-					<DocSidePanel title="Details" onclose={() => (diff.panelOpen = false)}>
-						{@render sideContent()}
-					</DocSidePanel>
+				<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+					{@render sideContent(false)}
 				</div>
 			{/if}
 
@@ -181,7 +211,7 @@
 		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
 		{#if isEditing && !windowSize.isMobile}
 			<DocPanel bind:open={diff.panelOpen} title="Details">
-				{@render sideContent()}
+				{@render sideContent(true)}
 			</DocPanel>
 		{/if}
 	</div>
