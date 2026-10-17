@@ -7,6 +7,7 @@
 
 	import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
 
+	import DocHeader from './doc-header.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel from './doc-panel.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
@@ -20,8 +21,6 @@
 	import { docsStore } from '../doc-store.svelte';
 	import { authState } from '$lib/modules/auth/auth-state.svelte';
 	import type { DocInput, DocUpdateInput } from '../doc-types';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { X } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
@@ -174,59 +173,28 @@
 	>
 		<!-- Left column: header / toolbar never move, only the editor area scrolls -->
 		<div class="flex min-w-0 flex-1 flex-col">
-			<!-- Top bar -->
-			<header
-				class="relative z-50 shrink-0 bg-background {windowSize.isMobile
-					? 'h-12 border-b'
-					: 'h-14'}"
+			<DocHeader
+				bind:title
+				isMobile={windowSize.isMobile}
+				mobileLabel={isEditing ? 'Editing…' : 'New document'}
+				oncancel={handleCancel}
 			>
-				{#if windowSize.isMobile}
-					<div class="flex h-full items-center gap-1 px-2">
-						<Button variant="ghost" size="icon" class="h-8 w-8" onclick={handleCancel}>
-							<X class="h-4 w-4" />
-							<span class="sr-only">Cancel</span>
-						</Button>
-						<h1 class="min-w-0 flex-1 truncate px-1 text-sm font-medium text-muted-foreground">
-							{isEditing ? 'Editing…' : 'New document'}
-						</h1>
-						{#if isEditing}
-							<DocOptionsMenu {isDeleting} ondelete={handleDelete} />
-						{/if}
-						<DocSaveButton
-							saving={isSaving && !saveDialogOpen}
-							disabled={isSaving}
-							onclick={handleSaveClick}
-						/>
-						{#if isEditing}
-							<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
-						{/if}
-					</div>
-				{:else}
-					<div class="mx-auto flex h-full w-full max-w-3xl items-center gap-2 px-4 sm:px-6">
-						<input
-							type="text"
-							bind:value={title}
-							placeholder="Untitled document"
-							aria-label="Title"
-							class="bare-input min-w-0 flex-1 truncate bg-transparent p-0 text-xl font-semibold tracking-tight placeholder:text-muted-foreground/40"
-						/>
-						{#if isEditing}
-							<DocOptionsMenu {isDeleting} ondelete={handleDelete} />
-						{/if}
-						<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={handleCancel}>
-							Cancel
-						</Button>
-						<DocSaveButton
-							saving={isSaving && !saveDialogOpen}
-							disabled={isSaving}
-							onclick={handleSaveClick}
-						/>
-						{#if isEditing}
-							<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
-						{/if}
-					</div>
-				{/if}
-			</header>
+				{#snippet menu()}
+					{#if isEditing}
+						<DocOptionsMenu {isDeleting} ondelete={handleDelete} />
+					{/if}
+				{/snippet}
+				{#snippet actions()}
+					<DocSaveButton
+						saving={isSaving && !saveDialogOpen}
+						disabled={isSaving}
+						onclick={handleSaveClick}
+					/>
+					{#if isEditing}
+						<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
+					{/if}
+				{/snippet}
+			</DocHeader>
 
 			<!-- Desktop toolbar -->
 			{#if !windowSize.isMobile}
@@ -281,18 +249,6 @@
 />
 
 <style>
-	/* Borderless inputs with no focus ring (beats global base styles). */
-	.bare-input,
-	.bare-input:hover,
-	.bare-input:focus,
-	.bare-input:focus-visible {
-		border: 0;
-		outline: none;
-		box-shadow: none;
-		-webkit-appearance: none;
-		appearance: none;
-	}
-
 	/* iOS Safari zooms into any editor field under 16px. */
 	@media (max-width: 767px) {
 		:global(.ProseMirror) {
