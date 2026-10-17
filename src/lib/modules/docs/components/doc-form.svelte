@@ -12,6 +12,7 @@
 	import DocPanel from './doc-panel.svelte';
 	import DocSidePanel from './doc-side-panel.svelte';
 	import DocSideContent, { type DocPanelTab } from './doc-side-content.svelte';
+	import DocHistoryList from './doc-history-list.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
@@ -21,6 +22,7 @@
 	import { createDocActions } from './doc-actions.svelte';
 
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
+	import { Button } from '$lib/components/ui/button/index.js';
 
 	interface Props {
 		documentId?: string;
@@ -72,14 +74,39 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 {#snippet sideContent()}
-	<DocSideContent bind:tab={panelTab} tabs={['changes']}>
+	<DocSideContent bind:tab={panelTab} tabs={['changes', 'history']}>
 		{#snippet changes()}
+			<div class="mb-3 flex items-center justify-between gap-2">
+				<p class="text-xs text-muted-foreground">Your edits compared with {diff.parentLabel}</p>
+				{#if diff.parentSnapId}
+					<Button
+						variant="ghost"
+						size="sm"
+						class="h-7 shrink-0 px-2 text-xs"
+						onclick={diff.resetParent}
+					>
+						Reset
+					</Button>
+				{/if}
+			</div>
 			<DocDiffView
 				schema={editor.schema}
-				parent={diff.baseDocJSON}
+				parent={diff.parentDocJSON}
 				doc={diff.currentDocJSON}
 				focusPos={diff.focusPos}
 			/>
+		{/snippet}
+		{#snippet history()}
+			{#if documentId}
+				<DocHistoryList
+					docId={documentId}
+					selectedId={diff.parentSnapId}
+					onpick={(snap) => {
+						diff.setParent(snap);
+						panelTab = 'changes';
+					}}
+				/>
+			{/if}
 		{/snippet}
 	</DocSideContent>
 {/snippet}
@@ -137,7 +164,7 @@
 			<!-- Mobile: the panel takes the editor's place (no dialog) -->
 			{#if isEditing && windowSize.isMobile && diff.panelOpen}
 				<div class="min-h-0 flex-1">
-					<DocSidePanel title="Changes" onclose={() => (diff.panelOpen = false)}>
+					<DocSidePanel title="Details" onclose={() => (diff.panelOpen = false)}>
 						{@render sideContent()}
 					</DocSidePanel>
 				</div>
@@ -153,7 +180,7 @@
 
 		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
 		{#if isEditing && !windowSize.isMobile}
-			<DocPanel bind:open={diff.panelOpen} title="Changes">
+			<DocPanel bind:open={diff.panelOpen} title="Details">
 				{@render sideContent()}
 			</DocPanel>
 		{/if}

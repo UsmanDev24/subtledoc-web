@@ -19,6 +19,8 @@ export function createDocDiffState(editor: Editor) {
 	let currentDocJSON = $state.raw<NodeJSON>(baseDocJSON);
 	// Where the user's cursor is in the main editor; the diff view scrolls to it.
 	let focusPos = $state(0);
+	// What the edits are compared against. null = the saved document.
+	let parentOverride = $state.raw<{ id: string; doc: NodeJSON; label: string } | null>(null);
 
 	function syncCurrentDoc() {
 		currentDocJSON = editor.getDocJSON();
@@ -68,6 +70,23 @@ export function createDocDiffState(editor: Editor) {
 		},
 		get focusPos() {
 			return focusPos;
+		},
+		/** The doc the edits are compared against: a picked snapshot, or the saved doc. */
+		get parentDocJSON() {
+			return parentOverride?.doc ?? baseDocJSON;
+		},
+		get parentLabel() {
+			return parentOverride?.label ?? 'the saved version';
+		},
+		/** Id of the picked snapshot, or null when comparing with the saved doc. */
+		get parentSnapId() {
+			return parentOverride?.id ?? null;
+		},
+		setParent(snap: { id: string; doc: NodeJSON; label: string }) {
+			parentOverride = snap;
+		},
+		resetParent() {
+			parentOverride = null;
 		}
 	};
 }

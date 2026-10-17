@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	/** Tabs the side panel can show. New tabs (history, comments) are added here. */
-	export type DocPanelTab = 'changes';
+	export type DocPanelTab = 'changes' | 'history';
 </script>
 
 <script lang="ts">
@@ -12,12 +12,15 @@
 		tabs: DocPanelTab[];
 		/** Content of the "changes" tab. Only the active tab is rendered. */
 		changes?: Snippet;
+		/** Content of the "history" tab. */
+		history?: Snippet;
 	}
 
-	let { tab = $bindable(), tabs, changes }: Props = $props();
+	let { tab = $bindable(), tabs, changes, history }: Props = $props();
 
 	const labels: Record<DocPanelTab, string> = {
-		changes: 'Changes'
+		changes: 'Changes',
+		history: 'History'
 	};
 </script>
 
@@ -41,4 +44,6 @@
 
 {#if tab === 'changes'}
 	{@render changes?.()}
+{:else if tab === 'history'}
+	{@render history?.()}
 {/if}
