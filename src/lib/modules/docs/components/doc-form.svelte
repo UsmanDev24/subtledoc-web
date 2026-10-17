@@ -11,6 +11,7 @@
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel from './doc-panel.svelte';
 	import DocSidePanel from './doc-side-panel.svelte';
+	import DocSideContent, { type DocPanelTab } from './doc-side-content.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
@@ -40,12 +41,13 @@
 	// ───────────── ProseKit ─────────────
 
 	const editor = createEditor({
-		extension: defineExtension(),
+		extension: defineExtension(true), // editable = true
 		defaultContent: JSON.parse(initialContent)
 	});
 
 	// ───────────── Side panel + diff ─────────────
 	const diff = createDocDiffState(editor);
+	let panelTab = $state<DocPanelTab>('changes');
 
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
@@ -69,13 +71,17 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#snippet diffView()}
-	<DocDiffView
-		schema={editor.schema}
-		parent={diff.baseDocJSON}
-		doc={diff.currentDocJSON}
-		focusPos={diff.focusPos}
-	/>
+{#snippet sideContent()}
+	<DocSideContent bind:tab={panelTab} tabs={['changes']}>
+		{#snippet changes()}
+			<DocDiffView
+				schema={editor.schema}
+				parent={diff.baseDocJSON}
+				doc={diff.currentDocJSON}
+				focusPos={diff.focusPos}
+			/>
+		{/snippet}
+	</DocSideContent>
 {/snippet}
 
 <ProseKit {editor}>
@@ -132,7 +138,7 @@
 			{#if isEditing && windowSize.isMobile && diff.panelOpen}
 				<div class="min-h-0 flex-1">
 					<DocSidePanel title="Changes" onclose={() => (diff.panelOpen = false)}>
-						{@render diffView()}
+						{@render sideContent()}
 					</DocSidePanel>
 				</div>
 			{/if}
@@ -148,7 +154,7 @@
 		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
 		{#if isEditing && !windowSize.isMobile}
 			<DocPanel bind:open={diff.panelOpen} title="Changes">
-				{@render diffView()}
+				{@render sideContent()}
 			</DocPanel>
 		{/if}
 	</div>
