@@ -1,12 +1,12 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-	import { createEditor, defineUpdateHandler, type NodeJSON } from 'prosekit/core';
-	import { ProseKit, useDocChange } from 'prosekit/svelte';
+	import { createEditor } from 'prosekit/core';
+	import { ProseKit } from 'prosekit/svelte';
 	import { defineExtension } from '$lib/modules/prosekit/extensions-main';
 
 	import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
-	
+
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel from './doc-panel.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
@@ -14,6 +14,7 @@
 	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
+	import { createDocDiffState } from './doc-diff-state.svelte';
 
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 	import { docsStore } from '../doc-store.svelte';
@@ -24,7 +25,6 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
-	import { untrack } from 'svelte';
 
 	interface Props {
 		documentId?: string;
@@ -51,49 +51,7 @@
 	});
 
 	// ───────────── Side panel + diff ─────────────
-	// The saved document, captured once (before any edit).
-	const baseDoc = editor.state.doc;
-	const baseDocJSON = editor.getDocJSON();
-
-	let panelOpen = $state(false);
-	let hasChanges = $state(false);
-	// Raw: large doc JSON shouldn't be deep-proxied.
-	let currentDocJSON = $state.raw<NodeJSON>(baseDocJSON);
-	// Where the user's cursor is in the main editor; the diff view scrolls to it.
-	let focusPos = $state(0);
-
-	function syncCurrentDoc() {
-		currentDocJSON = editor.getDocJSON();
-	}
-
-	useDocChange(
-		() => {
-			hasChanges = !editor.state.doc.eq(baseDoc);
-			if (panelOpen) syncCurrentDoc();
-		},
-		{ editor }
-	);
-
-	// Follow the cursor (selection moves as well as edits) while the panel is open
-	$effect(() =>
-		editor.use(
-			defineUpdateHandler((view) => {
-				if (panelOpen) focusPos = view.state.selection.head;
-			})
-		)
-	);
-
-	// Sync immediately when the panel opens
-	$effect(() => {
-		if (panelOpen) {
-			untrack(() => {
-				syncCurrentDoc();
-				focusPos = editor.state.selection.head;
-			});
-		}
-	});
-
-	// Clear any pending timer on teardown
+	const diff = createDocDiffState(editor);
 
 	// ───────────── Form state ─────────────
 	let title = $derived(initialTitle);
@@ -137,7 +95,7 @@
 		// New documents save straight away; edits go through the remark dialog.
 		if (isEditing) {
 			// On mobile the panel is a dialog too; don't stack two dialogs.
-			if (windowSize.isMobile) panelOpen = false;
+			if (windowSize.isMobile) diff.panelOpen = false;
 			saveDialogOpen = true;
 		} else void persist();
 	}
@@ -240,7 +198,7 @@
 							onclick={handleSaveClick}
 						/>
 						{#if isEditing}
-							<DocPanelToggle bind:open={panelOpen} {hasChanges} />
+							<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
 						{/if}
 					</div>
 				{:else}
@@ -264,7 +222,7 @@
 							onclick={handleSaveClick}
 						/>
 						{#if isEditing}
-							<DocPanelToggle bind:open={panelOpen} {hasChanges} />
+							<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
 						{/if}
 					</div>
 				{/if}
@@ -281,11 +239,10 @@
 				</div>
 			{/if}
 
-			<!-- The only scrolling region of this column. `isolate` keeps the block handle below the header/toolbar. -->
 			<DocEditorSurface {editor} bind:title isMobile={windowSize.isMobile} />
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
-			{#if windowSize.isMobile && !saveDialogOpen && !panelOpen}
+			{#if windowSize.isMobile && !saveDialogOpen && !diff.panelOpen}
 				<div class="shrink-0 border-t bg-background">
 					<Toolbar className={toolbarClass} />
 				</div>
@@ -296,12 +253,17 @@
 		     Aside on desktop, dialog on mobile. -->
 		{#if isEditing}
 			<DocPanel
-				bind:open={panelOpen}
+				bind:open={diff.panelOpen}
 				isMobile={windowSize.isMobile}
 				title="Changes"
 				description="Compared to the saved version."
 			>
-				<DocDiffView schema={editor.schema} parent={baseDocJSON} doc={currentDocJSON} {focusPos} />
+				<DocDiffView
+					schema={editor.schema}
+					parent={diff.baseDocJSON}
+					doc={diff.currentDocJSON}
+					focusPos={diff.focusPos}
+				/>
 			</DocPanel>
 		{/if}
 	</div>
@@ -331,7 +293,7 @@
 		appearance: none;
 	}
 
-	/* iOS Safari zooms into any editable field under 16px. */
+	/* iOS Safari zooms into any editor field under 16px. */
 	@media (max-width: 767px) {
 		:global(.ProseMirror) {
 			font-size: 16px;
