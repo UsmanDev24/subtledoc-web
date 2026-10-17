@@ -1,0 +1,171 @@
+import type { Editor } from 'prosekit/core';
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { toast } from 'svelte-sonner';
+import { authState } from '$lib/modules/auth/auth-state.svelte';
+import { docsStore } from '../doc-store.svelte';
+import type { DocInput, DocUpdateInput } from '../doc-types';
+
+interface Options {
+	editor: Editor;
+	/** Getters keep props reactive (the values can change after creation). */
+	getDocumentId: () => string | undefined;
+	getTitle: () => string;
+	/** Called right before the save dialog opens, e.g. to close another dialog. */
+	onBeforeSaveDialog?: () => void;
+}
+
+function generatePreview(text: string, maxLength = 160) {
+	const plain = text.replace(/\s+/g, ' ').trim();
+	return plain.length > maxLength ? plain.slice(0, maxLength).trimEnd() + '…' : plain;
+}
+
+/**
+ * Save / delete / cancel logic and the state of the save dialog.
+ * Must be called during component initialization.
+ */
+export function createDocActions({
+	editor,
+	getDocumentId,
+	getTitle,
+	onBeforeSaveDialog
+}: Options) {
+	const isEditing = $derived(getDocumentId() !== undefined);
+	const user = $derived(authState.sessionStore?.data?.user);
+
+	let remark = $state('');
+	let createBackup = $state(true);
+	let saveDialogOpen = $state(false);
+	let isSaving = $state(false);
+	let isDeleting = $state(false);
+
+	const remarkRequired = $derived(createBackup);
+	const canConfirm = $derived(!isSaving && (!remarkRequired || remark.trim().length > 0));
+
+	function handleCancel() {
+		if (isEditing) goto(resolve(`/documents/${getDocumentId()}`));
+		else history.back();
+	}
+
+	/** Entry point for the Save button and Ctrl/Cmd+S. */
+	function handleSaveClick() {
+		if (isSaving) return;
+		if (saveDialogOpen) return confirmSave();
+
+		if (!getTitle().trim()) {
+			toast.error('Give your document a title first.');
+			return;
+		}
+		if (!user) {
+			toast.error('You need to be signed in to save.');
+			return;
+		}
+
+		// New documents save straight away; edits go through the remark dialog.
+		if (isEditing) {
+			onBeforeSaveDialog?.();
+			saveDialogOpen = true;
+		} else void persist();
+	}
+
+	function confirmSave() {
+		if (!canConfirm) return;
+		void persist();
+	}
+
+	async function persist() {
+		if (!user) return;
+		isSaving = true;
+
+		const base = {
+			title: getTitle().trim(),
+			content: JSON.stringify(editor.getDocJSON()),
+			preview: generatePreview(editor.view.state.doc.textContent),
+			remark: isEditing ? remark.trim() || undefined : undefined,
+			authorId: user.id
+		};
+
+		const result = isEditing
+			? await docsStore.update(createBackup, {
+					id: getDocumentId()!,
+					...base
+				} satisfies DocUpdateInput)
+			: await docsStore.create(base satisfies DocInput);
+
+		isSaving = false;
+
+		if (result instanceof Error) {
+			toast.error(result.message || "Couldn't save the document. Try again.");
+			return; // dialog (if open) stays open so nothing typed is lost
+		}
+
+		saveDialogOpen = false;
+		toast.success(
+			isEditing
+				? createBackup
+					? 'Document updated and snapshot saved'
+					: 'Document updated'
+				: 'Document created'
+		);
+		goto(resolve(`/documents/${result.id}`));
+	}
+
+	async function handleDelete() {
+		if (!isEditing || isDeleting) return;
+		if (!confirm("Delete this document? This can't be undone.")) return;
+
+		isDeleting = true;
+		const result = await docsStore.delete(getDocumentId()!);
+		isDeleting = false;
+
+		if (result instanceof Error) {
+			toast.error(result.message || "Couldn't delete the document.");
+			return;
+		}
+
+		toast.warning('Document deleted');
+		goto(resolve('/dashboard'));
+	}
+
+	return {
+		// Settable so they can be used with bind:
+		get remark() {
+			return remark;
+		},
+		set remark(value: string) {
+			remark = value;
+		},
+		get createBackup() {
+			return createBackup;
+		},
+		set createBackup(value: boolean) {
+			createBackup = value;
+		},
+		get saveDialogOpen() {
+			return saveDialogOpen;
+		},
+		set saveDialogOpen(value: boolean) {
+			saveDialogOpen = value;
+		},
+		// Read-only state
+		get isSaving() {
+			return isSaving;
+		},
+		get isDeleting() {
+			return isDeleting;
+		},
+		get remarkRequired() {
+			return remarkRequired;
+		},
+		get canConfirm() {
+			return canConfirm;
+		},
+		// Actions
+		handleCancel,
+		handleSaveClick,
+		confirmSave,
+		handleDelete
+	};
+}
+
+export type DocActions = ReturnType<typeof createDocActions>;

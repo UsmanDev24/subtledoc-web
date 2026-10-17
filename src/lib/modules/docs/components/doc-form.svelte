@@ -16,14 +16,9 @@
 	import DocSaveDialog from './doc-save-dialog.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
+	import { createDocActions } from './doc-actions.svelte';
 
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
-	import { docsStore } from '../doc-store.svelte';
-	import { authState } from '$lib/modules/auth/auth-state.svelte';
-	import type { DocInput, DocUpdateInput } from '../doc-types';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import { toast } from 'svelte-sonner';
 
 	interface Props {
 		documentId?: string;
@@ -39,7 +34,6 @@
 	let { documentId = undefined, initialTitle = '', initialContent = emptyDoc }: Props = $props();
 
 	const isEditing = $derived(documentId !== undefined);
-	const user = $derived(authState.sessionStore?.data?.user);
 	const windowSize = useWindowSize();
 
 	// ───────────── ProseKit ─────────────
@@ -52,113 +46,26 @@
 	// ───────────── Side panel + diff ─────────────
 	const diff = createDocDiffState(editor);
 
-	// ───────────── Form state ─────────────
+	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
-	let remark = $state('');
-	let createBackup = $state(true);
-	let saveDialogOpen = $state(false);
-	let isSaving = $state(false);
-	let isDeleting = $state(false);
 
-	const remarkRequired = $derived(createBackup);
-	const canConfirm = $derived(!isSaving && (!remarkRequired || remark.trim().length > 0));
+	const actions = createDocActions({
+		editor,
+		getDocumentId: () => documentId,
+		getTitle: () => title,
+		// On mobile the panel is a dialog too; don't stack two dialogs.
+		onBeforeSaveDialog: () => {
+			if (windowSize.isMobile) diff.panelOpen = false;
+		}
+	});
 
 	const toolbarClass =
 		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1 [-ms-overflow-style:none] [scrollbar-width:thin] [&::-webkit-scrollbar]:hidden';
 
-	// ───────────── Actions ─────────────
-	function generatePreview(text: string, maxLength = 160) {
-		const plain = text.replace(/\s+/g, ' ').trim();
-		return plain.length > maxLength ? plain.slice(0, maxLength).trimEnd() + '…' : plain;
-	}
-
-	function handleCancel() {
-		if (isEditing) goto(resolve(`/documents/${documentId}`));
-		else history.back();
-	}
-
-	/** Entry point for the Save button and Ctrl/Cmd+S. */
-	function handleSaveClick() {
-		if (isSaving) return;
-		if (saveDialogOpen) return confirmSave();
-
-		if (!title.trim()) {
-			toast.error('Give your document a title first.');
-			return;
-		}
-		if (!user) {
-			toast.error('You need to be signed in to save.');
-			return;
-		}
-
-		// New documents save straight away; edits go through the remark dialog.
-		if (isEditing) {
-			// On mobile the panel is a dialog too; don't stack two dialogs.
-			if (windowSize.isMobile) diff.panelOpen = false;
-			saveDialogOpen = true;
-		} else void persist();
-	}
-
-	function confirmSave() {
-		if (!canConfirm) return;
-		void persist();
-	}
-
-	async function persist() {
-		if (!user) return;
-		isSaving = true;
-
-		const base = {
-			title: title.trim(),
-			content: JSON.stringify(editor.getDocJSON()),
-			preview: generatePreview(editor.view.state.doc.textContent),
-			remark: isEditing ? remark.trim() || undefined : undefined,
-			authorId: user.id
-		};
-
-		const result = isEditing
-			? await docsStore.update(createBackup, { id: documentId!, ...base } satisfies DocUpdateInput)
-			: await docsStore.create(base satisfies DocInput);
-
-		isSaving = false;
-
-		if (result instanceof Error) {
-			toast.error(result.message || "Couldn't save the document. Try again.");
-			return; // dialog (if open) stays open so nothing typed is lost
-		}
-
-		saveDialogOpen = false;
-		toast.success(
-			isEditing
-				? createBackup
-					? 'Document updated and snapshot saved'
-					: 'Document updated'
-				: 'Document created'
-		);
-		goto(resolve(`/documents/${result.id}`));
-	}
-
-	async function handleDelete() {
-		if (!isEditing || isDeleting) return;
-		if (!confirm("Delete this document? This can't be undone.")) return;
-
-		isDeleting = true;
-		const result = await docsStore.delete(documentId!);
-		isDeleting = false;
-
-		if (result instanceof Error) {
-			toast.error(result.message || "Couldn't delete the document.");
-			return;
-		}
-
-		toast.warning('Document deleted');
-		goto(resolve('/dashboard'));
-	}
-
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
-			handleSaveClick();
+			actions.handleSaveClick();
 		}
 	}
 </script>
@@ -177,18 +84,18 @@
 				bind:title
 				isMobile={windowSize.isMobile}
 				mobileLabel={isEditing ? 'Editing…' : 'New document'}
-				oncancel={handleCancel}
+				oncancel={actions.handleCancel}
 			>
 				{#snippet menu()}
 					{#if isEditing}
-						<DocOptionsMenu {isDeleting} ondelete={handleDelete} />
+						<DocOptionsMenu isDeleting={actions.isDeleting} ondelete={actions.handleDelete} />
 					{/if}
 				{/snippet}
-				{#snippet actions()}
+				{#snippet actionButtons()}
 					<DocSaveButton
-						saving={isSaving && !saveDialogOpen}
-						disabled={isSaving}
-						onclick={handleSaveClick}
+						saving={actions.isSaving && !actions.saveDialogOpen}
+						disabled={actions.isSaving}
+						onclick={actions.handleSaveClick}
 					/>
 					{#if isEditing}
 						<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
@@ -210,7 +117,7 @@
 			<DocEditorSurface {editor} bind:title isMobile={windowSize.isMobile} />
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
-			{#if windowSize.isMobile && !saveDialogOpen && !diff.panelOpen}
+			{#if windowSize.isMobile && !actions.saveDialogOpen && !diff.panelOpen}
 				<div class="shrink-0 border-t bg-background">
 					<Toolbar className={toolbarClass} />
 				</div>
@@ -239,13 +146,13 @@
 
 <!-- Save dialog (edits only) -->
 <DocSaveDialog
-	bind:open={saveDialogOpen}
-	bind:remark
-	bind:createBackup
-	{isSaving}
-	{canConfirm}
-	{remarkRequired}
-	onconfirm={confirmSave}
+	bind:open={actions.saveDialogOpen}
+	bind:remark={actions.remark}
+	bind:createBackup={actions.createBackup}
+	isSaving={actions.isSaving}
+	canConfirm={actions.canConfirm}
+	remarkRequired={actions.remarkRequired}
+	onconfirm={actions.confirmSave}
 />
 
 <style>

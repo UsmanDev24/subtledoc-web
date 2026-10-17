@@ -14,10 +14,10 @@
 		/** Menu button(s), rendered before Cancel. */
 		menu?: Snippet;
 		/** Primary actions (save, panel toggle), rendered last. */
-		actions?: Snippet;
+		actionButtons?: Snippet;
 	}
 
-	let { title = $bindable(), isMobile, mobileLabel, oncancel, menu, actions }: Props = $props();
+	let { title = $bindable(), isMobile, mobileLabel, oncancel, menu, actionButtons }: Props = $props();
 </script>
 
 <header class="relative z-50 shrink-0 bg-background {isMobile ? 'h-12 border-b' : 'h-14'}">
@@ -31,7 +31,7 @@
 				{mobileLabel}
 			</h1>
 			{@render menu?.()}
-			{@render actions?.()}
+			{@render actionButtons?.()}
 		</div>
 	{:else}
 		<div class="mx-auto flex h-full w-full max-w-3xl items-center gap-2 px-4 sm:px-6">
@@ -41,7 +41,7 @@
 			/>
 			{@render menu?.()}
 			<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}>Cancel</Button>
-			{@render actions?.()}
+			{@render actionButtons?.()}
 		</div>
 	{/if}
 </header>
