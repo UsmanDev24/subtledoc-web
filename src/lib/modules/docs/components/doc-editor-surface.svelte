@@ -12,9 +12,15 @@
 		isMobile: boolean;
 		/** Keep the editor mounted but out of sight (e.g. while a panel replaces it on mobile). */
 		hidden?: boolean;
+		/**
+		 * UI only: false hides the editing chrome (block handle, drop indicator, inline menu)
+		 * and shows the mobile title as plain text. The editor itself is made readonly by
+		 * its extension (defineExtension(false)).
+		 */
+		editable?: boolean;
 	}
 
-	let { editor, title = $bindable(), isMobile, hidden = false }: Props = $props();
+	let { editor, title = $bindable(), isMobile, hidden = false, editable = true }: Props = $props();
 
 	let scroller: HTMLElement | undefined = $state();
 	let savedScrollTop = 0;
@@ -36,18 +42,24 @@
 >
 	<main class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-4 pb-16 sm:px-6">
 		{#if isMobile}
-			<DocTitleInput bind:value={title} class="mb-4 w-full text-3xl font-bold tracking-tight" />
+			{#if editable}
+				<DocTitleInput bind:value={title} class="mb-4 w-full text-3xl font-bold tracking-tight" />
+			{:else}
+				<h1 class="mb-4 text-3xl font-bold tracking-tight">{title || 'Untitled document'}</h1>
+			{/if}
 		{/if}
 
-		<div class="relative flex-1 cursor-text">
+		<div class="relative flex-1 {editable ? 'cursor-text' : ''}">
 			<div
 				{@attach editor.mount}
 				class="ProseMirror min-h-[30vh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
 			></div>
 
-			<BlockHandle />
-			<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
-			<InlineMenu />
+			{#if editable}
+				<BlockHandle />
+				<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
+				<InlineMenu />
+			{/if}
 		</div>
 	</main>
 </div>
