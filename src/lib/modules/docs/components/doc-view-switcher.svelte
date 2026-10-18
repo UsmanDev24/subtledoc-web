@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { DocPanelTab } from './doc-side-content.svelte';
+	import type { DocPanelTab } from './doc-panel.svelte';
 
 	/** What the mobile screen is showing: the editor, or one of the panel tabs. */
 	export type DocView = 'edit' | DocPanelTab;

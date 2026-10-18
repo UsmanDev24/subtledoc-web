@@ -9,9 +9,7 @@
 
 	import DocHeader from './doc-header.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
-	import DocPanel from './doc-panel.svelte';
-	import DocSideContent, { type DocPanelTab } from './doc-side-content.svelte';
-	import DocTabBar from './doc-tab-bar.svelte';
+	import DocPanel, { type DocPanelTab } from './doc-panel.svelte';
 	import DocHistoryList from './doc-history-list.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
@@ -52,7 +50,6 @@
 	// Desktop: the sidebar is open by default while editing. Mobile: panels replace the editor, so start closed.
 	const diff = createDocDiffState(editor, { initialOpen: isEditing && !windowSize.isMobile });
 	let panelTab = $state<DocPanelTab>('changes');
-	const panelTabs: DocPanelTab[] = ['changes', 'history'];
 
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
@@ -94,42 +91,39 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#snippet sideContent()}
-	<DocSideContent tab={panelTab}>
-		{#snippet changes()}
-			<div class="mb-3 flex items-center justify-between gap-2">
-				<p class="text-xs text-muted-foreground">Your edits compared with {diff.parentLabel}</p>
-				{#if diff.parentSnapId}
-					<Button
-						variant="ghost"
-						size="sm"
-						class="h-7 shrink-0 px-2 text-xs"
-						onclick={diff.resetParent}
-					>
-						Reset
-					</Button>
-				{/if}
-			</div>
-			<DocDiffView
-				schema={editor.schema}
-				parent={diff.parentDocJSON}
-				doc={diff.currentDocJSON}
-				focusPos={diff.focusPos}
-			/>
-		{/snippet}
-		{#snippet history()}
-			{#if documentId}
-				<DocHistoryList
-					docId={documentId}
-					selectedId={diff.parentSnapId}
-					onpick={(snap) => {
-						diff.setParent(snap);
-						panelTab = 'changes';
-					}}
-				/>
-			{/if}
-		{/snippet}
-	</DocSideContent>
+{#snippet changesTab()}
+	<div class="mb-3 flex items-center justify-between gap-2">
+		<p class="text-xs text-muted-foreground">Your edits compared with {diff.parentLabel}</p>
+		{#if diff.parentSnapId}
+			<Button
+				variant="ghost"
+				size="sm"
+				class="h-7 shrink-0 px-2 text-xs"
+				onclick={diff.resetParent}
+			>
+				Reset
+			</Button>
+		{/if}
+	</div>
+	<DocDiffView
+		schema={editor.schema}
+		parent={diff.parentDocJSON}
+		doc={diff.currentDocJSON}
+		focusPos={diff.focusPos}
+	/>
+{/snippet}
+
+{#snippet historyTab()}
+	{#if documentId}
+		<DocHistoryList
+			docId={documentId}
+			selectedId={diff.parentSnapId}
+			onpick={(snap) => {
+				diff.setParent(snap);
+				panelTab = 'changes';
+			}}
+		/>
+	{/if}
 {/snippet}
 
 <ProseKit {editor}>
@@ -197,10 +191,14 @@
 			/>
 
 			<!-- Mobile: the panel takes the editor's place. The header's view switcher picks the tab. -->
-			{#if isEditing && windowSize.isMobile && diff.panelOpen}
-				<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-					{@render sideContent()}
-				</div>
+			{#if isEditing && windowSize.isMobile}
+				<DocPanel
+					variant="inline"
+					open={diff.panelOpen}
+					bind:tab={panelTab}
+					changes={changesTab}
+					history={historyTab}
+				/>
 			{/if}
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
@@ -213,12 +211,12 @@
 
 		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
 		{#if isEditing && !windowSize.isMobile}
-			<DocPanel open={diff.panelOpen}>
-				{#snippet header()}
-					<DocTabBar bind:tab={panelTab} tabs={panelTabs} />
-				{/snippet}
-				{@render sideContent()}
-			</DocPanel>
+			<DocPanel
+				open={diff.panelOpen}
+				bind:tab={panelTab}
+				changes={changesTab}
+				history={historyTab}
+			/>
 		{/if}
 	</div>
 </ProseKit>
