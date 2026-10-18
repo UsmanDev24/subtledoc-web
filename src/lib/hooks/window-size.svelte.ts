@@ -12,8 +12,8 @@ export function useWindowSize(options: Options = {}) {
   const breakpoint = options.mobileBreakpoint ?? 768;
   const keyboardThreshold = options.keyboardThreshold ?? 80;
 
-  let width = $state(0);
-  let height = $state(0);
+  let width = $state(window.innerWidth);
+  let height = $state(window.innerHeight);
   let keyboardOffset = $state(0);
 
   function update() {
