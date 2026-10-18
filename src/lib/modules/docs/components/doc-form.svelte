@@ -11,6 +11,7 @@
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel from './doc-panel.svelte';
 	import DocSideContent, { type DocPanelTab } from './doc-side-content.svelte';
+	import DocTabBar from './doc-tab-bar.svelte';
 	import DocHistoryList from './doc-history-list.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
@@ -48,8 +49,10 @@
 	});
 
 	// ───────────── Side panel + diff ─────────────
-	const diff = createDocDiffState(editor);
+	// Desktop: the sidebar is open by default while editing. Mobile: panels replace the editor, so start closed.
+	const diff = createDocDiffState(editor, { initialOpen: isEditing && !windowSize.isMobile });
 	let panelTab = $state<DocPanelTab>('changes');
+	const panelTabs: DocPanelTab[] = ['changes', 'history'];
 
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
@@ -91,8 +94,8 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#snippet sideContent(showTabBar: boolean)}
-	<DocSideContent bind:tab={panelTab} tabs={['changes', 'history']} {showTabBar}>
+{#snippet sideContent()}
+	<DocSideContent tab={panelTab}>
 		{#snippet changes()}
 			<div class="mb-3 flex items-center justify-between gap-2">
 				<p class="text-xs text-muted-foreground">Your edits compared with {diff.parentLabel}</p>
@@ -132,7 +135,7 @@
 <ProseKit {editor}>
 	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
 	<div
-		class="fixed inset-0 flex overflow-hidden bg-background"
+		class="fixed inset-0 flex h-dvh overflow-hidden bg-background"
 		style="height: calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px);"
 	>
 		<!-- Left column: header / toolbar never move, only the editor area scrolls -->
@@ -193,10 +196,10 @@
 				hidden={windowSize.isMobile && diff.panelOpen}
 			/>
 
-			<!-- Mobile: the panel takes the editor's place. The header's view switcher replaces the tab bar. -->
+			<!-- Mobile: the panel takes the editor's place. The header's view switcher picks the tab. -->
 			{#if isEditing && windowSize.isMobile && diff.panelOpen}
 				<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-					{@render sideContent(false)}
+					{@render sideContent()}
 				</div>
 			{/if}
 
@@ -210,8 +213,11 @@
 
 		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
 		{#if isEditing && !windowSize.isMobile}
-			<DocPanel bind:open={diff.panelOpen} title="Details">
-				{@render sideContent(true)}
+			<DocPanel open={diff.panelOpen}>
+				{#snippet header()}
+					<DocTabBar bind:tab={panelTab} tabs={panelTabs} />
+				{/snippet}
+				{@render sideContent()}
 			</DocPanel>
 		{/if}
 	</div>
