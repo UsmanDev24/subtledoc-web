@@ -52,7 +52,7 @@
 		<div class="relative flex-1 {editable ? 'cursor-text' : ''}">
 			<div
 				{@attach editor.mount}
-				class="ProseMirror min-h-[30vh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
+				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
 			></div>
 
 			{#if editable}

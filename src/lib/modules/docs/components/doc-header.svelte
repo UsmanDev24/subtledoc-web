@@ -41,8 +41,8 @@
 
 <header class="relative z-50 shrink-0 bg-background {isMobile ? 'h-12 border-b' : 'h-14'}">
 	{#if isMobile}
-		<div class="flex h-full items-center gap-2 px-2">
-			<Button variant="outline" size="icon" class="h-9 w-9 shrink-0" onclick={oncancel}>
+		<div class="flex h-full items-center gap-1 px-2">
+			<Button variant="ghost" size="icon" class="h-9 w-9 shrink-0" onclick={oncancel}>
 				{#if editable}
 					<X class="h-4 w-4" />
 				{:else}

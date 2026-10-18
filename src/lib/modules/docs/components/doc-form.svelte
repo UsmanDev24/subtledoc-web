@@ -132,7 +132,7 @@
 <ProseKit {editor}>
 	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
 	<div
-		class="fixed inset-0 flex h-dvh overflow-hidden bg-background"
+		class="fixed inset-0 flex overflow-hidden bg-background"
 		style="height: calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px);"
 	>
 		<!-- Left column: header / toolbar never move, only the editor area scrolls -->

@@ -43,7 +43,7 @@
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
-			<Button {...props} variant="outline" size="sm" class="h-9 max-w-full gap-1.5 px-2.5">
+			<Button {...props} variant="ghost" size="sm" class="h-9 max-w-full gap-1.5 px-2.5">
 				<CurrentIcon class="h-4 w-4 shrink-0" />
 				<span class="truncate text-sm font-medium">{stateLabel[view]}</span>
 				{#if hasChanges && view === 'edit'}
