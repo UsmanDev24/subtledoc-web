@@ -11,8 +11,6 @@ interface Options {
 	/** Getters keep props reactive (the values can change after creation). */
 	getDocumentId: () => string | undefined;
 	getTitle: () => string;
-	/** Called right before the save dialog opens, e.g. to close another dialog. */
-	onBeforeSaveDialog?: () => void;
 }
 
 function generatePreview(text: string, maxLength = 160) {
@@ -21,59 +19,71 @@ function generatePreview(text: string, maxLength = 160) {
 }
 
 /**
- * Save / delete / cancel logic and the state of the save dialog.
+ * Save / delete / cancel logic and the state of the "save with remark" dialog.
  * Must be called during component initialization.
+ *
+ * Saving an existing document is one step and creates a snapshot without a remark.
+ * "Save with remark" opens a dialog; "Save without snapshot" skips the snapshot.
  */
-export function createDocActions({
-	editor,
-	getDocumentId,
-	getTitle,
-	onBeforeSaveDialog
-}: Options) {
+export function createDocActions({ editor, getDocumentId, getTitle }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(authState.sessionStore?.data?.user);
 
 	let remark = $state('');
-	let createBackup = $state(true);
 	let saveDialogOpen = $state(false);
 	let isSaving = $state(false);
 	let isDeleting = $state(false);
 
-	const remarkRequired = $derived(createBackup);
-	const canConfirm = $derived(!isSaving && (!remarkRequired || remark.trim().length > 0));
+	// The dialog exists to add a remark, so asking for one there makes sense.
+	const canConfirm = $derived(!isSaving && remark.trim().length > 0);
 
 	function handleCancel() {
 		if (isEditing) goto(resolve(`/documents/${getDocumentId()}`));
 		else history.back();
 	}
 
-	/** Entry point for the Save button and Ctrl/Cmd+S. */
-	function handleSaveClick() {
-		if (isSaving) return;
-		if (saveDialogOpen) return confirmSave();
-
+	/** Shows a toast and returns false when saving isn't possible right now. */
+	function canSave() {
 		if (!getTitle().trim()) {
 			toast.error('Give your document a title first.');
-			return;
+			return false;
 		}
 		if (!user) {
 			toast.error('You need to be signed in to save.');
-			return;
+			return false;
 		}
-
-		// New documents save straight away; edits go through the remark dialog.
-		if (isEditing) {
-			onBeforeSaveDialog?.();
-			saveDialogOpen = true;
-		} else void persist();
+		return true;
 	}
 
+	/** Save button and Ctrl/Cmd+S: save right away (edits also create a snapshot). */
+	function handleSaveClick() {
+		if (isSaving) return;
+		if (saveDialogOpen) return confirmSave();
+		if (!canSave()) return;
+		void persist({ createBackup: true });
+	}
+
+	/** Open the dialog to add a remark to the snapshot. Existing documents only. */
+	function handleSaveWithRemark() {
+		if (isSaving || !isEditing) return;
+		if (saveDialogOpen) return confirmSave();
+		if (!canSave()) return;
+		saveDialogOpen = true;
+	}
+
+	/** Update the document without creating a snapshot. Existing documents only. */
+	function handleSaveWithoutSnapshot() {
+		if (isSaving || !isEditing || !canSave()) return;
+		void persist({ createBackup: false });
+	}
+
+	/** Confirm button of the remark dialog. */
 	function confirmSave() {
 		if (!canConfirm) return;
-		void persist();
+		void persist({ createBackup: true, note: remark.trim() });
 	}
 
-	async function persist() {
+	async function persist({ createBackup, note }: { createBackup: boolean; note?: string }) {
 		if (!user) return;
 		isSaving = true;
 
@@ -81,7 +91,7 @@ export function createDocActions({
 			title: getTitle().trim(),
 			content: JSON.stringify(editor.getDocJSON()),
 			preview: generatePreview(editor.view.state.doc.textContent),
-			remark: isEditing ? remark.trim() || undefined : undefined,
+			remark: isEditing ? note || undefined : undefined,
 			authorId: user.id
 		};
 
@@ -135,12 +145,6 @@ export function createDocActions({
 		set remark(value: string) {
 			remark = value;
 		},
-		get createBackup() {
-			return createBackup;
-		},
-		set createBackup(value: boolean) {
-			createBackup = value;
-		},
 		get saveDialogOpen() {
 			return saveDialogOpen;
 		},
@@ -154,15 +158,14 @@ export function createDocActions({
 		get isDeleting() {
 			return isDeleting;
 		},
-		get remarkRequired() {
-			return remarkRequired;
-		},
 		get canConfirm() {
 			return canConfirm;
 		},
 		// Actions
 		handleCancel,
 		handleSaveClick,
+		handleSaveWithRemark,
+		handleSaveWithoutSnapshot,
 		confirmSave,
 		handleDelete
 	};

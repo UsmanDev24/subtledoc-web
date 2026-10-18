@@ -84,7 +84,9 @@
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
-			docActions.handleSaveClick();
+			// Ctrl/Cmd+S saves right away; adding Shift opens the remark dialog.
+			if (e.shiftKey && isEditing) docActions.handleSaveWithRemark();
+			else docActions.handleSaveClick();
 		}
 	}
 </script>
@@ -95,7 +97,7 @@
 	<!-- Sticky so the comparison base stays visible while scrolling the diff.
 	     -top-4 on mobile cancels the inline panel's top padding. -->
 	<div class="sticky -top-4 z-10 flex items-center justify-between gap-2 bg-background py-2 md:top-0">
-		<p class="min-w-0 line-clamp-2  text-sm font-medium text-muted-foreground">
+		<p class="min-w-0 truncate text-sm font-medium text-muted-foreground">
 			Your edits compared with <span class="text-foreground">{diff.parentLabel}</span>
 		</p>
 		{#if diff.parentSnapId}
@@ -160,6 +162,10 @@
 							vertical={windowSize.isMobile}
 							isDeleting={docActions.isDeleting}
 							ondelete={docActions.handleDelete}
+							onsaveWithRemark={windowSize.isMobile ? docActions.handleSaveWithRemark : undefined}
+							onsaveWithoutSnapshot={windowSize.isMobile
+								? docActions.handleSaveWithoutSnapshot
+								: undefined}
 						/>
 					{/if}
 				{/snippet}
@@ -168,6 +174,12 @@
 						saving={docActions.isSaving && !docActions.saveDialogOpen}
 						disabled={docActions.isSaving}
 						onclick={docActions.handleSaveClick}
+						onsaveWithRemark={isEditing && !windowSize.isMobile
+							? docActions.handleSaveWithRemark
+							: undefined}
+						onsaveWithoutSnapshot={isEditing && !windowSize.isMobile
+							? docActions.handleSaveWithoutSnapshot
+							: undefined}
 					/>
 					{#if isEditing && !windowSize.isMobile}
 						<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
@@ -229,10 +241,8 @@
 <DocSaveDialog
 	bind:open={docActions.saveDialogOpen}
 	bind:remark={docActions.remark}
-	bind:createBackup={docActions.createBackup}
 	isSaving={docActions.isSaving}
 	canConfirm={docActions.canConfirm}
-	remarkRequired={docActions.remarkRequired}
 	onconfirm={docActions.confirmSave}
 />
 
