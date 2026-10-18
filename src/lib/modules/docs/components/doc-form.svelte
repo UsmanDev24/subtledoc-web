@@ -92,8 +92,12 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 {#snippet changesTab()}
-	<div class="mb-3 flex items-center justify-between gap-2">
-		<p class="text-xs text-muted-foreground">Your edits compared with {diff.parentLabel}</p>
+	<!-- Sticky so the comparison base stays visible while scrolling the diff.
+	     -top-4 on mobile cancels the inline panel's top padding. -->
+	<div class="sticky -top-4 z-10 flex items-center justify-between gap-2 bg-background py-2 md:top-0">
+		<p class="min-w-0 line-clamp-2  text-sm font-medium text-muted-foreground">
+			Your edits compared with <span class="text-foreground">{diff.parentLabel}</span>
+		</p>
 		{#if diff.parentSnapId}
 			<Button
 				variant="ghost"
