@@ -7,6 +7,7 @@
 
 	import DocHeader from './doc-header.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
+	import DocTagsInput from './doc-tags-input.svelte';
 	import DocPanel, { type DocPanelTab } from './doc-panel.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
@@ -21,6 +22,7 @@
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
 	import { Pencil } from '@lucide/svelte';
+	import type { DocComplete } from '../doc-types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	
@@ -30,9 +32,10 @@
 		title: string;
 		/** The saved document, as a JSON string. */
 		content: string;
+		tags?: DocComplete['tags'];
 	}
 
-	let { documentId, title, content }: Props = $props();
+	let { documentId, title, content, tags = [] }: Props = $props();
 
 	const windowSize = useWindowSize();
 
@@ -65,7 +68,8 @@
 	const docActions = createDocActions({
 		editor,
 		getDocumentId: () => documentId,
-		getTitle: () => title
+		getTitle: () => title,
+		getTags: () =>tags
 	});
 
 	function handleEdit() {
@@ -74,6 +78,10 @@
 	const sidebar = Sidebar.useSidebar()
 
 </script>
+
+{#snippet tagsField()}
+	<DocTagsInput {tags} readonly />
+{/snippet}
 
 {#snippet historyTab()}
 	<DocHistoryList
@@ -122,7 +130,7 @@
 		<!-- Left column: header never moves, only the document scrolls -->
 		<div class="flex min-w-0 flex-1 flex-col">
 			<!-- No back button: the app sidebar handles navigation, and this opens it -->
-			<DocHeader {title} editable={false} isMobile={windowSize.isMobile} mobileLabel="Viewing">
+			<DocHeader {title} editable={false} isMobile={windowSize.isMobile} mobileLabel="Viewing" tags={undefined}>
 				{#snippet start()}
 					<Sidebar.Trigger class="-ml-1 shrink-0" />
 					<!-- Full-height divider, as in the app's other headers (h-12 mobile bar, h-14 desktop bar) -->
@@ -161,6 +169,7 @@
 				editable={false}
 				isMobile={windowSize.isMobile}
 				hidden={windowSize.isMobile && diff.panelOpen}
+				tags={tags.length ? tagsField : undefined}
 			/>
 
 			<!-- Mobile: the panel takes the document's place. The header's view switcher picks the tab. -->

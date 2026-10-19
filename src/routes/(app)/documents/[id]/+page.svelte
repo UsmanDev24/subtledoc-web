@@ -47,6 +47,7 @@
 	documentId={doc.id}
 	title={doc.title}
 	content={doc.content}
+	tags={doc.tags}
 ></DocView>
 {:else}
 <p> This Doc Does Not exist</p>

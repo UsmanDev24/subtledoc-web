@@ -12,9 +12,11 @@
 	interface Props {
 		/** Existing tags have an id. New tags have none: the backend creates them on save. */
 		tags: DocTag[];
+		/** View page: just the chips, no input and no remove buttons. */
+		readonly?: boolean;
 	}
 
-	let { tags = $bindable() }: Props = $props();
+	let { tags = $bindable(), readonly = false }: Props = $props();
 
 	// Collapsed layout (px): gap between chips, room kept for the input and for "and N more…".
 	const GAP = 6;
@@ -46,7 +48,9 @@
 		const widths = Array.from(measureEl.children, (el) => (el as HTMLElement).offsetWidth + GAP);
 		const total = widths.reduce((sum, w) => sum + w, 0);
 
-		if (total <= width - MIN_INPUT) {
+		const minInput = readonly ? 0 : MIN_INPUT;
+
+		if (total <= width - minInput) {
 			fitCount = widths.length; // everything fits
 			return;
 		}
@@ -54,7 +58,7 @@
 		let used = 0;
 		let count = 0;
 		for (const w of widths) {
-			if (used + w > width - MIN_INPUT - MORE_LABEL) break;
+			if (used + w > width - minInput - MORE_LABEL) break;
 			used += w;
 			count++;
 		}
@@ -149,18 +153,22 @@
 
 {#snippet chip(tag: DocTag)}
 	<span
-		class="inline-flex max-w-40 shrink-0 items-center gap-1 rounded-md bg-muted py-0.5 pr-1 pl-2 text-sm"
+		class="inline-flex max-w-40 shrink-0 items-center gap-1 rounded-md bg-muted py-0.5 text-sm {readonly
+			? 'px-2'
+			: 'pr-1 pl-2'}"
 	>
 		<TagIcon class="h-3.5 w-3.5 shrink-0 text-blue-500" />
 		<span class="truncate">{tag.name}</span>
-		<button
-			type="button"
-			class="rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
-			onclick={() => remove(tag)}
-			aria-label="Remove tag {tag.name}"
-		>
-			<X class="h-3 w-3" />
-		</button>
+		{#if !readonly}
+			<button
+				type="button"
+				class="rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+				onclick={() => remove(tag)}
+				aria-label="Remove tag {tag.name}"
+			>
+				<X class="h-3 w-3" />
+			</button>
+		{/if}
 	</span>
 {/snippet}
 
@@ -197,19 +205,21 @@
 			</button>
 		{/if}
 
-		<input
-			type="text"
-			bind:value={query}
-			oninput={() => (active = 0)}
-			onkeydown={handleKeydown}
-			onfocus={() => (focused = true)}
-			onblur={() => (focused = false)}
-			placeholder="Add tags..."
-			aria-label="Add tags"
-			class="bare-input h-7 bg-transparent p-0 text-sm placeholder:text-muted-foreground/60 {expanded
-				? 'min-w-24 flex-1'
-				: 'min-w-0 flex-1'}"
-		/>
+		{#if !readonly}
+			<input
+				type="text"
+				bind:value={query}
+				oninput={() => (active = 0)}
+				onkeydown={handleKeydown}
+				onfocus={() => (focused = true)}
+				onblur={() => (focused = false)}
+				placeholder="Add tags..."
+				aria-label="Add tags"
+				class="bare-input h-7 bg-transparent p-0 text-sm placeholder:text-muted-foreground/40 {expanded
+					? 'min-w-24 flex-1'
+					: 'min-w-0 flex-1'}"
+			/>
+		{/if}
 	</div>
 
 	{#if overflowing}

@@ -27,7 +27,7 @@
 		menu?: Snippet;
 		/** Primary actions (save, panel toggle), rendered last. */
 		actions?: Snippet;
-		/** Desktop + editable only: rendered under the title. (On mobile it goes above the title, in the editor surface.) */
+		/** Desktop only: rendered under the title. (On mobile it goes above the title, in the editor surface.) */
 		tags?: Snippet;
 	}
 
@@ -91,8 +91,10 @@
 			{/if}
 			{@render actions?.()}
 		</div>
-		{#if editable && tags}
-			<div class="mx-auto w-full max-w-3xl px-4 pb-2 sm:px-6">{@render tags()}</div>
+		{#if tags}
+			<div class="mx-auto w-full px-4 pb-2 {editable ? 'max-w-3xl sm:px-6' : ''}">
+				{@render tags()}
+			</div>
 		{/if}
 	{/if}
 </header>

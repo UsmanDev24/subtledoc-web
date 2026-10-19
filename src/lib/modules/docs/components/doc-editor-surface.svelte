@@ -19,7 +19,7 @@
 		 * its extension (defineExtension(false)).
 		 */
 		editable?: boolean;
-		/** Mobile + editable only: rendered above the title. */
+		/** Mobile only: rendered above the title. */
 		tags?: Snippet;
 	}
 
@@ -45,7 +45,7 @@
 >
 	<main class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-4 pb-16 sm:px-6">
 		{#if isMobile}
-			{#if editable && tags}
+			{#if tags}
 				<div class="mb-3">{@render tags()}</div>
 			{/if}
 			{#if editable}
@@ -56,6 +56,9 @@
 		{/if}
 
 		<div class="relative flex-1 {editable ? 'cursor-text' : ''}">
+			{#if !isMobile && !editable && tags}
+				<div class="mb-3 pl-8">{@render tags()}</div>
+			{/if}
 			<div
 				{@attach editor.mount}
 				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] pl-8 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
