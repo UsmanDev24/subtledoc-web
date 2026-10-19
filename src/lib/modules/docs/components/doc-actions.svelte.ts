@@ -14,6 +14,7 @@ interface Options {
 	getTitle: () => string;
 	/** Tags to send. Return undefined to leave the document's tags unchanged. */
 	getTags: () => DocInput['tags'];
+	contentChange: () => boolean;
 }
 
 function generatePreview(text: string, maxLength = 160) {
@@ -28,7 +29,7 @@ function generatePreview(text: string, maxLength = 160) {
  * Saving an existing document is one step and creates a snapshot without a remark.
  * "Save with remark" opens a dialog; "Save without snapshot" skips the snapshot.
  */
-export function createDocActions({ editor, getDocumentId, getTitle, getTags }: Options) {
+export function createDocActions({ editor, getDocumentId, getTitle, getTags, contentChange }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(authState.sessionStore?.data?.user);
 
@@ -63,7 +64,7 @@ export function createDocActions({ editor, getDocumentId, getTitle, getTags }: O
 		if (isSaving) return;
 		if (saveDialogOpen) return confirmSave();
 		if (!canSave()) return;
-		void persist({ createBackup: true });
+		void persist({ createBackup: contentChange() });
 	}
 
 	/** Open the dialog to add a remark to the snapshot. Existing documents only. */
@@ -83,7 +84,7 @@ export function createDocActions({ editor, getDocumentId, getTitle, getTags }: O
 	/** Confirm button of the remark dialog. */
 	function confirmSave() {
 		if (!canConfirm) return;
-		void persist({ createBackup: true, note: remark.trim() });
+		void persist({ createBackup: contentChange(), note: remark.trim() });
 	}
 
 	async function persist({ createBackup, note }: { createBackup: boolean; note?: string }) {

@@ -69,7 +69,8 @@
 		getDocumentId: () => documentId,
 		getTitle: () => title,
 		// undefined = the backend leaves the tags alone
-		getTags: () => (tagsChanged ? tags : undefined)
+		getTags: () => (tagsChanged ? tags : undefined),
+		contentChange: () => diff.hasChanges
 	});
 
 	// Mobile: one "view" at a time, the editor or a panel tab.
