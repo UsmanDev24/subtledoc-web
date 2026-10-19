@@ -55,7 +55,7 @@
 		</div>
 	{:else}
 		<!-- Opened and closed from the toggle in the main header. -->
-		<aside class="w-[clamp(320px,33%,440px)] shrink-0 border-l bg-background">
+		<aside class="w-[38vw] shrink border-l bg-background">
 			<div class="flex h-full min-h-0 flex-col">
 				<!-- Same height as the editor's top bar so the two columns line up -->
 				<div class="flex h-14 shrink-0 items-center px-4">

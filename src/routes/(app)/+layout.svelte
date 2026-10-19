@@ -41,7 +41,7 @@
 	<Sidebar.Provider>
 		<AppSidebar {user} />
 		<Sidebar.Inset>
-			<main class="flex flex-1 flex-col gap-4">
+			<main class="">
 				{@render children?.()}
 			</main>
 		</Sidebar.Inset>
