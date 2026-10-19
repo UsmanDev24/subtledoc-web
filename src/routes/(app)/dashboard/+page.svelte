@@ -15,6 +15,7 @@
 	import { type DocPreview } from '$lib/modules/docs/doc-types';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
+	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 
 	let searchQuery = $state('');
 	let activeTagId: string | null = $state(null);
@@ -46,7 +47,7 @@
 		docs = data;
 		return;
 	}
-
+	
 	$effect(() => {
 		const id = activeTagId;
 		untrack(() => loadDocs(id));
@@ -64,18 +65,19 @@
       minute: "2-digit",
     });
   }
+	const windowSize = useWindowSize()
 </script>
 
-<header class="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+<header class="fixed bg-background w-full z-10 flex {windowSize.isMobile?'h-12':'h-14'} shrink-0 items-center gap-2 border-b px-4">
 	<Trigger class="-ml-1" />
-	<Separator orientation="vertical" class="mr-2 h-14" />
+	<Separator orientation="vertical" class="mr-2 {windowSize.isMobile?'h-12':'h-14'}" />
 	<span class="text-sm font-medium">Dashboard</span>
 </header>
 
 <svelte:head>
 	<title>DashBorad</title>
 </svelte:head>
-
+<div class="{windowSize.isMobile?'h-12':'h-14'}"></div>
 <div class="flex flex-col gap-6 p-4">
 	<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 		<div class="relative w-full sm:max-w-xs">
