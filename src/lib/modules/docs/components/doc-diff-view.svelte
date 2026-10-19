@@ -14,6 +14,7 @@
 		/**
 		 * A position in `doc` to keep in view (usually the editor's cursor).
 		 * The diff shows `doc` itself, so positions match the main editor's.
+		 * Omit it (e.g. on a readonly page) to leave scrolling alone.
 		 */
 		focusPos?: number;
 	}
@@ -45,7 +46,7 @@
 			const scroller = getScrollParent(view.dom);
 			if (!scroller) return;
 
-			// The diff doc can lag behind the editor by a debounce tick, so clamp.
+			// The diff doc can lag behind the editor by a tick, so clamp.
 			const clamped = Math.min(Math.max(pos, 0), view.state.doc.content.size);
 			const caret = view.coordsAtPos(clamped);
 			const box = scroller.getBoundingClientRect();

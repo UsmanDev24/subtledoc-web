@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Pencil, Diff, History, ChevronDown, Check } from '@lucide/svelte';
+	import { Pencil, FileText, Diff, History, ChevronDown, Check } from '@lucide/svelte';
 
 	interface Props {
 		view: DocView;
@@ -16,28 +16,37 @@
 		hasChanges?: boolean;
 		/** Views to offer, in order. */
 		views?: DocView[];
+		/** false = a readonly document: "Viewing" / "Document" instead of "Editing" / "Edit". */
+		editable?: boolean;
 		onselect: (view: DocView) => void;
 	}
 
-	let { view, hasChanges = false, views = ['edit', 'changes', 'history'], onselect }: Props = $props();
+	let {
+		view,
+		hasChanges = false,
+		views = ['edit', 'changes', 'history'],
+		editable = true,
+		onselect
+	}: Props = $props();
 
 	/** Label on the pill: says where you are. */
-	const stateLabel: Record<DocView, string> = {
-		edit: 'Editing',
-		changes: 'Changes',
-		history: 'History'
-	};
+	function stateLabel(v: DocView) {
+		if (v === 'edit') return editable ? 'Editing' : 'Viewing';
+		return v === 'changes' ? 'Changes' : 'History';
+	}
 
 	/** Label in the menu: says where you can go. */
-	const itemLabel: Record<DocView, string> = {
-		edit: 'Edit',
-		changes: 'Changes',
-		history: 'History'
-	};
+	function itemLabel(v: DocView) {
+		if (v === 'edit') return editable ? 'Edit' : 'Document';
+		return v === 'changes' ? 'Changes' : 'History';
+	}
 
-	const icons = { edit: Pencil, changes: Diff, history: History } as const;
+	function iconOf(v: DocView) {
+		if (v === 'edit') return editable ? Pencil : FileText;
+		return v === 'changes' ? Diff : History;
+	}
 
-	const CurrentIcon = $derived(icons[view]);
+	const CurrentIcon = $derived(iconOf(view));
 </script>
 
 <DropdownMenu.Root>
@@ -45,7 +54,7 @@
 		{#snippet child({ props })}
 			<Button {...props} variant="ghost" size="sm" class="h-9 max-w-full gap-1.5 px-2.5">
 				<CurrentIcon class="h-4 w-4 shrink-0" />
-				<span class="truncate text-sm font-medium">{stateLabel[view]}</span>
+				<span class="truncate text-sm font-medium">{stateLabel(view)}</span>
 				{#if hasChanges && view === 'edit'}
 					<span class="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500"></span>
 				{/if}
@@ -56,10 +65,10 @@
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="start" class="w-48">
 		{#each views as item (item)}
-			{@const ItemIcon = icons[item]}
+			{@const ItemIcon = iconOf(item)}
 			<DropdownMenu.Item class="gap-2" onclick={() => onselect(item)}>
 				<ItemIcon class="h-4 w-4" />
-				{itemLabel[item]}
+				{itemLabel(item)}
 				{#if item === 'changes' && hasChanges}
 					<span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
 				{/if}

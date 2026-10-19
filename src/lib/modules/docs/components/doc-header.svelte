@@ -10,14 +10,17 @@
 		isMobile: boolean;
 		/** Label shown in the mobile header instead of the title (ignored when `lead` is given). */
 		mobileLabel?: string;
-		oncancel: () => void;
+		/** Back/cancel handler. Omit it to hide the back button (e.g. when an app sidebar is shown). */
+		oncancel?: () => void;
 		/** Label of the back/cancel button. */
 		backLabel?: string;
 		/** false = view mode: the title is plain text and the back button uses an arrow on mobile. */
 		editable?: boolean;
+		/** Far left on both layouts, e.g. the button that opens the app sidebar. */
+		start?: Snippet;
 		/**
-		 * Mobile only. Replaces the label with custom content, centered between the back
-		 * button (far left) and the actions. Order: back, lead, actions, menu.
+		 * Mobile only. Replaces the label with custom content, aligned to the left after
+		 * the back button. Order: start, back, lead, actions, menu.
 		 */
 		lead?: Snippet;
 		/** Menu button(s), rendered before Cancel. */
@@ -33,23 +36,27 @@
 		oncancel,
 		backLabel = 'Cancel',
 		editable = true,
+		start,
 		lead,
 		menu,
 		actions
 	}: Props = $props();
 </script>
 
-<header class="relative z-50 shrink-0 bg-background {isMobile ? 'h-12 border-b' : 'h-14'}">
+<header class="relative z-50 shrink bg-background border-b {isMobile ? 'h-12 ' : 'h-14'}">
 	{#if isMobile}
 		<div class="flex h-full items-center gap-1 px-2">
-			<Button variant="ghost" size="icon" class="h-9 w-9 shrink-0" onclick={oncancel}>
-				{#if editable}
-					<X class="h-4 w-4" />
-				{:else}
-					<ArrowLeft class="h-4 w-4" />
-				{/if}
-				<span class="sr-only">{backLabel}</span>
-			</Button>
+			{@render start?.()}
+			{#if oncancel}
+				<Button variant="ghost" size="icon" class="h-9 w-9 shrink-0" onclick={oncancel}>
+					{#if editable}
+						<X class="h-4 w-4" />
+					{:else}
+						<ArrowLeft class="h-4 w-4" />
+					{/if}
+					<span class="sr-only">{backLabel}</span>
+				</Button>
+			{/if}
 			{#if lead}
 				<div class="flex min-w-0 flex-1 justify-start">{@render lead()}</div>
 				{@render actions?.()}
@@ -63,7 +70,8 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="mx-auto flex h-full w-full max-w-3xl items-center gap-2 px-4 sm:px-6">
+		<div class="mx-auto flex h-full w-full  items-center gap-2 px-4 {editable?'sm:px-6 max-w-3xl':''}">
+			{@render start?.()}
 			{#if editable}
 				<DocTitleInput
 					bind:value={title}
@@ -75,7 +83,9 @@
 				</h1>
 			{/if}
 			{@render menu?.()}
-			<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}>{backLabel}</Button>
+			{#if oncancel}
+				<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}>{backLabel}</Button>
+			{/if}
 			{@render actions?.()}
 		</div>
 	{/if}
