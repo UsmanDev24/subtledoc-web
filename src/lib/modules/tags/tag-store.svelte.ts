@@ -7,7 +7,11 @@ class TagsStore {
   isLoaded = $state(false);
   isLoading = $state(false);
   error = $state<string | null>(null);
-
+  
+  async reload() {
+	  this.isLoaded = false;
+	  await this.load();
+  }
   async load() {
     // Guard against redundant network calls if already loaded or loading
     if (this.isLoaded || this.isLoading) return;

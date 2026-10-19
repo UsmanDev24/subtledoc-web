@@ -17,16 +17,19 @@
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
+	import DocTagsInput from './doc-tags-input.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
 	import { createDocActions } from './doc-actions.svelte';
 
 	import { useWindowSize } from '$lib/hooks/window-size.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
+	import type { DocComplete, DocInput } from '../doc-types';
 
 	interface Props {
 		documentId?: string;
 		initialTitle?: string;
 		initialContent?: string;
+		initialTags?: DocComplete['tags'];
 	}
 
 	const emptyDoc = JSON.stringify({
@@ -34,7 +37,7 @@
 		content: [{ type: 'paragraph', attrs: { textAlign: 'left' } }]
 	});
 
-	let { documentId = undefined, initialTitle = '', initialContent = emptyDoc }: Props = $props();
+	let { documentId = undefined, initialTitle = '', initialContent = emptyDoc, initialTags = [] }: Props = $props();
 
 	const isEditing = $derived(documentId !== undefined);
 	const windowSize = useWindowSize();
@@ -54,10 +57,19 @@
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
 
+	// Tags without an id are new: the backend creates them. Only the ids matter for existing ones.
+	let tags = $derived<NonNullable<DocInput['tags']>>(initialTags);
+	const tagsChanged = $derived(
+		tags.length !== initialTags.length ||
+			tags.some((t) => !t.id || !initialTags.some((i) => i.id === t.id))
+	);
+
 	const docActions = createDocActions({
 		editor,
 		getDocumentId: () => documentId,
-		getTitle: () => title
+		getTitle: () => title,
+		// undefined = the backend leaves the tags alone
+		getTags: () => (tagsChanged ? tags : undefined)
 	});
 
 	// Mobile: one "view" at a time, the editor or a panel tab.
@@ -74,7 +86,7 @@
 
 	/** Leave the page, asking first if that would throw edits away. */
 	function handleClose() {
-		if (diff.hasChanges && !confirm('Discard your changes?')) return;
+		if ((diff.hasChanges || tagsChanged) && !confirm('Discard your changes?')) return;
 		docActions.handleCancel();
 	}
 
@@ -92,6 +104,10 @@
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
+
+{#snippet tagsField()}
+	<DocTagsInput bind:tags />
+{/snippet}
 
 {#snippet changesTab()}
 	<!-- Sticky so the comparison base stays visible while scrolling the diff.
@@ -144,6 +160,7 @@
 				bind:title
 				isMobile={windowSize.isMobile}
 				oncancel={handleClose}
+				tags={tagsField}
 			>
 				{#snippet lead()}
 					{#if isEditing}
@@ -204,6 +221,7 @@
 				bind:title
 				isMobile={windowSize.isMobile}
 				hidden={windowSize.isMobile && diff.panelOpen}
+				tags={tagsField}
 			/>
 
 			<!-- Mobile: the panel takes the editor's place. The header's view switcher picks the tab. -->

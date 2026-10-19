@@ -46,6 +46,7 @@
 	documentId={doc.id}
 	initialTitle={doc.title}
 	initialContent={doc.content}
+	initialTags={doc.tags}
 ></DocForm>
 {:else}
 <p> This Doc Does Not exist</p>

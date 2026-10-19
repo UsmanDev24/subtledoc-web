@@ -4,6 +4,7 @@ import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 import { authState } from '$lib/modules/auth/auth-state.svelte';
 import { docsStore } from '../doc-store.svelte';
+import { tagsStore } from '$lib/modules/tags/tag-store.svelte';
 import type { DocInput, DocUpdateInput } from '../doc-types';
 
 interface Options {
@@ -11,6 +12,8 @@ interface Options {
 	/** Getters keep props reactive (the values can change after creation). */
 	getDocumentId: () => string | undefined;
 	getTitle: () => string;
+	/** Tags to send. Return undefined to leave the document's tags unchanged. */
+	getTags: () => DocInput['tags'];
 }
 
 function generatePreview(text: string, maxLength = 160) {
@@ -25,7 +28,7 @@ function generatePreview(text: string, maxLength = 160) {
  * Saving an existing document is one step and creates a snapshot without a remark.
  * "Save with remark" opens a dialog; "Save without snapshot" skips the snapshot.
  */
-export function createDocActions({ editor, getDocumentId, getTitle }: Options) {
+export function createDocActions({ editor, getDocumentId, getTitle, getTags }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(authState.sessionStore?.data?.user);
 
@@ -92,7 +95,8 @@ export function createDocActions({ editor, getDocumentId, getTitle }: Options) {
 			content: JSON.stringify(editor.getDocJSON()),
 			preview: generatePreview(editor.view.state.doc.textContent),
 			remark: isEditing ? note || undefined : undefined,
-			authorId: user.id
+			authorId: user.id,
+			tags: getTags()
 		};
 
 		const result = isEditing
@@ -108,6 +112,9 @@ export function createDocActions({ editor, getDocumentId, getTitle }: Options) {
 			toast.error(result.message || "Couldn't save the document. Try again.");
 			return; // dialog (if open) stays open so nothing typed is lost
 		}
+
+		// New tags were created by the backend, so refresh the tag list.
+		if (base.tags?.some((t) => !t.id)) void tagsStore.reload();
 
 		saveDialogOpen = false;
 		toast.success(

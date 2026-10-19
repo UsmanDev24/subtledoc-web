@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { Editor } from 'prosekit/core';
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
 	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
@@ -18,9 +19,11 @@
 		 * its extension (defineExtension(false)).
 		 */
 		editable?: boolean;
+		/** Mobile + editable only: rendered above the title. */
+		tags?: Snippet;
 	}
 
-	let { editor, title = $bindable(), isMobile, hidden = false, editable = true }: Props = $props();
+	let { editor, title = $bindable(), isMobile, hidden = false, editable = true, tags }: Props = $props();
 
 	let scroller: HTMLElement | undefined = $state();
 	let savedScrollTop = 0;
@@ -42,6 +45,9 @@
 >
 	<main class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-4 pb-16 sm:px-6">
 		{#if isMobile}
+			{#if editable && tags}
+				<div class="mb-3">{@render tags()}</div>
+			{/if}
 			{#if editable}
 				<DocTitleInput bind:value={title} class="mb-4 w-full text-3xl font-bold tracking-tight" />
 			{:else}

@@ -27,6 +27,8 @@
 		menu?: Snippet;
 		/** Primary actions (save, panel toggle), rendered last. */
 		actions?: Snippet;
+		/** Desktop + editable only: rendered under the title. (On mobile it goes above the title, in the editor surface.) */
+		tags?: Snippet;
 	}
 
 	let {
@@ -39,11 +41,12 @@
 		start,
 		lead,
 		menu,
-		actions
+		actions,
+		tags
 	}: Props = $props();
 </script>
 
-<header class="relative z-50 shrink bg-background border-b {isMobile ? 'h-12 ' : 'h-14'}">
+<header class="relative z-50 shrink bg-background border-b {isMobile ? 'h-12' : 'min-h-14'}">
 	{#if isMobile}
 		<div class="flex h-full items-center gap-1 px-2">
 			{@render start?.()}
@@ -70,7 +73,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="mx-auto flex h-full w-full  items-center gap-2 px-4 {editable?'sm:px-6 max-w-3xl':''}">
+		<div class="mx-auto flex h-14 w-full  items-center gap-2 px-4 {editable?'sm:px-6 max-w-3xl':''}">
 			{@render start?.()}
 			{#if editable}
 				<DocTitleInput
@@ -88,5 +91,8 @@
 			{/if}
 			{@render actions?.()}
 		</div>
+		{#if editable && tags}
+			<div class="mx-auto w-full max-w-3xl px-4 pb-2 sm:px-6">{@render tags()}</div>
+		{/if}
 	{/if}
 </header>
