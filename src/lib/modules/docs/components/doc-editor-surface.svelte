@@ -43,7 +43,7 @@
 	class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain"
 	class:hidden
 >
-	<main class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-4 pb-16 sm:px-6">
+	<main class="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 pt-4 pb-16 sm:px-6">
 		{#if isMobile}
 			{#if tags}
 				<div class="mb-3">{@render tags()}</div>

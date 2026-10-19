@@ -73,7 +73,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="mx-auto flex h-14 w-full  items-center gap-2 px-4 {editable?'sm:px-6 max-w-3xl':''}">
+		<div class="mx-auto flex h-14 w-full  items-center gap-2 px-4 {editable?'sm:px-6 max-w-4xl':''}">
 			{@render start?.()}
 			{#if editable}
 				<DocTitleInput
@@ -92,7 +92,7 @@
 			{@render actions?.()}
 		</div>
 		{#if tags}
-			<div class="mx-auto w-full px-4 pb-2 {editable ? 'max-w-3xl sm:px-6' : ''}">
+			<div class="mx-auto w-full px-4 pb-2 {editable ? 'max-w-4xl sm:px-6' : ''}">
 				{@render tags()}
 			</div>
 		{/if}

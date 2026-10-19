@@ -207,7 +207,7 @@
 			<!-- Desktop toolbar -->
 			{#if !windowSize.isMobile}
 				<div class="relative z-40 shrink-0 border-b bg-background">
-					<div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
+					<div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
 						<div class="-mx-1.5">
 							<Toolbar className={toolbarClass} />
 						</div>
