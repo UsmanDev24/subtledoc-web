@@ -16,17 +16,71 @@
 
 	let { tags = $bindable() }: Props = $props();
 
-	/** Chips shown while collapsed; the rest become "and N more…". */
-	const COLLAPSED_LIMIT = 3;
+	// Collapsed layout (px): gap between chips, room kept for the input and for "and N more…".
+	const GAP = 6;
+	const MIN_INPUT = 80;
+	const MORE_LABEL = 110;
 
 	let query = $state('');
 	let focused = $state(false);
 	let expanded = $state(false);
 	let active = $state(0);
 
+	let rowEl: HTMLElement | undefined = $state();
+	let measureEl: HTMLElement | undefined = $state();
+	// How many chips fit in one row. Infinity until measured.
+	let fitCount = $state(Infinity);
+
 	const userId = $derived(authState.sessionStore?.data?.user?.id);
 
 	onMount(() => tagsStore.load());
+
+	// ───────────── Collapse by width ─────────────
+
+	/** Counts the chips that fit in the row, using the real widths from the hidden copy. */
+	function measure() {
+		if (!rowEl || !measureEl) return;
+		const width = rowEl.clientWidth;
+		if (!width) return; // hidden (display: none), measure again when it shows
+
+		const widths = Array.from(measureEl.children, (el) => (el as HTMLElement).offsetWidth + GAP);
+		const total = widths.reduce((sum, w) => sum + w, 0);
+
+		if (total <= width - MIN_INPUT) {
+			fitCount = widths.length; // everything fits
+			return;
+		}
+
+		let used = 0;
+		let count = 0;
+		for (const w of widths) {
+			if (used + w > width - MIN_INPUT - MORE_LABEL) break;
+			used += w;
+			count++;
+		}
+		fitCount = count;
+	}
+
+	// Re-measure when the row is resized (window, sidebar, panel) or the chips change size.
+	$effect(() => {
+		if (!rowEl || !measureEl) return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(rowEl);
+		observer.observe(measureEl);
+		return () => observer.disconnect();
+	});
+
+	// Re-measure when tags are added or removed.
+	$effect(() => {
+		void tags;
+		measure();
+	});
+
+	const overflowing = $derived(tags.length > fitCount);
+	const visibleTags = $derived(expanded || !overflowing ? tags : tags.slice(0, fitCount));
+	const hiddenCount = $derived(expanded || !overflowing ? 0 : tags.length - fitCount);
+
+	// ───────────── Suggestions ─────────────
 
 	const q = $derived(query.trim());
 	const selected = $derived(new Set(tags.map((t) => t.name.toLowerCase())));
@@ -56,8 +110,6 @@
 	] as { tag?: Tag; create?: string }[]);
 
 	const showDropdown = $derived(focused && options.length > 0);
-	const visibleTags = $derived(expanded ? tags : tags.slice(0, COLLAPSED_LIMIT));
-	const hiddenCount = $derived(expanded ? 0 : Math.max(0, tags.length - COLLAPSED_LIMIT));
 
 	function add(tag: DocTag) {
 		tags = [...tags, tag];
@@ -95,27 +147,44 @@
 	}
 </script>
 
+{#snippet chip(tag: DocTag)}
+	<span
+		class="inline-flex max-w-40 shrink-0 items-center gap-1 rounded-md bg-muted py-0.5 pr-1 pl-2 text-sm"
+	>
+		<TagIcon class="h-3.5 w-3.5 shrink-0 text-blue-500" />
+		<span class="truncate">{tag.name}</span>
+		<button
+			type="button"
+			class="rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+			onclick={() => remove(tag)}
+			aria-label="Remove tag {tag.name}"
+		>
+			<X class="h-3 w-3" />
+		</button>
+	</span>
+{/snippet}
+
 <div class="relative flex items-start gap-1">
+	<!-- Hidden copy of every chip, only used to read their widths. -->
 	<div
+		bind:this={measureEl}
+		aria-hidden="true"
+		inert
+		class="pointer-events-none invisible absolute top-0 left-0 flex flex-nowrap gap-1.5"
+	>
+		{#each tags as tag (tag.id ?? tag.name)}
+			{@render chip(tag)}
+		{/each}
+	</div>
+
+	<div
+		bind:this={rowEl}
 		class="flex min-w-0 flex-1 items-center gap-1.5 {expanded
 			? 'flex-wrap'
 			: 'flex-nowrap overflow-hidden'}"
 	>
 		{#each visibleTags as tag (tag.id ?? tag.name)}
-			<span
-				class="inline-flex max-w-40 shrink-0 items-center gap-1 rounded-md bg-muted py-0.5 pr-1 pl-2 text-sm"
-			>
-				<TagIcon class="h-3.5 w-3.5 shrink-0 text-blue-500" />
-				<span class="truncate">{tag.name}</span>
-				<button
-					type="button"
-					class="rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
-					onclick={() => remove(tag)}
-					aria-label="Remove tag {tag.name}"
-				>
-					<X class="h-3 w-3" />
-				</button>
-			</span>
+			{@render chip(tag)}
 		{/each}
 
 		{#if hiddenCount > 0}
@@ -137,13 +206,13 @@
 			onblur={() => (focused = false)}
 			placeholder="Add tags..."
 			aria-label="Add tags"
-			class="bare-input h-7 bg-transparent p-0 text-sm placeholder:text-muted-foreground/40 {expanded
+			class="bare-input h-7 bg-transparent p-0 text-sm placeholder:text-muted-foreground/60 {expanded
 				? 'min-w-24 flex-1'
 				: 'min-w-0 flex-1'}"
 		/>
 	</div>
 
-	{#if tags.length > COLLAPSED_LIMIT}
+	{#if overflowing}
 		<Button
 			variant="ghost"
 			size="icon"
