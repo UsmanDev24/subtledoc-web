@@ -25,7 +25,10 @@
     Strikethrough,
     TextQuote,
     Underline,
-    Undo2
+    Undo2,
+    Table,
+    
+    
   } from 'lucide-svelte';
 
   import Button from './button.svelte';
@@ -214,7 +217,13 @@
             canExec: editor.commands.setTextAlign.canExec('justify'),
             command: () => editor.commands.setTextAlign('justify')
           }
-        : undefined
+        : undefined,
+      table:
+         {
+          command: () => editor.commands.insertTable({row: 3, col: 3}),
+          removeCommand: () => editor.commands.deleteTable(),
+          isActive: editor.commands.deleteTable.canExec()
+        }
     };
   }
 
@@ -463,6 +472,17 @@
       <SquareCode class="size-4" />
     </Button>
   {/if}
+  <Button
+      onClick={() => {
+        if ($items.table.isActive) return $items.table.removeCommand()
+        $items.table.command()
+      }}
+      pressed={$items.table.isActive}
+      tooltip={$items.table.isActive?"Remove Table":"Insert Table"}
+    >
+      <Table class="size-4" />
+  </Button>
+  
   {#if $items.horizontalRule}
     <Button
       pressed={$items.horizontalRule.isActive}
@@ -473,4 +493,5 @@
       <Minus class="size-4" />
     </Button>
   {/if}
+  
 </div>

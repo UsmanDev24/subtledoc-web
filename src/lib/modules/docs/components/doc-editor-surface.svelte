@@ -5,6 +5,7 @@
 	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
 	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
 	import DocTitleInput from './doc-title-input.svelte';
+	import TableHandle from '$lib/modules/prosekit/ui/table-handle.svelte';
 
 	interface Props {
 		editor: Editor;
@@ -68,6 +69,7 @@
 				<BlockHandle />
 				<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
 				<InlineMenu />
+				<TableHandle/>
 			{/if}
 		</div>
 	</main>
