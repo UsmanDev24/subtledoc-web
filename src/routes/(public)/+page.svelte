@@ -87,14 +87,14 @@
 		<div
 			class="relative z-10 flex max-w-sm animate-in flex-col items-center gap-6 duration-200 zoom-in-95 fade-in"
 		>
-			<!-- Docs App Logo Header -->
+			<!-- SubtleDoc Logo Header -->
 			<div class="flex items-center gap-2.5">
 				<div
 					class="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"
 				>
 					<GalleryVerticalEnd class="size-6" />
 				</div>
-				<span class="text-xl font-bold tracking-tight text-foreground">Docs App</span>
+				<span class="text-xl font-bold tracking-tight text-foreground">SubtleDoc</span>
 			</div>
 
 			<!-- Zero-Knowledge E2EE Reminder Badge -->
@@ -131,7 +131,7 @@
 				>
 					<GalleryVerticalEnd class="size-4" />
 				</div>
-				<span class="text-base font-bold tracking-tight sm:text-lg">Docs App</span>
+				<span class="text-base font-bold tracking-tight sm:text-lg">SubtleDoc</span>
 			</a>
 
 			<!-- Header Actions -->

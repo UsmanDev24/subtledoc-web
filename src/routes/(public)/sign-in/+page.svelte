@@ -103,7 +103,7 @@
 				>
 					<GalleryVerticalEndIcon class="size-4" />
 				</div>
-				<span class="text-lg">Docs App</span>
+				<span class="text-lg">SubtleDoc</span>
 			</a>
 
 			<!-- Center Content -->
@@ -179,7 +179,7 @@
 					>
 						<GalleryVerticalEndIcon class="size-4" />
 					</div>
-					<span>Docs App</span>
+					<span>SubtleDoc</span>
 				</a>
 			</div>
 

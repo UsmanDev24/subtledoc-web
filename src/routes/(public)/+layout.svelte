@@ -23,7 +23,7 @@
 						>
 							<GalleryVerticalEnd class="size-4" />
 						</div>
-						<span class="text-lg font-bold tracking-tight">Docs App</span>
+						<span class="text-lg font-bold tracking-tight">SubtleDoc</span>
 					</a>
 
 					<p class="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -154,7 +154,7 @@
 
 			<!-- Bottom Bar -->
 			<p class="text-xs mt-6 text-muted-foreground">
-				&copy; {currentYear} Docs App. Built by
+				&copy; {currentYear} SubtleDoc. Built by
 				<a
 					href="https://github.com/UsmanDev24"
 					target="_blank"

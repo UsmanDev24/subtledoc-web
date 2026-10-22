@@ -239,7 +239,7 @@
                 <GalleryVerticalEnd class="size-4" />
               </div>
               <div class="grid flex-1 text-left text-sm leading-tight">
-                <span class="truncate font-bold tracking-tight">Docs App</span>
+                <span class="truncate font-bold tracking-tight">SubtleDoc</span>
                 <span class="truncate text-sm text-muted-foreground">Encrypted Workspace</span>
               </div>
             </a>
