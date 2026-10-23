@@ -17,10 +17,15 @@
 		ArrowRight,
 		Lock,
 		GitCompare,
-		User
+		User,
+		AlertTriangle
 	} from 'lucide-svelte';
 	import { handleSignOut, deleteAccount } from '$lib/modules/auth/auth-client';
-	import { authState, isSessionLoading, sessionHintState } from '$lib/modules/auth/auth-state.svelte';
+	import {
+		authState,
+		isSessionLoading,
+		sessionHintState
+	} from '$lib/modules/auth/auth-state.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
@@ -34,7 +39,7 @@
 	let showLogoutModal = $state(false);
 	let showDeleteModal = $state(false);
 	let isActionPending = $state(false);
-	
+
 	$effect(() => {
 		if (isAuthenticated && !sessionHintState.initialDashRedirect) {
 			goto(resolve('/dashboard'));
@@ -113,7 +118,6 @@
 						<!-- TODO: Add logic here for dynamic loading steps if desired -->
 						Preparing your workspace...
 					</p>
-					
 				</div>
 			</div>
 		</div>
@@ -230,11 +234,21 @@
 
 			<!-- Hero Header -->
 			<div class="mx-auto max-w-3xl space-y-6 text-center">
-				<div
-					class="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-xs"
-				>
-					<Lock class="size-3.5 text-primary" />
-					<span>Zero-Knowledge End-to-End Encryption</span>
+				<!-- Development Status Notice -->
+				<div class="flex flex-col items-center justify-center gap-3">
+					<div
+						class="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-600 shadow-xs dark:text-amber-600"
+					>
+						<AlertTriangle class="size-3.5 shrink-0" />
+						<span>Under Development • Not Fully Ready</span>
+					</div>
+
+					<div
+						class="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-1 text-[0.8rem] font-medium text-foreground/90 shadow-xs"
+					>
+						<Lock class="size-4" />
+						<span>Zero-Knowledge End-to-End Encryption</span>
+					</div>
 				</div>
 
 				<h1
