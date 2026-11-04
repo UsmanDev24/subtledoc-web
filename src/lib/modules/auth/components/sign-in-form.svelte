@@ -18,6 +18,10 @@
   import { resolve } from '$app/paths';
   import { useId } from 'bits-ui';
 
+	import Turnstile from './turnstile.svelte';
+  let turnstileToken = $state('');
+  let turnstileRender = $state(0);
+
   let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
 
   let email = $state('');
@@ -34,13 +38,16 @@
     e.preventDefault();
     isSubmitting = true;
     try {
-      const { error } = await emailSignIn(email, password);
+      const { error } = await emailSignIn(email, password, turnstileToken);
       if (error) {
         toast.error(error.message ?? 'Failed to sign in');
       }
     } catch (error: any) {
       toast.error(error.message ?? 'An unexpected error occurred');
+    } finally {
       isSubmitting = false;
+      turnstileToken = ''
+      turnstileRender ++
     }
   }
 
@@ -114,10 +121,14 @@
               </Button>
             </div>
           </Field>
-
+          {#key turnstileRender}
+          <Field class="w-fit mx-auto">
+            <Turnstile bind:token={turnstileToken} />
+          </Field>
+          {/key}
           <!-- Submit Button -->
           <Field>
-            <Button disabled={isSubmitting} type="submit" class="w-full h-10 font-medium">
+            <Button disabled={isSubmitting || !turnstileToken} type="submit" class="w-full h-10 font-medium">
               {#if isSubmitting}
                 <Loader class="mr-2 h-4 w-4 animate-spin" />
                 Signing In...
@@ -130,7 +141,7 @@
           <FieldSeparator class="*:data-[slot=field-separator-content]:bg-card my-1 sm:my-2">
             Or continue with
           </FieldSeparator>
-
+          
           <!-- Google Social Auth Button -->
           <Field>
             <Button

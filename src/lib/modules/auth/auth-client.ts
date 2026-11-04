@@ -13,7 +13,6 @@ export async function handleSignOut() {
 	await authClient.signOut({
 		callbackURL: window.location.origin
 	});
-	
 }
 
 export async function googleSignUp() {
@@ -24,31 +23,42 @@ export async function googleSignUp() {
 }
 
 export async function emailSignUp(input: {
-    email: string;
-    password: string;
-    name: string;
+	email: string;
+	password: string;
+	name: string;
+	turnstileToken: string;
 }) {
-   return await authClient.signUp.email({
-        email: input.email,
-        password : input.password,
-        name: input.name,
-        image: "",
-        callbackURL: window.location.origin+"/sign-in"
-    })
+	return await authClient.signUp.email({
+		email: input.email,
+		password: input.password,
+		name: input.name,
+		image: '',
+		callbackURL: window.location.origin + '/sign-in',
+		fetchOptions: {
+			headers: {
+				'x-captcha-response': input.turnstileToken
+			}
+		}
+	});
 }
-export async function emailSignIn(email: string, password: string) {
+export async function emailSignIn(email: string, password: string, turnstileToken: string) {
 	return await authClient.signIn.email({
 		email,
 		password,
 		rememberMe: true,
-		callbackURL: window.location.origin
-	})
+		callbackURL: window.location.origin,
+		fetchOptions: {
+			headers: {
+				'x-captcha-response': turnstileToken
+			}
+		}
+	});
 }
 
 export async function deleteAccount() {
 	return await authClient.deleteUser({
-		callbackURL:  window.location.origin
-	})
+		callbackURL: window.location.origin
+	});
 }
 
 type SessionQueryParams = {
@@ -90,6 +100,6 @@ export type SessionStore = {
 };
 
 export type AuthData = {
-	user: typeof authClient.$Infer.Session.user,
-	session : typeof authClient.$Infer.Session.session,
-}
+	user: typeof authClient.$Infer.Session.user;
+	session: typeof authClient.$Infer.Session.session;
+};

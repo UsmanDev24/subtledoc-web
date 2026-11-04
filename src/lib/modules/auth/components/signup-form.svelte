@@ -19,6 +19,9 @@
 	import { goto } from '$app/navigation';
 	import { useId } from 'bits-ui';
 
+	import Turnstile from './turnstile.svelte';
+  let turnstileToken = $state('');
+	let capchaRender = $state(0)
 	let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
 
 	let name = $state('');
@@ -51,7 +54,8 @@
 			const { error } = await emailSignUp({
 				name,
 				email,
-				password
+				password,
+				turnstileToken
 			});
 			if (error) {
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
@@ -60,7 +64,10 @@
 			goto(resolve("/sign-in"));
 		} catch (error: any) {
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
+		} finally {
 			isSubmitting = false;
+			turnstileToken= ''
+			capchaRender ++
 		}
 	}
 
@@ -178,10 +185,15 @@
 							</Button>
 						</div>
 					</Field>
-
+					{#key capchaRender}
+					<Field class="w-fit mx-auto">
+            <Turnstile bind:token={turnstileToken} />
+          </Field>
+					{/key}
+					
 					<!-- Submit Button -->
 					<Field>
-						<Button disabled={isSubmitting} type="submit" class="h-10 w-full font-medium">
+						<Button disabled={isSubmitting || !turnstileToken} type="submit" class="h-10 w-full font-medium">
 							{#if isSubmitting}
 								<Loader class="mr-2 h-4 w-4 animate-spin" />
 								Creating Account...
