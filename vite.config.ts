@@ -3,6 +3,8 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
+const isDev = process.env.CSP_DEV === 'true';
+
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
@@ -13,9 +15,38 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter({
-				fallback: "index.html",
+				fallback: 'index.html',
 				strict: true
-			})
+			}),
+			csp: {
+				mode: 'auto',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self', 'wasm-unsafe-eval', 'https://challenges.cloudflare.com'],
+					'frame-src': ['https://challenges.cloudflare.com'],
+					'connect-src': [
+						'self',
+						'https://challenges.cloudflare.com',
+						'https://api.subltedoc.com',
+						...(isDev ? ['http://localhost:3000'] : [])
+					],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': [
+						'self',
+						'data:',
+						'blob:',
+						'https://api.subltedoc.com',
+						...(isDev ? ['http://localhost:3000'] : [])
+					],
+					'font-src': ['self'],
+					'worker-src': ['self', 'blob:'],
+					'manifest-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['none'],
+					'form-action': ['self'],
+					...(isDev ? {} : { 'upgrade-insecure-requests': true })
+				}
+			}
 		})
 	]
 });
