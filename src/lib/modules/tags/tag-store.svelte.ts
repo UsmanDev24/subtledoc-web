@@ -1,4 +1,4 @@
-import { type Tag } from '$lib/modules/tags/tag-types';
+import { type Tag } from '#lib/modules/tags/tag-types.ts';
 import { getTags, createTag, renameTag, deleteTag } from './tag-api';
 
 class TagsStore {

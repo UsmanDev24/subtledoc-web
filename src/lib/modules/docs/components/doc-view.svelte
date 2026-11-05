@@ -3,7 +3,7 @@
 	import 'prosekit/basic/typography.css';
 	import { createEditor } from 'prosekit/core';
 	import { ProseKit } from 'prosekit/svelte';
-	import { defineExtension } from '$lib/modules/prosekit/extensions-main';
+	import { defineExtension } from '#lib/modules/prosekit/extensions-main.ts';
 
 	import DocHeader from './doc-header.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
@@ -17,10 +17,10 @@
 	import { createDocDiffState } from './doc-diff-state.svelte';
 	import { createDocActions } from './doc-actions.svelte';
 
-	import { useWindowSize } from '$lib/hooks/window-size.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { Separator } from '$lib/components/ui/separator/index.js';
+	import { useWindowSize } from '#lib/hooks/window-size.svelte.ts';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { Pencil } from '@lucide/svelte';
 	import type { DocComplete } from '../doc-types';
 	import { goto } from '$app/navigation';

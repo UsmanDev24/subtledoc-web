@@ -10,7 +10,7 @@
 	} from 'prosekit/svelte/inline-popover';
 	import { toStore } from 'svelte/store';
 	import Button from './button.svelte';
-	import { useWindowSize } from '$lib/hooks/window-size.svelte';
+	import { useWindowSize } from '#lib/hooks/window-size.svelte.ts';
 	import type { EditorExtension } from '../extensions-main';
 
 	const windowSize = useWindowSize();

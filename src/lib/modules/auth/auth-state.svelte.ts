@@ -1,4 +1,4 @@
-import { type SessionStore } from '$lib/modules/auth/auth-client';
+import { type SessionStore } from '#lib/modules/auth/auth-client.ts';
 
 export const authState = $state<{ sessionStore: SessionStore | null }>({ sessionStore: null });
 

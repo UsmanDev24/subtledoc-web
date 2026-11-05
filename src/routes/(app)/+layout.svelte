@@ -2,10 +2,10 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import AppSidebar from '$lib/components/app-sidebar.svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import { authState, sessionHintState } from '$lib/modules/auth/auth-state.svelte';
-	import { tagsStore } from '$lib/modules/tags/tag-store.svelte';
+	import AppSidebar from '#lib/components/app-sidebar.svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import { authState, sessionHintState } from '#lib/modules/auth/auth-state.svelte.ts';
+	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.ts';
 	import { Loader } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 

@@ -1,4 +1,4 @@
-import { safeFetch } from '$lib/utils';
+import { safeFetch } from '#lib/utils.ts';
 
 import type {
 	DocInput,

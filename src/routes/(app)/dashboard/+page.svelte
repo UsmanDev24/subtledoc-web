@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { Separator } from '$lib/components/ui/separator/index.js';
-	import { Trigger } from '$lib/components/ui/sidebar';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Trigger } from '#lib/components/ui/sidebar/index.ts';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import FileTextIcon from '@lucide/svelte/icons/file-text';
 
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
-	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import { PlusCircle } from '@lucide/svelte';
-	import { tagsStore } from '$lib/modules/tags/tag-store.svelte';
-	import Badge from '$lib/components/ui/badge/badge.svelte';
-	import { docsStore } from '$lib/modules/docs/doc-store.svelte';
-	import { type DocPreview } from '$lib/modules/docs/doc-types';
+	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.ts';
+	import Badge from '#lib/components/ui/badge/badge.svelte';
+	import { docsStore } from '#lib/modules/docs/doc-store.svelte.ts';
+	import { type DocPreview } from '#lib/modules/docs/doc-types.ts';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
-	import { useWindowSize } from '$lib/hooks/window-size.svelte';
+	import { useWindowSize } from '#lib/hooks/window-size.svelte.ts';
 
 	let searchQuery = $state('');
 	let activeTagId: string | null = $state(null);

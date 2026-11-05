@@ -2,10 +2,10 @@
 	import type { Snippet } from 'svelte';
 	import type { Editor } from 'prosekit/core';
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
-	import BlockHandle from '$lib/modules/prosekit/ui/block-handle.svelte';
-	import InlineMenu from '$lib/modules/prosekit/ui/inline-menu.svelte';
+	import BlockHandle from '#lib/modules/prosekit/ui/block-handle.svelte';
+	import InlineMenu from '#lib/modules/prosekit/ui/inline-menu.svelte';
 	import DocTitleInput from './doc-title-input.svelte';
-	import TableHandle from '$lib/modules/prosekit/ui/table-handle.svelte';
+	import TableHandle from '#lib/modules/prosekit/ui/table-handle.svelte';
 
 	interface Props {
 		editor: Editor;

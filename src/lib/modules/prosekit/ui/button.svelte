@@ -5,7 +5,7 @@
 		TooltipRoot,
 		TooltipTrigger
 	} from 'prosekit/svelte/tooltip';
-	import Button from '$lib/components/ui/button/button.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
 	interface Props {
 		pressed?: boolean;
 		disabled?: boolean;

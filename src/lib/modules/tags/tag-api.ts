@@ -1,4 +1,4 @@
-import { safeFetch } from '$lib/utils';
+import { safeFetch } from '#lib/utils.ts';
 import { type Tag, type TagWithDocsIds } from './tag-types';
 
 export async function createTag(name: string, authorId: string = '') {

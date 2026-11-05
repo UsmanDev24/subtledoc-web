@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import Skeleton from '$lib/components/ui/skeleton/skeleton.svelte';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import Skeleton from '#lib/components/ui/skeleton/skeleton.svelte';
 	import {
 		Loader,
 		LogOut,
@@ -20,12 +20,12 @@
 		User,
 		AlertTriangle
 	} from 'lucide-svelte';
-	import { handleSignOut, deleteAccount } from '$lib/modules/auth/auth-client';
+	import { handleSignOut, deleteAccount } from '#lib/modules/auth/auth-client.ts';
 	import {
 		authState,
 		isSessionLoading,
 		sessionHintState
-	} from '$lib/modules/auth/auth-state.svelte';
+	} from '#lib/modules/auth/auth-state.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';

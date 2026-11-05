@@ -2,9 +2,9 @@ import type { Editor } from 'prosekit/core';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
-import { authState } from '$lib/modules/auth/auth-state.svelte';
+import { authState } from '#lib/modules/auth/auth-state.svelte.ts';
 import { docsStore } from '../doc-store.svelte';
-import { tagsStore } from '$lib/modules/tags/tag-store.svelte';
+import { tagsStore } from '#lib/modules/tags/tag-store.svelte.ts';
 import type { DocInput, DocUpdateInput } from '../doc-types';
 
 interface Options {

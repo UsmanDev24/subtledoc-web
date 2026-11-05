@@ -1,15 +1,15 @@
 <script lang="ts">
 	import './layout.css';
 	import { ModeWatcher } from 'mode-watcher';
-	import { Toaster } from '$lib/components/ui/sonner/index.js';
+	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { onMount } from 'svelte';
-	import { authClient } from '$lib/modules/auth/auth-client';
+	import { authClient } from '#lib/modules/auth/auth-client.ts';
 	import {
 		authState,
 		initSessionHint,
 		updateSessionHint
-	} from '$lib/modules/auth/auth-state.svelte';
-	import * as Tooltip from '$lib/components/ui/tooltip/index.js';
+	} from '#lib/modules/auth/auth-state.svelte.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	onMount(() => {
 		initSessionHint();
 		const session = authClient.useSession();

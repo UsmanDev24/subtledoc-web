@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { createEditor, type Editor, type NodeJSON } from 'prosekit/core';
 	import type { Schema } from '@prosekit/pm/model';
-	import { defineExtension } from '$lib/modules/prosekit/extensions-diff';
-	import { commitBetween } from '$lib/modules/prosekit/commit-between';
+	import { defineExtension } from '#lib/modules/prosekit/extensions-diff.ts';
+	import { commitBetween } from '#lib/modules/prosekit/commit-between.ts';
 
 	interface Props {
 		/** Schema of the main editor, used to parse both docs. */

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DocForm from '$lib/modules/docs/components/doc-form.svelte';
+	import DocForm from '#lib/modules/docs/components/doc-form.svelte';
 </script>
 
 <svelte:head>

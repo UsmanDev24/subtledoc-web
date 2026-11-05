@@ -3,9 +3,9 @@
 	import 'prosekit/basic/typography.css';
 	import { createEditor } from 'prosekit/core';
 	import { ProseKit } from 'prosekit/svelte';
-	import { defineExtension } from '$lib/modules/prosekit/extensions-main';
+	import { defineExtension } from '#lib/modules/prosekit/extensions-main.ts';
 
-	import Toolbar from '$lib/modules/prosekit/ui/toolbar.svelte';
+	import Toolbar from '#lib/modules/prosekit/ui/toolbar.svelte';
 
 	import DocHeader from './doc-header.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
@@ -21,8 +21,8 @@
 	import { createDocDiffState } from './doc-diff-state.svelte';
 	import { createDocActions } from './doc-actions.svelte';
 
-	import { useWindowSize } from '$lib/hooks/window-size.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
+	import { useWindowSize } from '#lib/hooks/window-size.svelte.ts';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import type { DocComplete, DocInput } from '../doc-types';
 
 	interface Props {

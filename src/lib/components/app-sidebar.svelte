@@ -19,11 +19,11 @@
 	import { toast } from 'svelte-sonner';
 	import { authClient } from '../modules/auth/auth-client';
 
-	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-	import * as Avatar from '$lib/components/ui/avatar/index.js';
-	import { tagsStore } from '$lib/modules/tags/tag-store.svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as Avatar from '#lib/components/ui/avatar/index.js';
+	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.ts';
 	import TagInput from './tag-input.svelte';
 
 	type NavItem = {
