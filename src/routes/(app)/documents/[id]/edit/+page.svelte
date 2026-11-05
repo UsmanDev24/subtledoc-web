@@ -17,7 +17,7 @@
 		const data = await docsStore.getDoc(docId);
 		if (data instanceof Error) {
 			toast.error(data.message);
-			goto(resolve('/dashboard'));
+			goto(resolve('dashboard'));
 			return;
 		}
 		doc = data;
@@ -27,7 +27,7 @@
 
 	$effect(() => {
 		if (!docId) {
-			goto(resolve('/dashboard'));
+			goto(resolve('dashboard'));
 			return;
 		}
 		untrack(() => loadDoc(docId));
@@ -45,7 +45,7 @@
 		initialTitle={doc.title}
 		initialContent={doc.content}
 		initialTags={doc.tags}
-	></DocForm>
+	/>
 {:else}
 	<p>This Doc Does Not exist</p>
 {/if}

@@ -1,4 +1,3 @@
-<!-- src/routes/sign-up/SignUpForm.svelte -->
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -61,7 +60,7 @@
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
 				return;
 			}
-			goto(resolve('/sign-in'));
+			goto(resolve('sign-in'));
 		} catch (error: any) {
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
 		} finally {
@@ -87,6 +86,8 @@
 
 	const id = useId();
 </script>
+
+<!-- src/routes/sign-up/SignUpForm.svelte -->
 
 <div class={cn('mx-auto flex w-full max-w-md flex-col gap-4 sm:gap-6', className)} {...restProps}>
 	<Card.Root class="w-full overflow-hidden border-0 p-0 shadow-none ring-0">
@@ -233,7 +234,7 @@
 					<FieldDescription class="text-center text-xs sm:text-sm">
 						Already have an account?
 						<a
-							href={resolve('/sign-in')}
+							href={resolve('sign-in')}
 							class="font-medium underline underline-offset-4 hover:text-primary"
 						>
 							Sign in

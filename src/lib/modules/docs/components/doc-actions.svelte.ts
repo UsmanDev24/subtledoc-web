@@ -48,7 +48,7 @@ export function createDocActions({
 	const canConfirm = $derived(!isSaving && remark.trim().length > 0);
 
 	function handleCancel() {
-		if (isEditing) goto(resolve(`/documents/${getDocumentId()}`));
+		if (isEditing) goto(resolve(`documents/${getDocumentId()}`));
 		else history.back();
 	}
 
@@ -131,7 +131,8 @@ export function createDocActions({
 					: 'Document updated'
 				: 'Document created'
 		);
-		goto(resolve(`/documents/${result.id}`));
+
+		goto(resolve(`documents/${result.id}`));
 	}
 
 	async function handleDelete() {
@@ -148,7 +149,7 @@ export function createDocActions({
 		}
 
 		toast.warning('Document deleted');
-		goto(resolve('/dashboard'));
+		goto(resolve('dashboard'));
 	}
 
 	return {

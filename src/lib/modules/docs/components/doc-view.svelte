@@ -72,7 +72,7 @@
 	});
 
 	function handleEdit() {
-		goto(resolve(`/documents/${documentId}/edit`));
+		goto(resolve(`documents/${documentId}/edit`));
 	}
 	const sidebar = Sidebar.useSidebar();
 </script>
@@ -115,9 +115,10 @@
 	{:else}
 		<div class="py-10 text-center text-sm text-muted-foreground">
 			<p>Pick a snapshot in History to see what changed since then.</p>
-			<Button variant="ghost" size="sm" class="mt-2" onclick={() => (panelTab = 'history')}>
-				Open History
-			</Button>
+
+			<Button variant="ghost" size="sm" class="mt-2" onclick={() => (panelTab = 'history')}
+				>Open History</Button
+			>
 		</div>
 	{/if}
 {/snippet}

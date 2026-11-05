@@ -18,7 +18,7 @@
 		const data = await docsStore.getDoc(docId);
 		if (data instanceof Error) {
 			toast.error(data.message);
-			goto(resolve('/dashboard'));
+			goto(resolve('dashboard'));
 			return;
 		}
 		doc = data;
@@ -28,7 +28,7 @@
 
 	$effect(() => {
 		if (!docId) {
-			goto(resolve('/dashboard'));
+			goto(resolve('dashboard'));
 			return;
 		}
 		untrack(() => loadDoc(docId));
@@ -41,7 +41,7 @@
 {#if isLoading}
 	<p>Loding....</p>
 {:else if doc}
-	<DocView documentId={doc.id} title={doc.title} content={doc.content} tags={doc.tags}></DocView>
+	<DocView documentId={doc.id} title={doc.title} content={doc.content} tags={doc.tags} />
 {:else}
 	<p>This Doc Does Not exist</p>
 {/if}

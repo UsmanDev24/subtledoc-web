@@ -1,4 +1,3 @@
-<!-- src/routes/sign-in/SignInForm.svelte -->
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -67,6 +66,8 @@
 
 	const id = useId();
 </script>
+
+<!-- src/routes/sign-in/SignInForm.svelte -->
 
 <div class={cn('mx-auto flex w-full max-w-md flex-col gap-4 sm:gap-6', className)} {...restProps}>
 	<Card.Root class="w-full overflow-hidden border-0 p-0 shadow-none ring-0">
@@ -168,7 +169,7 @@
 					<FieldDescription class="text-center text-xs sm:text-sm">
 						Don't have an account?
 						<a
-							href={resolve('/sign-up')}
+							href={resolve('sign-up')}
 							class="font-medium underline underline-offset-4 hover:text-primary"
 						>
 							Sign up

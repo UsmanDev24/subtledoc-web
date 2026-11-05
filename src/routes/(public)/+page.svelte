@@ -42,7 +42,7 @@
 
 	$effect(() => {
 		if (isAuthenticated && !sessionHintState.initialDashRedirect) {
-			goto(resolve('/dashboard'));
+			goto(resolve('dashboard'));
 		}
 		return () => {
 			if (isAuthenticated && !sessionHintState.initialDashRedirect) {
@@ -87,6 +87,7 @@
 		class="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-background p-4 text-center"
 	>
 		<!-- Subtle ambient glow matching the main theme -->
+
 		<div class="pointer-events-none absolute size-80 rounded-full bg-primary/5 blur-3xl"></div>
 
 		<div
@@ -145,10 +146,7 @@
 					<Skeleton class="h-9 w-9 rounded-full sm:w-24 sm:rounded-lg" />
 				{:else if isAuthenticated}
 					<!-- Dashboard Button -->
-					<a
-						href={resolve('/dashboard')}
-						class={buttonVariants({ variant: 'outline', size: 'sm' })}
-					>
+					<a href={resolve('dashboard')} class={buttonVariants({ variant: 'outline', size: 'sm' })}>
 						<LayoutDashboard class="size-4 sm:mr-2" />
 						<span class="inline">Dashboard</span>
 					</a>
@@ -182,14 +180,16 @@
 					</DropdownMenu.Root>
 				{:else}
 					<!-- Sign In Link -->
-					<a href={resolve('/sign-in')} class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-						Sign In
-					</a>
+
+					<a href={resolve('sign-in')} class={buttonVariants({ variant: 'ghost', size: 'sm' })}
+						>Sign In</a
+					>
 
 					<!-- Get Started CTA (Always visible) -->
-					<a href={resolve('/sign-up')} class={buttonVariants({ variant: 'default', size: 'sm' })}>
-						Get Started
-					</a>
+
+					<a href={resolve('sign-up')} class={buttonVariants({ variant: 'default', size: 'sm' })}
+						>Get Started</a
+					>
 				{/if}
 			</div>
 		</div>
@@ -219,15 +219,16 @@
 							You are signed in. Your encrypted workspace is ready for you.
 						</p>
 					</div>
+
 					<div class="flex flex-wrap items-center justify-center gap-3">
-						<a href={resolve('/dashboard')} class={buttonVariants({ variant: 'default' })}>
+						<a href={resolve('dashboard')} class={buttonVariants({ variant: 'default' })}>
 							<LayoutDashboard class="mr-2 size-4" />
 							Go to Workspace
 						</a>
-						<Button variant="destructive" size="default" onclick={() => (showDeleteModal = true)}>
-							<Trash2 class="mr-1.5 size-4" />
-							Delete Account
-						</Button>
+
+						<Button variant="destructive" size="default" onclick={() => (showDeleteModal = true)}
+							><Trash2 class="mr-1.5 size-4" /> Delete Account</Button
+						>
 					</div>
 				</div>
 			{/if}
@@ -266,17 +267,11 @@
 
 				{#if !isAuthenticated}
 					<div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-						<a
-							href={resolve('/sign-up')}
-							class={buttonVariants({ variant: 'default', size: 'lg' })}
-						>
+						<a href={resolve('sign-up')} class={buttonVariants({ variant: 'default', size: 'lg' })}>
 							Get Started Free
 							<ArrowRight class="ml-2 size-4" />
 						</a>
-						<a
-							href={resolve('/sign-in')}
-							class={buttonVariants({ variant: 'outline', size: 'lg' })}
-						>
+						<a href={resolve('sign-in')} class={buttonVariants({ variant: 'outline', size: 'lg' })}>
 							Sign In
 						</a>
 					</div>
@@ -411,7 +406,7 @@
 	<footer
 		class="border-t border-border bg-background py-8 text-center text-sm text-muted-foreground"
 	>
-		<p>Zero-Knowledge E2EE &bull; Built for speed &bull; Visual Snapshots</p>
+		<p>Zero-Knowledge E2EE • Built for speed • Visual Snapshots</p>
 	</footer>
 {/if}
 
@@ -440,10 +435,9 @@
 					variant="outline"
 					size="sm"
 					disabled={isActionPending}
-					onclick={() => (showLogoutModal = false)}
+					onclick={() => (showLogoutModal = false)}>Cancel</Button
 				>
-					Cancel
-				</Button>
+
 				<Button variant="default" size="sm" disabled={isActionPending} onclick={confirmLogout}>
 					{#if isActionPending}
 						<Loader class="mr-2 size-4 animate-spin" />
@@ -487,10 +481,9 @@
 					variant="outline"
 					size="sm"
 					disabled={isActionPending}
-					onclick={() => (showDeleteModal = false)}
+					onclick={() => (showDeleteModal = false)}>Cancel</Button
 				>
-					Cancel
-				</Button>
+
 				<Button
 					variant="destructive"
 					size="sm"
