@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
-	import { docsStore } from '#lib/modules/docs/doc-store.svelte.ts';
-	import { type DocComplete } from '#lib/modules/docs/doc-types.ts';
+	import { docsStore } from '#lib/modules/docs/doc-store.svelte.js';
+	import { type DocComplete } from '#lib/modules/docs/doc-types.js';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';

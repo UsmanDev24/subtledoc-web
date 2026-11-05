@@ -3,12 +3,12 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { onMount } from 'svelte';
-	import { authClient } from '#lib/modules/auth/auth-client.ts';
+	import { authClient } from '#lib/modules/auth/auth-client.js';
 	import {
 		authState,
 		initSessionHint,
 		updateSessionHint
-	} from '#lib/modules/auth/auth-state.svelte.ts';
+	} from '#lib/modules/auth/auth-state.svelte.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	onMount(() => {
 		initSessionHint();

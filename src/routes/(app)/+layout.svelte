@@ -4,8 +4,8 @@
 	import { page } from '$app/state';
 	import AppSidebar from '#lib/components/app-sidebar.svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	import { authState, sessionHintState } from '#lib/modules/auth/auth-state.svelte.ts';
-	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.ts';
+	import { authState, sessionHintState } from '#lib/modules/auth/auth-state.svelte.js';
+	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.js';
 	import { Loader } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 

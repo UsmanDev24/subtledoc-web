@@ -11,7 +11,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { cn } from '#lib/utils.js';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { googleSignUp, emailSignUp } from '#lib/modules/auth/auth-client.ts';
+	import { googleSignUp, emailSignUp } from '#lib/modules/auth/auth-client.js';
 	import { Loader, Eye, EyeOff } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';

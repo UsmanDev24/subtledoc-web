@@ -3,7 +3,7 @@
 	import 'prosekit/basic/typography.css';
 	import { createEditor } from 'prosekit/core';
 	import { ProseKit } from 'prosekit/svelte';
-	import { defineExtension } from '#lib/modules/prosekit/extensions-main.ts';
+	import { defineExtension } from '#lib/modules/prosekit/extensions-main.js';
 
 	import Toolbar from '#lib/modules/prosekit/ui/toolbar.svelte';
 
@@ -21,7 +21,7 @@
 	import { createDocDiffState } from './doc-diff-state.svelte';
 	import { createDocActions } from './doc-actions.svelte';
 
-	import { useWindowSize } from '#lib/hooks/window-size.svelte.ts';
+	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { DocComplete, DocInput } from '../doc-types';
 

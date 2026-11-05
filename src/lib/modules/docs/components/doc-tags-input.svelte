@@ -2,9 +2,9 @@
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Tag as TagIcon, X, ChevronDown, ChevronUp, Plus } from '@lucide/svelte';
-	import { authState } from '#lib/modules/auth/auth-state.svelte.ts';
-	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.ts';
-	import type { Tag } from '#lib/modules/tags/tag-types.ts';
+	import { authState } from '#lib/modules/auth/auth-state.svelte.js';
+	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.js';
+	import type { Tag } from '#lib/modules/tags/tag-types.js';
 	import type { DocInput } from '../doc-types';
 
 	type DocTag = NonNullable<DocInput['tags']>[number];
