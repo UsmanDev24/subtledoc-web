@@ -30,13 +30,34 @@
 	function getTableHandleState(editor: Editor<TableExtension>) {
 		const cmd = editor.commands;
 		return {
-			addTableColumnBefore: { canExec: cmd.addTableColumnBefore.canExec(), command: () => cmd.addTableColumnBefore() },
-			addTableColumnAfter: { canExec: cmd.addTableColumnAfter.canExec(), command: () => cmd.addTableColumnAfter() },
-			deleteCellSelection: { canExec: cmd.deleteCellSelection.canExec(), command: () => cmd.deleteCellSelection() },
-			deleteTableColumn: { canExec: cmd.deleteTableColumn.canExec(), command: () => cmd.deleteTableColumn() },
-			addTableRowAbove: { canExec: cmd.addTableRowAbove.canExec(), command: () => cmd.addTableRowAbove() },
-			addTableRowBelow: { canExec: cmd.addTableRowBelow.canExec(), command: () => cmd.addTableRowBelow() },
-			deleteTableRow: { canExec: cmd.deleteTableRow.canExec(), command: () => cmd.deleteTableRow() },
+			addTableColumnBefore: {
+				canExec: cmd.addTableColumnBefore.canExec(),
+				command: () => cmd.addTableColumnBefore()
+			},
+			addTableColumnAfter: {
+				canExec: cmd.addTableColumnAfter.canExec(),
+				command: () => cmd.addTableColumnAfter()
+			},
+			deleteCellSelection: {
+				canExec: cmd.deleteCellSelection.canExec(),
+				command: () => cmd.deleteCellSelection()
+			},
+			deleteTableColumn: {
+				canExec: cmd.deleteTableColumn.canExec(),
+				command: () => cmd.deleteTableColumn()
+			},
+			addTableRowAbove: {
+				canExec: cmd.addTableRowAbove.canExec(),
+				command: () => cmd.addTableRowAbove()
+			},
+			addTableRowBelow: {
+				canExec: cmd.addTableRowBelow.canExec(),
+				command: () => cmd.addTableRowBelow()
+			},
+			deleteTableRow: {
+				canExec: cmd.deleteTableRow.canExec(),
+				command: () => cmd.deleteTableRow()
+			},
 			deleteTable: { canExec: cmd.deleteTable.canExec(), command: () => cmd.deleteTable() }
 		};
 	}
@@ -61,7 +82,8 @@
 	const itemBase =
 		'relative box-border flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm whitespace-nowrap outline-hidden data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50';
 	const itemNormal = 'data-highlighted:bg-accent data-highlighted:text-accent-foreground';
-	const itemDanger = 'text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive';
+	const itemDanger =
+		'text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive';
 </script>
 
 {#snippet item(
@@ -71,7 +93,10 @@
 	options: { danger?: boolean; hint?: string } = {}
 )}
 	{#if action.canExec}
-		<MenuItem class="{itemBase} {options.danger ? itemDanger : itemNormal}" onSelect={action.command}>
+		<MenuItem
+			class="{itemBase} {options.danger ? itemDanger : itemNormal}"
+			onSelect={action.command}
+		>
 			<Icon class="size-4 shrink-0" />
 			<span class="flex-1">{label}</span>
 			{#if options.hint}

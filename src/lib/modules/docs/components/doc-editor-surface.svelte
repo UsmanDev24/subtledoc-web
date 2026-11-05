@@ -24,7 +24,14 @@
 		tags?: Snippet;
 	}
 
-	let { editor, title = $bindable(), isMobile, hidden = false, editable = true, tags }: Props = $props();
+	let {
+		editor,
+		title = $bindable(),
+		isMobile,
+		hidden = false,
+		editable = true,
+		tags
+	}: Props = $props();
 
 	let scroller: HTMLElement | undefined = $state();
 	let savedScrollTop = 0;
@@ -62,14 +69,16 @@
 			{/if}
 			<div
 				{@attach editor.mount}
-				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] {editable?'pl-8':'pl-2'} outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
+				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] {editable
+					? 'pl-8'
+					: 'pl-2'} outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
 			></div>
 
 			{#if editable}
 				<BlockHandle />
 				<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
 				<InlineMenu />
-				<TableHandle/>
+				<TableHandle />
 			{/if}
 		</div>
 	</main>

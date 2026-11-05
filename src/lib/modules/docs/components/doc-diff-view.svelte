@@ -22,9 +22,7 @@
 	let { schema, parent, doc, focusPos }: Props = $props();
 
 	const commit = $derived(commitBetween(schema, parent, doc));
-	const diffEditor = $derived(
-		commit ? createEditor({ extension: defineExtension(commit) }) : null
-	);
+	const diffEditor = $derived(commit ? createEditor({ extension: defineExtension(commit) }) : null);
 
 	/** Closest ancestor that actually scrolls vertically. */
 	function getScrollParent(el: HTMLElement): HTMLElement | null {

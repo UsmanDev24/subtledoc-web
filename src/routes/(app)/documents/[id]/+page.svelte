@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	
+
 	import { docsStore } from '$lib/modules/docs/doc-store.svelte';
 	import { type DocComplete } from '$lib/modules/docs/doc-types';
 	import { resolve } from '$app/paths';
@@ -18,7 +18,7 @@
 		const data = await docsStore.getDoc(docId);
 		if (data instanceof Error) {
 			toast.error(data.message);
-			goto(resolve("/dashboard"))
+			goto(resolve('/dashboard'));
 			return;
 		}
 		doc = data;
@@ -31,25 +31,17 @@
 			goto(resolve('/dashboard'));
 			return;
 		}
-		untrack(() => loadDoc(docId))
-	})
-	
+		untrack(() => loadDoc(docId));
+	});
 </script>
 
 <svelte:head>
-	<title> {doc?.title}</title>
+	<title>{doc?.title}</title>
 </svelte:head>
-{#if isLoading} 
-<p>Loding....</p>
-
+{#if isLoading}
+	<p>Loding....</p>
 {:else if doc}
-<DocView
-	documentId={doc.id}
-	title={doc.title}
-	content={doc.content}
-	tags={doc.tags}
-></DocView>
+	<DocView documentId={doc.id} title={doc.title} content={doc.content} tags={doc.tags}></DocView>
 {:else}
-<p> This Doc Does Not exist</p>
+	<p>This Doc Does Not exist</p>
 {/if}
-

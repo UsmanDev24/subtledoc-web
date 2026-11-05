@@ -13,33 +13,33 @@
 
 	const REDIRECT_DELAY_MS = 2000;
 
-  type AuthCheck = 'checking' | 'authenticated' | 'guest';
+	type AuthCheck = 'checking' | 'authenticated' | 'guest';
 
-  const authCheck: AuthCheck = $derived.by(() => {
-    const store = authState.sessionStore;
-    if (!store || store.isPending) return 'checking';
-    return store.data?.user?.id ? 'authenticated' : 'guest';
-  });
+	const authCheck: AuthCheck = $derived.by(() => {
+		const store = authState.sessionStore;
+		if (!store || store.isPending) return 'checking';
+		return store.data?.user?.id ? 'authenticated' : 'guest';
+	});
 
-  // Decided once, on the first resolved session check
-  let initialCheckDone = $state(false);
-  let wasAlreadyLoggedIn = $state(false);
+	// Decided once, on the first resolved session check
+	let initialCheckDone = $state(false);
+	let wasAlreadyLoggedIn = $state(false);
 
-  $effect(() => {
-    if (initialCheckDone || authCheck === 'checking') return;
-    initialCheckDone = true;
-    wasAlreadyLoggedIn = authCheck === 'authenticated';
-  });
+	$effect(() => {
+		if (initialCheckDone || authCheck === 'checking') return;
+		initialCheckDone = true;
+		wasAlreadyLoggedIn = authCheck === 'authenticated';
+	});
 
-  // Overlay: during the first check, or if the user arrived already logged in.
-  // A sign-in performed on this page never triggers it.
-  const showOverlay = $derived(!initialCheckDone || wasAlreadyLoggedIn);
+	// Overlay: during the first check, or if the user arrived already logged in.
+	// A sign-in performed on this page never triggers it.
+	const showOverlay = $derived(!initialCheckDone || wasAlreadyLoggedIn);
 
-  $effect(() => {
-    if (!wasAlreadyLoggedIn) return;
-    const timer = setTimeout(() => goto(resolve('/')), REDIRECT_DELAY_MS);
-    return () => clearTimeout(timer);
-  });
+	$effect(() => {
+		if (!wasAlreadyLoggedIn) return;
+		const timer = setTimeout(() => goto(resolve('/')), REDIRECT_DELAY_MS);
+		return () => clearTimeout(timer);
+	});
 </script>
 
 {#if showOverlay}
@@ -81,8 +81,10 @@
 		</div>
 	</div>
 {/if}
-<div class="flex min-h-dvh flex-col items-center justify-center bg-muted/50 p-4 pb-6 md:p-10 lg:p-16">
-	<div class="grid gap-0 rounded-2xl lg:border border-border text-foreground lg:grid-cols-2">
+<div
+	class="flex min-h-dvh flex-col items-center justify-center bg-muted/50 p-4 pb-6 md:p-10 lg:p-16"
+>
+	<div class="grid gap-0 rounded-2xl border-border text-foreground lg:grid-cols-2 lg:border">
 		<!-- Left Side: Welcome Back Panel -->
 		<div class="relative hidden flex-col justify-between overflow-hidden p-8 lg:flex lg:p-12">
 			<!-- Ambient Background Glow -->
@@ -119,8 +121,8 @@
 						Welcome back.
 					</h1>
 					<p class="text-sm leading-relaxed text-muted-foreground">
-						Your documents, ideas, and projects are right where you left them, waiting for you to pick
-						things back up.
+						Your documents, ideas, and projects are right where you left them, waiting for you to
+						pick things back up.
 					</p>
 				</div>
 

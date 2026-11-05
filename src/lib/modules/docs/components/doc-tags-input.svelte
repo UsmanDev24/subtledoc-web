@@ -252,7 +252,8 @@
 					type="button"
 					role="option"
 					aria-selected={i === active}
-					class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm {i === active
+					class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm {i ===
+					active
 						? 'bg-accent text-accent-foreground'
 						: ''}"
 					onmouseenter={() => (active = i)}

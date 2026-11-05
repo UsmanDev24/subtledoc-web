@@ -13,8 +13,13 @@
 		onsaveWithoutSnapshot?: () => void;
 	}
 
-	let { saving, disabled = false, onclick, onsaveWithRemark, onsaveWithoutSnapshot }: Props =
-		$props();
+	let {
+		saving,
+		disabled = false,
+		onclick,
+		onsaveWithRemark,
+		onsaveWithoutSnapshot
+	}: Props = $props();
 
 	const hasMore = $derived(!!onsaveWithRemark && !!onsaveWithoutSnapshot);
 </script>

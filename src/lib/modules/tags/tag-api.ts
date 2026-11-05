@@ -14,7 +14,7 @@ export async function createTag(name: string, authorId: string = '') {
 		})
 	});
 	if (error) return error;
-	return data
+	return data;
 }
 
 export async function renameTag(tagId: string, name: string, authorId: string = '') {
@@ -33,9 +33,9 @@ export async function renameTag(tagId: string, name: string, authorId: string = 
 			})
 		}
 	);
-	
+
 	if (error) return error;
-	return data
+	return data;
 }
 
 export async function getTags() {
@@ -44,24 +44,30 @@ export async function getTags() {
 		method: 'GET'
 	});
 	if (error) return error;
-	return data
+	return data;
 }
 
 export async function getTagWithDocIds(tagId: string) {
-	const [error, data] = await safeFetch<TagWithDocsIds>(`${import.meta.env.VITE_API_URL}/api/v1/tags/${tagId}/doc-ids`, {
-		credentials: 'include',
-		method: 'GET'
-	});
+	const [error, data] = await safeFetch<TagWithDocsIds>(
+		`${import.meta.env.VITE_API_URL}/api/v1/tags/${tagId}/doc-ids`,
+		{
+			credentials: 'include',
+			method: 'GET'
+		}
+	);
 	if (error) return error;
-	return data
+	return data;
 }
 
 export async function deleteTag(id: string) {
-	const [error, data] = await safeFetch<Tag[]>(`${import.meta.env.VITE_API_URL}/api/v1/tags/${id}`, {
-		credentials: 'include',
-		method: 'DELETE'
-	});
-	
+	const [error, data] = await safeFetch<Tag[]>(
+		`${import.meta.env.VITE_API_URL}/api/v1/tags/${id}`,
+		{
+			credentials: 'include',
+			method: 'DELETE'
+		}
+	);
+
 	if (error) return error;
-	return data
+	return data;
 }

@@ -39,7 +39,6 @@
 		const timer = setTimeout(() => goto(resolve('/')), REDIRECT_DELAY_MS);
 		return () => clearTimeout(timer);
 	});
-
 </script>
 
 {#if showOverlay}
@@ -82,8 +81,12 @@
 	</div>
 {/if}
 
-<div class="flex min-h-dvh flex-col items-center justify-center bg-muted/50 p-4 pb-8 md:p-10 lg:p-16">
-	<div class="grid min-h-dvh gap-0 rounded-2xl lg:border border-border text-foreground lg:grid-cols-2">
+<div
+	class="flex min-h-dvh flex-col items-center justify-center bg-muted/50 p-4 pb-8 md:p-10 lg:p-16"
+>
+	<div
+		class="grid min-h-dvh gap-0 rounded-2xl border-border text-foreground lg:grid-cols-2 lg:border"
+	>
 		<!-- Left Side: Inset Hero & Feature Panel -->
 		<div class="relative hidden flex-col justify-between overflow-hidden p-8 lg:flex lg:p-12">
 			<!-- Ambient Background Glow using primary theme color -->

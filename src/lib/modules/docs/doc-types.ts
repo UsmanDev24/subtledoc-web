@@ -65,11 +65,11 @@ export type DocSnapPreview = {
 };
 
 export type DocSnap = {
- id: string;
- content: string;
- preview: string;
- remark: string | undefined | null;
- docId: string;
- authorId: string;
- createdAt: string;
-}
+	id: string;
+	content: string;
+	preview: string;
+	remark: string | undefined | null;
+	docId: string;
+	authorId: string;
+	createdAt: string;
+};

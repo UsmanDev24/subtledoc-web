@@ -13,8 +13,13 @@
 		onconfirm: () => void;
 	}
 
-	let { open = $bindable(), remark = $bindable(), isSaving, canConfirm, onconfirm }: Props =
-		$props();
+	let {
+		open = $bindable(),
+		remark = $bindable(),
+		isSaving,
+		canConfirm,
+		onconfirm
+	}: Props = $props();
 </script>
 
 <Dialog.Root bind:open>
@@ -43,12 +48,7 @@
 			</div>
 
 			<Dialog.Footer class="gap-2 sm:gap-0">
-				<Button
-					type="button"
-					variant="ghost"
-					onclick={() => (open = false)}
-					disabled={isSaving}
-				>
+				<Button type="button" variant="ghost" onclick={() => (open = false)} disabled={isSaving}>
 					Cancel
 				</Button>
 				<Button type="submit" class="gap-1.5" disabled={!canConfirm}>

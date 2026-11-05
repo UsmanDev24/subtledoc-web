@@ -4,14 +4,13 @@ export const authState = $state<{ sessionStore: SessionStore | null }>({ session
 
 type SessionHintState = {
 	exists: boolean;
-	initialDashRedirect :boolean;
+	initialDashRedirect: boolean;
 };
 
 export const sessionHintState = $state<SessionHintState>({
 	exists: true,
 	initialDashRedirect: false
 });
-
 
 const sessionLoadingState = $derived(
 	sessionHintState.exists && (authState.sessionStore === null || authState.sessionStore?.isPending)

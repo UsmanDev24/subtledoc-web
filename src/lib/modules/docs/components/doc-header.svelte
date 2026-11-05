@@ -46,7 +46,7 @@
 	}: Props = $props();
 </script>
 
-<header class="relative z-50 shrink bg-background border-b {isMobile ? 'h-12' : 'min-h-14'}">
+<header class="relative z-50 shrink border-b bg-background {isMobile ? 'h-12' : 'min-h-14'}">
 	{#if isMobile}
 		<div class="flex h-full items-center gap-1 px-2">
 			{@render start?.()}
@@ -73,7 +73,9 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="mx-auto flex h-14 w-full  items-center gap-2 px-4 {editable?'sm:px-6 max-w-4xl':''}">
+		<div
+			class="mx-auto flex h-14 w-full items-center gap-2 px-4 {editable ? 'max-w-4xl sm:px-6' : ''}"
+		>
 			{@render start?.()}
 			{#if editable}
 				<DocTitleInput
@@ -87,7 +89,9 @@
 			{/if}
 			{@render menu?.()}
 			{#if oncancel}
-				<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}>{backLabel}</Button>
+				<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}
+					>{backLabel}</Button
+				>
 			{/if}
 			{@render actions?.()}
 		</div>

@@ -17,7 +17,7 @@
 		const data = await docsStore.getDoc(docId);
 		if (data instanceof Error) {
 			toast.error(data.message);
-			goto(resolve("/dashboard"))
+			goto(resolve('/dashboard'));
 			return;
 		}
 		doc = data;
@@ -30,25 +30,22 @@
 			goto(resolve('/dashboard'));
 			return;
 		}
-		untrack(() => loadDoc(docId))
-	})
-	
+		untrack(() => loadDoc(docId));
+	});
 </script>
 
 <svelte:head>
 	<title>Editing: {doc?.title}</title>
 </svelte:head>
-{#if isLoading} 
-<p>Loding....</p>
-
+{#if isLoading}
+	<p>Loding....</p>
 {:else if doc}
-<DocForm
-	documentId={doc.id}
-	initialTitle={doc.title}
-	initialContent={doc.content}
-	initialTags={doc.tags}
-></DocForm>
+	<DocForm
+		documentId={doc.id}
+		initialTitle={doc.title}
+		initialContent={doc.content}
+		initialTags={doc.tags}
+	></DocForm>
 {:else}
-<p> This Doc Does Not exist</p>
+	<p>This Doc Does Not exist</p>
 {/if}
-

@@ -19,7 +19,7 @@
 
 	let searchQuery = $state('');
 	let activeTagId: string | null = $state(null);
-	let isLoading = $state(true)
+	let isLoading = $state(true);
 	let docs: DocPreview[] = $state([]);
 
 	$effect(() => {
@@ -27,10 +27,10 @@
 	});
 
 	async function loadDocs(tagId: string | null) {
-		isLoading = true
+		isLoading = true;
 		if (!tagId) {
 			const data = await docsStore.getDocsPreviews();
-			isLoading = false
+			isLoading = false;
 			if (data instanceof Error) {
 				toast.error(data.message);
 				return;
@@ -39,7 +39,7 @@
 			return;
 		}
 		const data = await docsStore.getDocsPreviewsForTag(tagId);
-		isLoading = false
+		isLoading = false;
 		if (data instanceof Error) {
 			toast.error(data.message);
 			return;
@@ -47,7 +47,7 @@
 		docs = data;
 		return;
 	}
-	
+
 	$effect(() => {
 		const id = activeTagId;
 		untrack(() => loadDocs(id));
@@ -57,27 +57,31 @@
 		docs.filter((doc) => (doc.title ?? '').toLowerCase().includes(searchQuery.toLowerCase()))
 	);
 
-	function formatDate(dateStr:string) {
-    return new Date(dateStr).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  }
-	const windowSize = useWindowSize()
+	function formatDate(dateStr: string) {
+		return new Date(dateStr).toLocaleString(undefined, {
+			month: 'short',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: '2-digit'
+		});
+	}
+	const windowSize = useWindowSize();
 </script>
 
-<header class="fixed bg-background w-full z-10 flex {windowSize.isMobile?'h-12':'h-14'} shrink-0 items-center gap-2 border-b px-4">
+<header
+	class="fixed z-10 flex w-full bg-background {windowSize.isMobile
+		? 'h-12'
+		: 'h-14'} shrink-0 items-center gap-2 border-b px-4"
+>
 	<Trigger class="-ml-1" />
-	<Separator orientation="vertical" class="mr-2 {windowSize.isMobile?'h-12':'h-14'}" />
+	<Separator orientation="vertical" class="mr-2 {windowSize.isMobile ? 'h-12' : 'h-14'}" />
 	<span class="text-sm font-medium">Dashboard</span>
 </header>
 
 <svelte:head>
 	<title>DashBorad</title>
 </svelte:head>
-<div class="{windowSize.isMobile?'h-12':'h-14'}"></div>
+<div class={windowSize.isMobile ? 'h-12' : 'h-14'}></div>
 <div class="flex flex-col gap-6 p-4">
 	<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 		<div class="relative w-full sm:max-w-xs">

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import GalleryVerticalEnd from 'lucide-svelte/icons/gallery-vertical-end';
 	import ShieldCheck from 'lucide-svelte/icons/shield-check';
-  let currentYear = 2026
+	let currentYear = 2026;
 	let { children } = $props();
 </script>
 
@@ -153,7 +153,7 @@
 			</div>
 
 			<!-- Bottom Bar -->
-			<p class="text-xs mt-6 text-muted-foreground">
+			<p class="mt-6 text-xs text-muted-foreground">
 				&copy; {currentYear} SubtleDoc. Built by
 				<a
 					href="https://github.com/UsmanDev24"

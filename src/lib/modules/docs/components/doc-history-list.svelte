@@ -29,10 +29,7 @@
 
 	type DayGroup = { key: string; label: string; snaps: DocSnapPreview[] };
 
-	type View =
-		| { status: 'loading' }
-		| { status: 'error' }
-		| { status: 'ready'; groups: DayGroup[] };
+	type View = { status: 'loading' } | { status: 'error' } | { status: 'ready'; groups: DayGroup[] };
 
 	let view = $state.raw<View>({ status: 'loading' });
 	let pendingId = $state<string | null>(null);
@@ -87,7 +84,9 @@
 		if (current !== requestId) return; // a newer load started; ignore this one
 
 		view =
-			result instanceof Error ? { status: 'error' } : { status: 'ready', groups: groupByDay(result) };
+			result instanceof Error
+				? { status: 'error' }
+				: { status: 'ready', groups: groupByDay(result) };
 	}
 
 	// The store sets its own state while loading, so the call must not be tracked
@@ -142,7 +141,7 @@
 			<section>
 				<!-- -mx-4 px-4 cancels the panel padding, so the sticky background spans the full width -->
 				<h3
-					class="sticky -top-4 md:top-0 z-10 -mx-4 bg-background px-4 py-1.5 text-sm font-medium text-muted-foreground"
+					class="sticky -top-4 z-10 -mx-4 bg-background px-4 py-1.5 text-sm font-medium text-muted-foreground md:top-0"
 				>
 					{group.label}
 				</h3>
@@ -159,9 +158,7 @@
 								disabled={pendingId !== null}
 								onclick={() => pick(snap)}
 							>
-								<span
-									class="min-w-0 truncate text-sm {remark ? 'font-medium' : "text-xs"}"
-								>
+								<span class="min-w-0 truncate text-sm {remark ? 'font-medium' : 'text-xs'}">
 									{remark || formatDateTime(snap.createdAt)}
 								</span>
 								{#if pendingId === snap.id}

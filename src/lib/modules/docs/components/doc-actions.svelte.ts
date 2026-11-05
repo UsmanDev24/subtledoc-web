@@ -29,7 +29,13 @@ function generatePreview(text: string, maxLength = 160) {
  * Saving an existing document is one step and creates a snapshot without a remark.
  * "Save with remark" opens a dialog; "Save without snapshot" skips the snapshot.
  */
-export function createDocActions({ editor, getDocumentId, getTitle, getTags, contentChange }: Options) {
+export function createDocActions({
+	editor,
+	getDocumentId,
+	getTitle,
+	getTags,
+	contentChange
+}: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(authState.sessionStore?.data?.user);
 

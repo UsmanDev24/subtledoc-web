@@ -25,7 +25,6 @@
 	import type { DocComplete } from '../doc-types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	
 
 	interface Props {
 		documentId: string;
@@ -69,14 +68,13 @@
 		editor,
 		getDocumentId: () => documentId,
 		getTitle: () => title,
-		getTags: () =>tags
+		getTags: () => tags
 	});
 
 	function handleEdit() {
 		goto(resolve(`/documents/${documentId}/edit`));
 	}
-	const sidebar = Sidebar.useSidebar()
-
+	const sidebar = Sidebar.useSidebar();
 </script>
 
 {#snippet tagsField()}
@@ -126,15 +124,29 @@
 
 <ProseKit {editor}>
 	<!-- Sits inside the app layout (the app sidebar stays visible), so no fixed full-screen shell. -->
-	<div class=" {sidebar.open && !sidebar.isMobile?'w-[calc(100vw-16rem)]': ''} {!sidebar.isMobile && !sidebar.open?'w-[calc(100vw-3rem)]': ''} flex h-dvh overflow-hidden bg-background">
+	<div
+		class=" {sidebar.open && !sidebar.isMobile ? 'w-[calc(100vw-16rem)]' : ''} {!sidebar.isMobile &&
+		!sidebar.open
+			? 'w-[calc(100vw-3rem)]'
+			: ''} flex h-dvh overflow-hidden bg-background"
+	>
 		<!-- Left column: header never moves, only the document scrolls -->
 		<div class="flex min-w-0 flex-1 flex-col">
 			<!-- No back button: the app sidebar handles navigation, and this opens it -->
-			<DocHeader {title} editable={false} isMobile={windowSize.isMobile} mobileLabel="Viewing" tags={undefined}>
+			<DocHeader
+				{title}
+				editable={false}
+				isMobile={windowSize.isMobile}
+				mobileLabel="Viewing"
+				tags={undefined}
+			>
 				{#snippet start()}
 					<Sidebar.Trigger class="-ml-1 shrink-0" />
 					<!-- Full-height divider, as in the app's other headers (h-12 mobile bar, h-14 desktop bar) -->
-					<Separator orientation="vertical" class="mr-2 {windowSize.isMobile ? 'h-12!' : 'h-14!'}" />
+					<Separator
+						orientation="vertical"
+						class="mr-2 {windowSize.isMobile ? 'h-12!' : 'h-14!'}"
+					/>
 				{/snippet}
 				{#snippet lead()}
 					<DocViewSwitcher
