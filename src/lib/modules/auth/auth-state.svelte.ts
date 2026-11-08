@@ -1,17 +1,46 @@
 import { type SessionStore, authClient } from '#lib/modules/auth/auth-client.js';
 
-import { db, type LocalSession } from '../dexie/db';
+import { db, type LocalSession, type PendingSignup } from '../dexie/db';
 
 export async function getLocalSession() {
 	return db.localSession.get('current');
 }
 export async function setLocalSession(userId: string, email: string) {
-	return db.localSession.put({id: "current", email, userId})
+	return db.localSession.put({ id: 'current', email, userId });
+}
+
+export async function getPendingSignup() {
+	return db.pendingSignup.get("current")
+}
+export async function setPendingSignup(email: string) {
+	await db.pendingSignup.put({
+		id: 'current',
+		email,
+		createdAt: Date.now(),
+		lastResendAt: Date.now()
+	});
+	pendingSignupState.pendingSignup = await getPendingSignup()
+}
+export async function updatePendingSignupLastResend(email: string) {
+	const current = await db.pendingSignup.get('current');
+	if (current) {
+		return db.pendingSignup.update('current', {
+			lastResendAt: Date.now()
+		});
+	} else return setPendingSignup(email);
+}
+export async function clearPendingSignup() {
+	await db.pendingSignup.delete("current")
+	pendingSignupState.pendingSignup = undefined
 }
 
 export async function clearLocalSession() {
 	await db.localSession.delete('current');
 }
+
+const pendingSignupState = $state<{ pendingSignup: PendingSignup | undefined}>({
+	pendingSignup: undefined
+})
 
 const localSessionState = $state<{ localSession: LocalSession | undefined; initialized: boolean }>({
 	localSession: undefined,
@@ -26,6 +55,9 @@ export const sessionState = {
 	get localSession() {
 		return localSessionState.localSession;
 	},
+	get pendingSignup() {
+		return pendingSignupState.pendingSignup
+	},
 	get authStore() {
 		return authState.store;
 	},
@@ -33,18 +65,17 @@ export const sessionState = {
 		return !!authState.store?.data?.user?.id;
 	},
 	get loading() {
-		return (
-			!localSessionState.initialized  || authState.store === null || authState.store.isPending
-		);
+		return !localSessionState.initialized || authState.store === null || authState.store.isPending;
 	},
 	initialDashRedirect: false
 };
 
 export async function initLocalSessionState() {
 	try {
-		localSessionState.localSession = await getLocalSession()
+		localSessionState.localSession = await getLocalSession();
+		pendingSignupState.pendingSignup = await getPendingSignup()
 	} catch (error) {
-		console.error(error)
+		console.error(error);
 	} finally {
 		localSessionState.initialized = true;
 	}
@@ -52,15 +83,15 @@ export async function initLocalSessionState() {
 
 export function sessionSubscribe() {
 	const session = authClient.useSession();
-	const unsubscribe = session.subscribe( async (value) => {
+	const unsubscribe = session.subscribe(async (value) => {
 		authState.store = value;
-		const user = value.data?.user
-		if (!value.isPending && !user ) {
-			await clearLocalSession()
-			localSessionState.localSession = await getLocalSession()
+		const user = value.data?.user;
+		if (!value.isPending && !user) {
+			await clearLocalSession();
+			localSessionState.localSession = await getLocalSession();
 		} else if (user) {
-			await setLocalSession(user.id, user.email)
-			localSessionState.localSession = await getLocalSession()
+			await setLocalSession(user.id, user.email);
+			localSessionState.localSession = await getLocalSession();
 		}
 	});
 	return unsubscribe; // cleans up on component destroy
