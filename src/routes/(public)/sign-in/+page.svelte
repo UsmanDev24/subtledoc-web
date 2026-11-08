@@ -12,32 +12,15 @@
 	import { CircleCheckIcon } from 'lucide-svelte';
 
 	const REDIRECT_DELAY_MS = 2000;
-
-	type AuthCheck = 'checking' | 'authenticated' | 'guest';
-
-	const authCheck: AuthCheck = $derived.by(() => {
-		const store = sessionState.authStore;
-		if (!store || store.isPending) return 'checking';
-		return store.data?.user?.id ? 'authenticated' : 'guest';
-	});
-
-	// Decided once, on the first resolved session check
-	let initialCheckDone = $state(false);
-	let wasAlreadyLoggedIn = $state(false);
+	let initialCheck = $state(false);
+	const showOverlay = $derived(
+		(!initialCheck && sessionState.loading) || (sessionState.isAuthenticated && !initialCheck)
+	);
 
 	$effect(() => {
-		if (initialCheckDone || authCheck === 'checking') return;
-		initialCheckDone = true;
-		wasAlreadyLoggedIn = authCheck === 'authenticated';
-	});
-
-	// Overlay: during the first check, or if the user arrived already logged in.
-	// A sign-in performed on this page never triggers it.
-	const showOverlay = $derived(!initialCheckDone || wasAlreadyLoggedIn);
-
-	$effect(() => {
-		if (!wasAlreadyLoggedIn) return;
-		const timer = setTimeout(() => goto(resolve('/')), REDIRECT_DELAY_MS);
+		if (!sessionState.loading && !sessionState.isAuthenticated) initialCheck = true;
+		if (!sessionState.isAuthenticated) return;
+		const timer = setTimeout(() => goto(resolve('/(app)/dashboard')), REDIRECT_DELAY_MS);
 		return () => clearTimeout(timer);
 	});
 </script>
@@ -53,7 +36,7 @@
 		<div
 			class="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-background p-6 text-center shadow-lg"
 		>
-			{#if authCheck === 'checking'}
+			{#if sessionState.loading}
 				<div
 					class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-primary"
 				>
@@ -97,7 +80,7 @@
 
 			<!-- Header Logo -->
 			<a
-				href={resolve('/')}
+				href={resolve('/(public)')}
 				class="relative z-10 flex items-center gap-2.5 font-semibold tracking-tight text-foreground"
 			>
 				<div
@@ -175,7 +158,7 @@
 		>
 			<!-- Mobile Logo Header -->
 			<div class="flex justify-center pb-6 lg:hidden">
-				<a href={resolve('/')} class="flex items-center gap-2 font-semibold text-foreground">
+				<a href={resolve('/(public)')} class="flex items-center gap-2 font-semibold text-foreground">
 					<div
 						class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground"
 					>
