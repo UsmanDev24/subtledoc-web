@@ -1,17 +1,33 @@
 import {
 	createAuthClient,
 	type StripEmptyObjects,
-	type BetterFetchError
+	type BetterFetchError,
 } from 'better-auth/svelte';
+import { emailOTPClient } from 'better-auth/client/plugins';
 
 export const authClient = createAuthClient({
 	baseURL: import.meta.env.VITE_API_URL,
-	basePath: '/api/v1/auth'
+	basePath: '/api/v1/auth',
+	plugins: [emailOTPClient()]
 });
 
 export async function handleSignOut() {
 	await authClient.signOut({
 		callbackURL: window.location.origin
+	});
+}
+
+export async function handleVerifyEmail(email: string, otp: string) {
+	return await authClient.emailOtp.verifyEmail({
+		email,
+		otp
+	});
+}
+
+export async function handleReqEmailVefication(email: string) {
+	return await authClient.emailOtp.sendVerificationOtp({
+		email,
+		type: 'email-verification'
 	});
 }
 
