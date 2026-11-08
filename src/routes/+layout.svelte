@@ -6,9 +6,9 @@
 
 	import { initLocalSessionState, sessionSubscribe } from '#lib/modules/auth/auth-state.svelte.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
-	onMount(async () => {
-		await initLocalSessionState();
-		sessionSubscribe();
+	onMount(() => {
+		initLocalSessionState();
+		return sessionSubscribe();
 	});
 	let { children } = $props();
 </script>

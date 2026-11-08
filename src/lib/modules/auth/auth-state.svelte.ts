@@ -52,8 +52,16 @@ export async function initLocalSessionState() {
 
 export function sessionSubscribe() {
 	const session = authClient.useSession();
-	const unsubscribe = session.subscribe((value) => {
+	const unsubscribe = session.subscribe( async (value) => {
 		authState.store = value;
+		const user = value.data?.user
+		if (!value.isPending && !user ) {
+			await clearLocalSession()
+			localSessionState.localSession = await getLocalSession()
+		} else if (user) {
+			await setLocalSession(user.id, user.email)
+			localSessionState.localSession = await getLocalSession()
+		}
 	});
 	return unsubscribe; // cleans up on component destroy
 }
