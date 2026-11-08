@@ -4,24 +4,24 @@
 	import { page } from '$app/state';
 	import AppSidebar from '#lib/components/app-sidebar.svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
-	import { authState, sessionHintState } from '#lib/modules/auth/auth-state.svelte.js';
+	import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
 	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.js';
 	import { Loader } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 
 	let { children } = $props();
 
-	const isAuthenticated = $derived(!!authState.sessionStore?.data?.user?.id);
-	const user = $derived(authState.sessionStore?.data?.user);
+	const isAuthenticated = $derived(sessionState.isAuthenticated);
+	const user = $derived(sessionState.authStore?.data?.user)
 
 	const routeId = $derived(page.route.id);
 
 	const hideSidebar = $derived(
 		routeId === '/(app)/documents/new' || routeId === '/(app)/documents/[id]/edit'
 	);
-
+	
 	$effect(() => {
-		if (!isAuthenticated && !sessionHintState.exists) {
+		if (!isAuthenticated && !sessionState.exists) {
 			goto(resolve('/'));
 		} else if (isAuthenticated && !tagsStore.isLoaded) {
 			untrack(() => tagsStore.load());

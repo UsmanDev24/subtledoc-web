@@ -2,7 +2,7 @@ import type { Editor } from 'prosekit/core';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
-import { authState } from '#lib/modules/auth/auth-state.svelte.js';
+import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
 import { docsStore } from '../doc-store.svelte';
 import { tagsStore } from '#lib/modules/tags/tag-store.svelte.js';
 import type { DocInput, DocUpdateInput } from '../doc-types';
@@ -37,7 +37,7 @@ export function createDocActions({
 	contentChange
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
-	const user = $derived(authState.sessionStore?.data?.user);
+	const user = $derived(sessionState.authStore?.data?.user);
 
 	let remark = $state('');
 	let saveDialogOpen = $state(false);

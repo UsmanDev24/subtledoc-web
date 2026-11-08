@@ -22,17 +22,15 @@
 	} from 'lucide-svelte';
 	import { handleSignOut, deleteAccount } from '#lib/modules/auth/auth-client.js';
 	import {
-		authState,
-		isSessionLoading,
-		sessionHintState
+		sessionState
 	} from '#lib/modules/auth/auth-state.svelte.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 
 	// --- Session & State ---
-	const sessionData = $derived(authState.sessionStore);
-	const isAuthenticated = $derived(!!sessionData?.data?.user?.id);
+	const sessionData = $derived(sessionState.authStore);
+	const isAuthenticated = $derived(sessionState.isAuthenticated);
 	const userName = $derived(sessionData?.data?.user?.name ?? 'User');
 
 	// Popup confirmation states
@@ -41,12 +39,12 @@
 	let isActionPending = $state(false);
 
 	$effect(() => {
-		if (isAuthenticated && !sessionHintState.initialDashRedirect) {
+		if (sessionState.isAuthenticated && !sessionState.initialDashRedirect) {
 			goto(resolve('dashboard'));
 		}
 		return () => {
-			if (isAuthenticated && !sessionHintState.initialDashRedirect) {
-				sessionHintState.initialDashRedirect = true;
+			if (isAuthenticated && !sessionState.initialDashRedirect) {
+				sessionState.initialDashRedirect = true;
 			}
 		};
 	});
@@ -81,7 +79,7 @@
 	}
 </script>
 
-{#if sessionHintState.exists && !sessionHintState.initialDashRedirect}
+{#if sessionState.exists && !sessionState.initialDashRedirect}
 	<!-- Initial Session Loading Screen -->
 	<div
 		class="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-background p-4 text-center"
@@ -141,7 +139,7 @@
 
 			<!-- Header Actions -->
 			<div class="flex items-center gap-2 sm:gap-3">
-				{#if isSessionLoading()}
+				{#if sessionState.loading}
 					<Skeleton class="h-9 w-20 rounded-lg sm:w-24" />
 					<Skeleton class="h-9 w-9 rounded-full sm:w-24 sm:rounded-lg" />
 				{:else if isAuthenticated}

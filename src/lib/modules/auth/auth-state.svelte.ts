@@ -1,40 +1,59 @@
-import { type SessionStore } from '#lib/modules/auth/auth-client.ts';
+import { type SessionStore, authClient } from '#lib/modules/auth/auth-client.js';
 
-export const authState = $state<{ sessionStore: SessionStore | null }>({ sessionStore: null });
+import { db, type LocalSession } from '../dexie/db';
 
-type SessionHintState = {
-	exists: boolean;
-	initialDashRedirect: boolean;
+export async function getLocalSession() {
+	return db.localSession.get('current');
+}
+export async function setLocalSession(userId: string, email: string) {
+	return db.localSession.put({id: "current", email, userId})
+}
+
+export async function clearLocalSession() {
+	await db.localSession.delete('current');
+}
+
+const localSessionState = $state<{ localSession: LocalSession | undefined; initialized: boolean }>({
+	localSession: undefined,
+	initialized: false
+});
+const authState = $state<{ store: SessionStore | null }>({ store: null });
+
+export const sessionState = {
+	get exists() {
+		return !localSessionState.initialized || !!localSessionState.localSession;
+	},
+	get localSession() {
+		return localSessionState.localSession;
+	},
+	get authStore() {
+		return authState.store;
+	},
+	get isAuthenticated() {
+		return !!authState.store?.data?.user?.id;
+	},
+	get loading() {
+		return (
+			!localSessionState.initialized  || authState.store === null || authState.store.isPending
+		);
+	},
+	initialDashRedirect: false
 };
 
-export const sessionHintState = $state<SessionHintState>({
-	exists: true,
-	initialDashRedirect: false
-});
-
-const sessionLoadingState = $derived(
-	sessionHintState.exists && (authState.sessionStore === null || authState.sessionStore?.isPending)
-);
-
-export function isSessionLoading() {
-	return sessionLoadingState;
-}
-
-export function initSessionHint() {
-	if (typeof window !== 'undefined') {
-		const hint = localStorage.getItem('session-hint');
-		sessionHintState.exists = hint === 'true';
+export async function initLocalSessionState() {
+	try {
+		localSessionState.localSession = await getLocalSession()
+	} catch (error) {
+		console.error(error)
+	} finally {
+		localSessionState.initialized = true;
 	}
 }
 
-export function updateSessionHint(isExist: boolean) {
-	sessionHintState.exists = isExist;
-
-	if (typeof window !== 'undefined') {
-		if (isExist) {
-			localStorage.setItem('session-hint', 'true');
-		} else {
-			localStorage.setItem('session-hint', 'false');
-		}
-	}
+export function sessionSubscribe() {
+	const session = authClient.useSession();
+	const unsubscribe = session.subscribe((value) => {
+		authState.store = value;
+	});
+	return unsubscribe; // cleans up on component destroy
 }

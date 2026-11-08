@@ -7,7 +7,7 @@
 	import SignInForm from '#lib/modules/auth/components/sign-in-form.svelte';
 	import { resolve } from '$app/paths';
 	import Loader2Icon from '@lucide/svelte/icons/loader-2';
-	import { authState } from '#lib/modules/auth/auth-state.svelte.js';
+	import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
 	import { goto } from '$app/navigation';
 	import { CircleCheckIcon } from 'lucide-svelte';
 
@@ -16,7 +16,7 @@
 	type AuthCheck = 'checking' | 'authenticated' | 'guest';
 
 	const authCheck: AuthCheck = $derived.by(() => {
-		const store = authState.sessionStore;
+		const store = sessionState.authStore;
 		if (!store || store.isPending) return 'checking';
 		return store.data?.user?.id ? 'authenticated' : 'guest';
 	});

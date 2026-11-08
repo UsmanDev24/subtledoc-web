@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Tag as TagIcon, X, ChevronDown, ChevronUp, Plus } from '@lucide/svelte';
-	import { authState } from '#lib/modules/auth/auth-state.svelte.js';
+	import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
 	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.js';
 	import type { Tag } from '#lib/modules/tags/tag-types.js';
 	import type { DocInput } from '../doc-types';
@@ -33,7 +33,7 @@
 	// How many chips fit in one row. Infinity until measured.
 	let fitCount = $state(Infinity);
 
-	const userId = $derived(authState.sessionStore?.data?.user?.id);
+	const userId = $derived(sessionState.authStore?.data?.user?.id);
 
 	onMount(() => tagsStore.load());
 
