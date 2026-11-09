@@ -24,6 +24,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Verify Email | SubtleDoc</title>
+</svelte:head>
+
 {#if showOverlay}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
@@ -161,7 +165,7 @@
 				<!-- Back link -->
 				<div class="pt-6 text-center">
 					<a
-						href={resolve('/(public)/sign-up')}
+						href={resolve('/(public)/(auth)/sign-up')}
 						class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
 					>
 						<ArrowLeftIcon class="size-4" />

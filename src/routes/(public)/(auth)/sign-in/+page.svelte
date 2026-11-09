@@ -25,6 +25,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Sign in | SubtleDoc</title>
+</svelte:head>
+
 {#if showOverlay}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
@@ -158,7 +162,10 @@
 		>
 			<!-- Mobile Logo Header -->
 			<div class="flex justify-center pb-6 lg:hidden">
-				<a href={resolve('/(public)')} class="flex items-center gap-2 font-semibold text-foreground">
+				<a
+					href={resolve('/(public)')}
+					class="flex items-center gap-2 font-semibold text-foreground"
+				>
 					<div
 						class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground"
 					>
