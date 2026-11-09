@@ -12,7 +12,7 @@
 	import { cn } from '#lib/utils.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { googleSignUp, emailSignUp } from '#lib/modules/auth/auth-client.js';
-	import { Loader, Eye, EyeOff } from 'lucide-svelte';
+	import { Loader, Eye, EyeOff, UserPlus } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
@@ -61,7 +61,7 @@
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
 				return;
 			}
-			await setPendingSignup(email)
+			await setPendingSignup(email);
 			goto(resolve('/(public)/(auth)/sign-up/verify-email'));
 		} catch (error: any) {
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
@@ -98,6 +98,11 @@
 				<FieldGroup class="gap-4 sm:gap-5">
 					<!-- Form Header -->
 					<div class="flex flex-col items-center gap-1.5 text-center">
+						<div
+							class="mx-auto mb-1 flex size-12 items-center justify-center rounded-full bg-muted text-primary"
+						>
+							<UserPlus class="size-6" />
+						</div>
 						<h1 class="text-2xl font-bold tracking-tight">Create your account</h1>
 						<p class="text-sm text-balance text-muted-foreground">
 							Fill in the form below to create your Docs account

@@ -12,7 +12,7 @@
 	import { cn } from '#lib/utils.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { googleSignUp, emailSignIn } from '#lib/modules/auth/auth-client.js';
-	import { Loader, Eye, EyeOff } from 'lucide-svelte';
+	import { Loader, Eye, EyeOff , User} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import { useId } from 'bits-ui';
@@ -84,6 +84,11 @@
 				<FieldGroup class="gap-4 sm:gap-5">
 					<!-- Form Header -->
 					<div class="flex flex-col items-center gap-1.5 text-center">
+						<div
+							class="mx-auto mb-1 flex size-12 items-center justify-center rounded-full bg-muted text-primary"
+						>
+							<User class="size-6" />
+						</div>
 						<h1 class="text-2xl font-bold tracking-tight">Welcome back</h1>
 						<p class="text-sm text-balance text-muted-foreground">
 							Sign in to access your Docs workspace
