@@ -62,7 +62,7 @@
 				return;
 			}
 			await setPendingSignup(email)
-			goto(resolve('/(public)/sign-up/verify-email'));
+			goto(resolve('/(public)/(auth)/sign-up/verify-email'));
 		} catch (error: any) {
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
 		} finally {
