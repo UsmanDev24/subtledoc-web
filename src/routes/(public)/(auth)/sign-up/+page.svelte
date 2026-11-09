@@ -196,7 +196,7 @@
 
 		<!-- Right Side: Auth Form Container -->
 		<div
-			class="my-auto flex flex-col justify-between rounded-2xl bg-background p-4 sm:p-8 lg:rounded-l-none lg:p-10"
+			class="my-auto flex flex-col justify-between rounded-2xl bg-background p-4 sm:py-6 sm:px-8 lg:rounded-l-none lg:px-10"
 		>
 			<!-- Mobile Logo Header -->
 			<div class="flex justify-center pb-6 lg:hidden">

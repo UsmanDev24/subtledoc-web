@@ -141,7 +141,7 @@
 
 		<!-- Right Side: Verification Form -->
 		<div
-			class="my-auto flex flex-col justify-between rounded-2xl bg-background p-4 sm:p-8 lg:rounded-l-none lg:p-10"
+			class="my-auto flex flex-col h-full justify-between rounded-2xl bg-background p-4 sm:p-8 lg:rounded-l-none lg:p-10"
 		>
 			<!-- Mobile Logo Header -->
 			<div class="flex justify-center pb-6 lg:hidden">
@@ -159,7 +159,7 @@
 			</div>
 
 			<!-- Form Wrapper -->
-			<div class="mx-auto w-full max-w-md">
+			<div class="mx-auto w-full max-w-md sm:px-4">
 				<VerifyEmailForm />
 
 				<!-- Back link -->
