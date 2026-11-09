@@ -79,6 +79,14 @@
 	}
 </script>
 
+<svelte:head>
+	<title>SubtleDoc: End-to-End Encrypted Docs</title>
+	<meta
+		name="description"
+		content="Write and store documents with end-to-end encryption. Only you can read them, not even us."
+	/>
+</svelte:head>
+
 {#if sessionState.exists && !sessionState.initialDashRedirect}
 	<!-- Initial Session Loading Screen -->
 	<div
