@@ -70,7 +70,7 @@
   
 </script>
 
-<form class="space-y-8" onsubmit={handleVerify} novalidate>
+<form class="space-y-8" onsubmit={handleVerify}>
 	<!-- Heading -->
 	<div class="space-y-2 text-center">
 		<div class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-primary">
