@@ -18,6 +18,7 @@
 	import { useId } from 'bits-ui';
 
 	import Turnstile from './turnstile.svelte';
+	import { clearPendingSignup, setPendingSignup } from '../auth-state.svelte';
 	let turnstileToken = $state('');
 	let turnstileRender = $state(0);
 
@@ -40,6 +41,11 @@
 			const { error } = await emailSignIn(email, password, turnstileToken);
 			if (error) {
 				toast.error(error.message ?? 'Failed to sign in');
+				if (error.status === 403) {
+					await setPendingSignup(email)
+				} else {
+					await clearPendingSignup()
+				}
 			}
 		} catch (error: any) {
 			toast.error(error.message ?? 'An unexpected error occurred');
@@ -56,6 +62,8 @@
 			const { error } = await googleSignUp();
 			if (error) {
 				toast.error(error.message ?? 'Failed to sign in with Google');
+			} else {
+				await clearPendingSignup()
 			}
 		} catch (error: any) {
 			toast.error(error.message ?? 'Failed to sign in with Google');

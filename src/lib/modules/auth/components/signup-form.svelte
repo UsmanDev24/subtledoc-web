@@ -19,6 +19,7 @@
 	import { useId } from 'bits-ui';
 
 	import Turnstile from './turnstile.svelte';
+	import { setPendingSignup } from '../auth-state.svelte';
 	let turnstileToken = $state('');
 	let capchaRender = $state(0);
 	let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
@@ -60,7 +61,8 @@
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
 				return;
 			}
-			goto(resolve('sign-in'));
+			await setPendingSignup(email)
+			goto(resolve('/(public)/sign-up/verify-email'));
 		} catch (error: any) {
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
 		} finally {
