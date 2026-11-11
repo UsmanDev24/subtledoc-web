@@ -1,7 +1,7 @@
 import {
 	createAuthClient,
 	type StripEmptyObjects,
-	type BetterFetchError,
+	type BetterFetchError
 } from 'better-auth/svelte';
 import { emailOTPClient } from 'better-auth/client/plugins';
 

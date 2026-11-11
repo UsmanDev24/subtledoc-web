@@ -9,14 +9,18 @@
 	import { handleVerifyEmail, handleReqEmailVefication } from '#lib/modules/auth/auth-client.js';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
-	import { updatePendingSignupLastResend, clearPendingSignup, sessionState } from '#lib/modules/auth/auth-state.svelte.js';
-	
+	import {
+		updatePendingSignupLastResend,
+		clearPendingSignup,
+		sessionState
+	} from '#lib/modules/auth/auth-state.svelte.js';
+
 	const CODE_LENGTH = 6;
 
 	let email = $derived.by(() => {
-		let e =  sessionState.pendingSignup?.email
-		return e ?? ''
-	})
+		let e = sessionState.pendingSignup?.email;
+		return e ?? '';
+	});
 	let code = $state('');
 
 	let isVerifying = $state(false);
@@ -26,7 +30,7 @@
 
 	const canVerify = $derived(email.length > 0 && code.length === CODE_LENGTH && !isVerifying);
 	const canResend = $derived(email.length > 0 && resendCooldown === 0 && !isResending);
-  $effect(() => {
+	$effect(() => {
 		if (resendCooldown <= 0) return;
 		const timer = setTimeout(() => (resendCooldown -= 1), 1000);
 		return () => clearTimeout(timer);
@@ -67,13 +71,14 @@
 			isResending = false;
 		}
 	}
-  
 </script>
 
 <form class="space-y-8" onsubmit={handleVerify}>
 	<!-- Heading -->
 	<div class="space-y-2 text-center">
-		<div class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-primary">
+		<div
+			class="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-primary"
+		>
 			<MailCheckIcon class="size-6" />
 		</div>
 		<h2 class="text-2xl font-bold tracking-tight text-foreground">Verify your email</h2>

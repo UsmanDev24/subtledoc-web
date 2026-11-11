@@ -10,7 +10,7 @@ export async function setLocalSession(userId: string, email: string) {
 }
 
 export async function getPendingSignup() {
-	return db.pendingSignup.get("current")
+	return db.pendingSignup.get('current');
 }
 export async function setPendingSignup(email: string) {
 	await db.pendingSignup.put({
@@ -19,7 +19,7 @@ export async function setPendingSignup(email: string) {
 		createdAt: Date.now(),
 		lastResendAt: Date.now()
 	});
-	pendingSignupState.pendingSignup = await getPendingSignup()
+	pendingSignupState.pendingSignup = await getPendingSignup();
 }
 export async function updatePendingSignupLastResend(email: string) {
 	const current = await db.pendingSignup.get('current');
@@ -30,17 +30,17 @@ export async function updatePendingSignupLastResend(email: string) {
 	} else return setPendingSignup(email);
 }
 export async function clearPendingSignup() {
-	await db.pendingSignup.delete("current")
-	pendingSignupState.pendingSignup = undefined
+	await db.pendingSignup.delete('current');
+	pendingSignupState.pendingSignup = undefined;
 }
 
 export async function clearLocalSession() {
 	await db.localSession.delete('current');
 }
 
-const pendingSignupState = $state<{ pendingSignup: PendingSignup | undefined}>({
+const pendingSignupState = $state<{ pendingSignup: PendingSignup | undefined }>({
 	pendingSignup: undefined
-})
+});
 
 const localSessionState = $state<{ localSession: LocalSession | undefined; initialized: boolean }>({
 	localSession: undefined,
@@ -56,7 +56,7 @@ export const sessionState = {
 		return localSessionState.localSession;
 	},
 	get pendingSignup() {
-		return pendingSignupState.pendingSignup
+		return pendingSignupState.pendingSignup;
 	},
 	get authStore() {
 		return authState.store;
@@ -73,7 +73,7 @@ export const sessionState = {
 export async function initLocalSessionState() {
 	try {
 		localSessionState.localSession = await getLocalSession();
-		pendingSignupState.pendingSignup = await getPendingSignup()
+		pendingSignupState.pendingSignup = await getPendingSignup();
 	} catch (error) {
 		console.error(error);
 	} finally {

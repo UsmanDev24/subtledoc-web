@@ -21,9 +21,7 @@
 		AlertTriangle
 	} from 'lucide-svelte';
 	import { handleSignOut, deleteAccount } from '#lib/modules/auth/auth-client.js';
-	import {
-		sessionState
-	} from '#lib/modules/auth/auth-state.svelte.js';
+	import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';

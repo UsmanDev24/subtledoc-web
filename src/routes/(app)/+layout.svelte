@@ -12,14 +12,14 @@
 	let { children } = $props();
 
 	const isAuthenticated = $derived(sessionState.isAuthenticated);
-	const user = $derived(sessionState.authStore?.data?.user)
+	const user = $derived(sessionState.authStore?.data?.user);
 
 	const routeId = $derived(page.route.id);
 
 	const hideSidebar = $derived(
 		routeId === '/(app)/documents/new' || routeId === '/(app)/documents/[id]/edit'
 	);
-	
+
 	$effect(() => {
 		if (!isAuthenticated && !sessionState.exists) {
 			goto(resolve('/'));
