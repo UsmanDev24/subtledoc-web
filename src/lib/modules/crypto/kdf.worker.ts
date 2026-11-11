@@ -15,8 +15,8 @@ function derive(email: string, password: string, wantKek: boolean) {
 		sodium.crypto_kdf_KEYBYTES,
 		password,
 		deriveSalt(email),
-		sodium.crypto_pwhash_OPSLIMIT_SENSITIVE,
-		sodium.crypto_pwhash_MEMLIMIT_SENSITIVE,
+		sodium.crypto_pwhash_OPSLIMIT_MODERATE,
+		sodium.crypto_pwhash_MEMLIMIT_MODERATE,
 		sodium.crypto_pwhash_ALG_ARGON2ID13
 	);
 	try {
