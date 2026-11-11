@@ -61,6 +61,7 @@
 				turnstileToken
 			});
 			if (error) {
+				capchaRender++
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
 				return;
 			}
@@ -68,10 +69,10 @@
 			goto(resolve('/(public)/(auth)/sign-up/verify-email'));
 		} catch (error: any) {
 			toast.error(error.message ?? "Couldn't create your account. Try again.");
+			capchaRender++;
 		} finally {
 			isSubmitting = false;
 			turnstileToken = '';
-			capchaRender++;
 		}
 	}
 

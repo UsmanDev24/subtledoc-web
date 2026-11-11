@@ -41,8 +41,9 @@
 		try {
 			const { authKey } = await deriveClientKeys(email, password, 'authkey');
 			const { error } = await emailSignIn(email, authKey, turnstileToken);
-			if (error) {
+			if (error) { 
 				toast.error(error.message ?? 'Failed to sign in');
+				turnstileRender++;
 				if (error.status === 403) {
 					await setPendingSignup(email);
 				} else {
@@ -51,10 +52,10 @@
 			}
 		} catch (error: any) {
 			toast.error(error.message ?? 'An unexpected error occurred');
+			turnstileRender++;
 		} finally {
 			isSubmitting = false;
 			turnstileToken = '';
-			turnstileRender++;
 		}
 	}
 
