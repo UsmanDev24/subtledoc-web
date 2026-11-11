@@ -12,13 +12,14 @@
 	import { cn } from '#lib/utils.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { googleSignUp, emailSignIn } from '#lib/modules/auth/auth-client.js';
-	import { Loader, Eye, EyeOff , User} from 'lucide-svelte';
+	import { Loader, Eye, EyeOff, User } from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import { useId } from 'bits-ui';
-
+	import { deriveClientKeys } from '#lib/modules/crypto/kdf.js';
 	import Turnstile from './turnstile.svelte';
 	import { clearPendingSignup, setPendingSignup } from '../auth-state.svelte';
+
 	let turnstileToken = $state('');
 	let turnstileRender = $state(0);
 
@@ -38,13 +39,14 @@
 		e.preventDefault();
 		isSubmitting = true;
 		try {
-			const { error } = await emailSignIn(email, password, turnstileToken);
+			const { authKey } = await deriveClientKeys(email, password, 'authkey');
+			const { error } = await emailSignIn(email, authKey, turnstileToken);
 			if (error) {
 				toast.error(error.message ?? 'Failed to sign in');
 				if (error.status === 403) {
-					await setPendingSignup(email)
+					await setPendingSignup(email);
 				} else {
-					await clearPendingSignup()
+					await clearPendingSignup();
 				}
 			}
 		} catch (error: any) {
@@ -63,7 +65,7 @@
 			if (error) {
 				toast.error(error.message ?? 'Failed to sign in with Google');
 			} else {
-				await clearPendingSignup()
+				await clearPendingSignup();
 			}
 		} catch (error: any) {
 			toast.error(error.message ?? 'Failed to sign in with Google');
