@@ -16,7 +16,7 @@
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import { useId } from 'bits-ui';
-	import { deriveAuthKey } from '#lib/modules/crypto/kdf.js';
+	import { deriveAuthKey } from '#lib/modules/crypto/kdf-client.js';
 	import Turnstile from './turnstile.svelte';
 	import { clearPendingSignup, setPendingSignup } from '../auth-state.svelte';
 

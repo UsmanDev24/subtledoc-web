@@ -20,7 +20,7 @@
 
 	import Turnstile from './turnstile.svelte';
 	import { setPendingSignup } from '../auth-state.svelte';
-	import { deriveAuthKey } from '#lib/modules/crypto/kdf.js';
+	import { deriveAuthKey } from '#lib/modules/crypto/kdf-client.js';
 
 	let turnstileToken = $state('');
 	let capchaRender = $state(0);
