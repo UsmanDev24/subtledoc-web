@@ -20,7 +20,7 @@
 
 	import Turnstile from './turnstile.svelte';
 	import { setPendingSignup } from '../auth-state.svelte';
-	import { deriveClientKeys } from '#lib/modules/crypto/kdf.js';
+	import { deriveAuthKey } from '#lib/modules/crypto/kdf.js';
 
 	let turnstileToken = $state('');
 	let capchaRender = $state(0);
@@ -53,7 +53,7 @@
 
 		isSubmitting = true;
 		try {
-			const { authKey } = await deriveClientKeys(email, password, 'authkey');
+			const { authKey } = await deriveAuthKey(email, password);
 			const { error } = await emailSignUp({
 				name,
 				email,

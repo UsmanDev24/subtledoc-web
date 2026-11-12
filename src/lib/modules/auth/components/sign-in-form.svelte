@@ -16,7 +16,7 @@
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
 	import { useId } from 'bits-ui';
-	import { deriveClientKeys } from '#lib/modules/crypto/kdf.js';
+	import { deriveAuthKey } from '#lib/modules/crypto/kdf.js';
 	import Turnstile from './turnstile.svelte';
 	import { clearPendingSignup, setPendingSignup } from '../auth-state.svelte';
 
@@ -39,7 +39,7 @@
 		e.preventDefault();
 		isSubmitting = true;
 		try {
-			const { authKey } = await deriveClientKeys(email, password, 'authkey');
+			const { authKey } = await deriveAuthKey(email, password);
 			const { error } = await emailSignIn(email, authKey, turnstileToken);
 			if (error) { 
 				toast.error(error.message ?? 'Failed to sign in');

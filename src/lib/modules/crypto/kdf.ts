@@ -1,35 +1,48 @@
 type AuthOnly = { authKey: string };
-type AuthAndKek = { authKey: string; dataKek: Uint8Array };
+type AuthAndKek = { authKey: string; dataKekObj: CryptoKey };
 
-export function deriveClientKeys(
-	email: string,
-	password: string,
-	action: 'authkey'
-): Promise<AuthOnly>;
-export function deriveClientKeys(
-	email: string,
-	password: string,
-	action: 'both'
-): Promise<AuthAndKek>;
-export function deriveClientKeys(
+type WorkerRes = { ok: boolean; authKey?: unknown; dataKekObj?: unknown };
+
+function runKdfWorker(
 	email: string,
 	password: string,
 	action: 'authkey' | 'both'
-): Promise<AuthOnly | AuthAndKek> {
+): Promise<{ authKey: string; dataKekObj?: CryptoKey }> {
 	return new Promise((resolve, reject) => {
 		const worker = new Worker(new URL('./kdf.worker.ts', import.meta.url), { type: 'module' });
+		const fail = () => {
+			worker.terminate();
+			reject(new Error('derivation failed')); // generic on purpose
+		};
 
-		worker.onmessage = (e: MessageEvent<{ ok: boolean } & Partial<AuthAndKek>>) => {
+		worker.onmessage = (e: MessageEvent<WorkerRes>) => {
 			worker.terminate();
-			if (!e.data.ok) return reject(new Error('derivation failed'));
-			const { authKey, dataKek } = e.data;
-			resolve(action === 'both' ? { authKey: authKey!, dataKek: dataKek! } : { authKey: authKey! });
+			const { ok, authKey, dataKekObj } = e.data ?? {};
+			if (!ok || typeof authKey !== 'string') return reject(new Error('derivation failed'));
+			if (action === 'both') {
+				if (!(dataKekObj instanceof CryptoKey)) return reject(new Error('derivation failed'));
+				return resolve({ authKey, dataKekObj });
+			}
+			resolve({ authKey });
 		};
-		worker.onerror = (err) => {
-			worker.terminate();
-			reject(err);
+		worker.onerror = (ev) => {
+			ev.preventDefault();
+			fail();
 		};
+		worker.onmessageerror = fail;
 
 		worker.postMessage({ email, password, action });
 	});
+}
+
+/** Sign-up/sign-in step that only needs the server-facing key. */
+export async function deriveAuthKey(email: string, password: string): Promise<AuthOnly> {
+	const { authKey } = await runKdfWorker(email, password, 'authkey');
+	return { authKey };
+}
+
+/** Login/unlock/password-change step that also needs the data KEK. */
+export async function deriveAuthAndKek(email: string, password: string): Promise<AuthAndKek> {
+	const { authKey, dataKekObj } = await runKdfWorker(email, password, 'both');
+	return { authKey, dataKekObj: dataKekObj! };
 }
