@@ -18,7 +18,7 @@
 	import { useId } from 'bits-ui';
 	import Turnstile from './turnstile.svelte';
 	import { clearPendingSignup, setPendingSignup } from '../auth-state.svelte';
-	import { beginLogin, clearKek } from '#lib/modules/crypto/keyring.js';
+	import { beginLogin, clearKek } from '#lib/modules/crypto/index.js';
 
 	let turnstileToken = $state('');
 	let turnstileRender = $state(0);

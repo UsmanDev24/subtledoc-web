@@ -20,7 +20,7 @@
 
 	import Turnstile from './turnstile.svelte';
 	import { setPendingSignup } from '../auth-state.svelte';
-	import { authKeyForSignUp } from '#lib/modules/crypto/keyring.js';
+	import { authKeyForSignUp } from '#lib/modules/crypto/index.js';
 	
 	let turnstileToken = $state('');
 	let capchaRender = $state(0);
