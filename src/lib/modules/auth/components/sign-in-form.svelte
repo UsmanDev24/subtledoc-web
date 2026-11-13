@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
 	import {
 		FieldGroup,
 		Field,
@@ -29,7 +30,7 @@
 	let showPassword = $state(false);
 	let isSubmitting = $state(false);
 	let isGoogleLoading = $state(false);
-
+	let rememberMe = $state(true);
 	function togglePassword() {
 		showPassword = !showPassword;
 	}
@@ -59,7 +60,7 @@
 		isSubmitting = true;
 		try {
 			const authKey = await beginLogin(email, password);
-			const { error } = await emailSignIn(email, authKey, turnstileToken);
+			const { error } = await emailSignIn(email, authKey, turnstileToken, rememberMe);
 			if (error) {
 				toast.error(error.message ?? 'Failed to sign in');
 				clearKek();
@@ -161,6 +162,15 @@
 							</Button>
 						</div>
 					</Field>
+					<div class="flex items-center justify-between gap-4  border-foreground-muted">
+						<div class="grid gap-0.5">
+							<FieldLabel for="remember-{id}">Remember me on this device</FieldLabel>
+							<FieldDescription class="text-xs">
+								Stay signed in and keep your documents unlocked. Don't use on shared computers.
+							</FieldDescription>
+						</div>
+						<Switch disabled={isSubmitting} id="remember-{id}" bind:checked={rememberMe} />
+					</div>
 					{#key turnstileRender}
 						<Field class="mx-auto w-fit">
 							<Turnstile bind:token={turnstileToken} />

@@ -57,11 +57,11 @@ export async function emailSignUp(input: {
 		}
 	});
 }
-export async function emailSignIn(email: string, password: string, turnstileToken: string) {
+export async function emailSignIn(email: string, password: string,  turnstileToken: string, rememberMe: boolean = true,) {
 	return await authClient.signIn.email({
 		email,
 		password,
-		rememberMe: true,
+		rememberMe,
 		callbackURL: window.location.origin,
 		fetchOptions: {
 			headers: {
