@@ -36,6 +36,18 @@ export default defineConfig(
 	{
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
-		rules: {}
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							group: ['**/crypto/*', '!**/crypto/index', '!**/crypto/index.js'],
+							message: 'Import from the crypto module root only (crypto/index.js).'
+						}
+					]
+				}
+			]
+		}
 	}
 );
