@@ -14,16 +14,24 @@ interface LocalSession {
 	email?: string;
 }
 
+interface StoredAccountKey {
+	id: 'current';
+	userId: string; // bind to the account so a stale key is never used for another user
+	accountKey: CryptoKey;
+	createdAt: number;
+}
+
 const db = new Dexie('subtledoc') as Dexie & {
 	pendingSignup: EntityTable<PendingSignup, 'id'>;
 	localSession: EntityTable<LocalSession, 'id'>;
+	accountKey: EntityTable<StoredAccountKey, 'id'>;
 };
 
-// Schema declaration:
 db.version(1).stores({
 	pendingSignup: 'id',
-	localSession: 'id'
+	localSession: 'id',
+	accountKey: 'id'
 });
 
-export type { PendingSignup, LocalSession };
+export type { PendingSignup, LocalSession, StoredAccountKey };
 export { db };
