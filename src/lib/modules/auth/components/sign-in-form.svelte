@@ -25,8 +25,7 @@
 
 	let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
 
-	let email = $state('');
-	let password = $state('');
+	// Email and password are NOT state: both inputs are uncontrolled and read via FormData.
 	let showPassword = $state(false);
 	let isSubmitting = $state(false);
 	let isGoogleLoading = $state(false);
@@ -35,15 +34,35 @@
 		showPassword = !showPassword;
 	}
 
+	/** Empty the field and fire `input` so any bound component state is emptied too. */
+	function clearPasswordField(form: HTMLFormElement) {
+		const el = form.elements.namedItem('password');
+		if (el instanceof HTMLInputElement) {
+			el.value = '';
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+	}
+
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
+		if (isSubmitting) return;
+
+		// Read synchronously: currentTarget is gone after the first await.
+		const form = e.currentTarget as HTMLFormElement;
+		const data = new FormData(form);
+		const email = String(data.get('email') ?? '')
+			.trim()
+			.toLowerCase();
+		const password = String(data.get('password') ?? '');
+		clearPasswordField(form); // gone from the DOM before the slow Argon2id runs
+
 		isSubmitting = true;
 		try {
 			const authKey = await beginLogin(email, password);
 			const { error } = await emailSignIn(email, authKey, turnstileToken);
-			if (error) { 
+			if (error) {
 				toast.error(error.message ?? 'Failed to sign in');
-				clearKek() 
+				clearKek();
 				turnstileRender++;
 				if (error.status === 403) {
 					await setPendingSignup(email);
@@ -53,7 +72,7 @@
 			}
 		} catch (error: any) {
 			toast.error(error.message ?? 'An unexpected error occurred');
-			clearKek()
+			clearKek();
 			turnstileRender++;
 		} finally {
 			isSubmitting = false;
@@ -105,8 +124,9 @@
 						<FieldLabel for="email-{id}">Email</FieldLabel>
 						<Input
 							id="email-{id}"
-							bind:value={email}
+							name="email"
 							type="email"
+							autocomplete="username"
 							placeholder="m@example.com"
 							required
 							class="h-10"
@@ -119,8 +139,9 @@
 						<div class="relative">
 							<Input
 								id="password-{id}"
+								name="password"
 								type={showPassword ? 'text' : 'password'}
-								bind:value={password}
+								autocomplete="current-password"
 								required
 								class="h-10 pr-10"
 							/>
