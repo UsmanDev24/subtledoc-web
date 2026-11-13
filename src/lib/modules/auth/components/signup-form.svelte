@@ -21,15 +21,13 @@
 	import Turnstile from './turnstile.svelte';
 	import { setPendingSignup } from '../auth-state.svelte';
 	import { authKeyForSignUp } from '#lib/modules/crypto/index.js';
-	
+
 	let turnstileToken = $state('');
 	let capchaRender = $state(0);
 	let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
 
-	let name = $state('');
-	let email = $state('');
-	let initPassword = $state('');
-	let password = $state('');
+	// Name, email and both passwords are NOT state: the inputs are uncontrolled
+	// and read via FormData on submit.
 	let isSubmitting = $state(false);
 	let isGoogleLoading = $state(false);
 
@@ -44,16 +42,40 @@
 		showConfirmPassword = !showConfirmPassword;
 	}
 
+	/** Empty the secret fields and fire `input` so any bound component state is emptied too. */
+	function clearSecretFields(form: HTMLFormElement) {
+		for (const field of ['password', 'confirmPassword']) {
+			const el = form.elements.namedItem(field);
+			if (el instanceof HTMLInputElement) {
+				el.value = '';
+				el.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+		}
+	}
+
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		if (initPassword !== password) {
+		if (isSubmitting) return;
+
+		// Read synchronously: currentTarget is gone after the first await.
+		const form = e.currentTarget as HTMLFormElement;
+		const data = new FormData(form);
+		const name = String(data.get('name') ?? '').trim();
+		const email = String(data.get('email') ?? '')
+			.trim()
+			.toLowerCase();
+		const password = String(data.get('password') ?? '');
+		const confirmPassword = String(data.get('confirmPassword') ?? '');
+
+		if (password !== confirmPassword) {
 			toast.error('Confirm password does not match');
-			return;
+			return; // fields untouched so the user can fix the typo
 		}
+		clearSecretFields(form); // gone from the DOM before the slow Argon2id runs
 
 		isSubmitting = true;
 		try {
-			const authKey  = await authKeyForSignUp(email, password);
+			const authKey = await authKeyForSignUp(email, password);
 			const { error } = await emailSignUp({
 				name,
 				email,
@@ -61,7 +83,7 @@
 				turnstileToken
 			});
 			if (error) {
-				capchaRender++
+				capchaRender++;
 				toast.error(error.message ?? "Couldn't create your account. Try again.");
 				return;
 			}
@@ -118,9 +140,10 @@
 						<FieldLabel for="name-{id}">Full Name</FieldLabel>
 						<Input
 							id="name-{id}"
+							name="name"
 							type="text"
+							autocomplete="name"
 							placeholder="John Doe"
-							bind:value={name}
 							required
 							class="h-10"
 						/>
@@ -131,9 +154,10 @@
 						<FieldLabel for="email-{id}">Email</FieldLabel>
 						<Input
 							id="email-{id}"
+							name="email"
 							type="email"
+							autocomplete="username"
 							placeholder="m@example.com"
-							bind:value={email}
 							required
 							class="h-10"
 						/>
@@ -145,8 +169,9 @@
 						<div class="relative">
 							<Input
 								id="password-{id}"
+								name="password"
 								type={showPassword ? 'text' : 'password'}
-								bind:value={initPassword}
+								autocomplete="new-password"
 								required
 								class="h-10 pr-10"
 							/>
@@ -176,8 +201,9 @@
 						<div class="relative">
 							<Input
 								id="confirm-password-{id}"
+								name="confirmPassword"
 								type={showConfirmPassword ? 'text' : 'password'}
-								bind:value={password}
+								autocomplete="new-password"
 								required
 								class="h-10 pr-10"
 							/>
