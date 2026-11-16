@@ -1,7 +1,9 @@
 // keyring.ts
 import { deriveAuthKey, deriveAuthAndKek } from './kdf-client';
+import { accountKeyStore } from './keys-store';
 
 let pendingKek: CryptoKey | null = null;
+let accountKeyObj : CryptoKey | null = null;
 
 /** Sign-up: only the server-facing key. */
 export async function authKeyForSignUp(email: string, password: string): Promise<string> {
@@ -16,6 +18,24 @@ export async function beginLogin(email: string, password: string): Promise<strin
 	return authKey;
 }
 
+export function isKek() {
+	return pendingKek ? true : false
+}
+
+export function setAccountKeyObj(cryptokey: CryptoKey) {
+	accountKeyObj = cryptokey
+}
+
+export function getAccountKeyObj() {
+	return accountKeyObj
+}
+
+export async function initLocalAccountKeyObj() {
+	const localSession = await accountKeyStore.getLocalSession()
+	if (localSession?.userId) {
+		accountKeyObj = await accountKeyStore.get(localSession.userId)
+	}
+}
 /** Single use: whoever calls this owns the key; it is no longer stored. */
 export function takeKek(): CryptoKey {
 	const k = pendingKek;

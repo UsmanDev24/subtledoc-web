@@ -48,7 +48,9 @@ class AccountKeyStore {
 			return null;
 		}
 	}
-
+	async getLocalSession() {
+		return db.localSession.get("current")
+	}
 	/** True if a usable key is stored for this user. */
 	async has(userId: string): Promise<boolean> {
 		return (await this.get(userId)) !== null;
