@@ -42,8 +42,13 @@ const pendingSignupState = $state<{ pendingSignup: PendingSignup | undefined }>(
 	pendingSignup: undefined
 });
 
-const localSessionState = $state<{ localSession: LocalSession | undefined; initialized: boolean }>({
+const localSessionState = $state<{
+	localSession: LocalSession | undefined;
+	isAllowed: boolean;
+	initialized: boolean;
+}>({
 	localSession: undefined,
+	isAllowed: true,
 	initialized: false
 });
 const authState = $state<{ store: SessionStore | null }>({ store: null });
@@ -66,6 +71,12 @@ export const sessionState = {
 	},
 	get loading() {
 		return !localSessionState.initialized || authState.store === null || authState.store.isPending;
+	},
+	allowLocalSession(allow: boolean) {
+		localSessionState.isAllowed = allow;
+	},
+	get isLocalSessionAllowed () {
+		return localSessionState.isAllowed
 	},
 	initialDashRedirect: false
 };
@@ -90,7 +101,7 @@ export function sessionSubscribe() {
 			await clearLocalSession();
 			localSessionState.localSession = await getLocalSession();
 		} else if (user) {
-			await setLocalSession(user.id, user.email);
+			if (localSessionState.isAllowed) await setLocalSession(user.id, user.email);
 			localSessionState.localSession = await getLocalSession();
 		}
 	});

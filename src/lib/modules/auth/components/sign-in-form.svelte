@@ -18,7 +18,7 @@
 	import { resolve } from '$app/paths';
 	import { useId } from 'bits-ui';
 	import Turnstile from './turnstile.svelte';
-	import { clearPendingSignup, setPendingSignup } from '../auth-state.svelte';
+	import { clearPendingSignup, sessionState, setPendingSignup } from '../auth-state.svelte';
 	import { beginLogin, clearKek } from '#lib/modules/crypto/index.js';
 
 	let turnstileToken = $state('');
@@ -58,6 +58,7 @@
 		clearPasswordField(form); // gone from the DOM before the slow Argon2id runs
 
 		isSubmitting = true;
+		sessionState.allowLocalSession(rememberMe) // save localSession according to remember me
 		try {
 			const authKey = await beginLogin(email, password);
 			const { error } = await emailSignIn(email, authKey, turnstileToken, rememberMe);
