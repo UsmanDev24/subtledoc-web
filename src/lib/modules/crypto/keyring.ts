@@ -11,7 +11,7 @@ export async function authKeyForSignUp(email: string, password: string): Promise
 }
 
 /** Login: returns authKey for the server, keeps dataKekObj inside the module. */
-export async function beginLogin(email: string, password: string): Promise<string> {
+export async function deriveKeys(email: string, password: string): Promise<string> {
 	clearKek();
 	const { authKey, dataKekObj } = await deriveAuthAndKek(email, password);
 	pendingKek = dataKekObj;

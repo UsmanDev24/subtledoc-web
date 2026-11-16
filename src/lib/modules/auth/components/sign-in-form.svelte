@@ -19,7 +19,7 @@
 	import { useId } from 'bits-ui';
 	import Turnstile from './turnstile.svelte';
 	import { clearPendingSignup, sessionState, setPendingSignup } from '../auth-state.svelte';
-	import { beginLogin, clearKek } from '#lib/modules/crypto/index.js';
+	import { deriveKeys, clearKek } from '#lib/modules/crypto/index.js';
 
 	let turnstileToken = $state('');
 	let turnstileRender = $state(0);
@@ -60,7 +60,7 @@
 		isSubmitting = true;
 		sessionState.allowLocalSession(rememberMe) // save localSession according to remember me
 		try {
-			const authKey = await beginLogin(email, password);
+			const authKey = await deriveKeys(email, password);
 			const { error } = await emailSignIn(email, authKey, turnstileToken, rememberMe);
 			if (error) {
 				toast.error(error.message ?? 'Failed to sign in');
