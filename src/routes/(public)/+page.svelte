@@ -25,6 +25,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
+	import LoadingScreen from '#lib/components/loading-screen.svelte';
 
 	// --- Session & State ---
 	const sessionData = $derived(sessionState.authStore);
@@ -87,46 +88,7 @@
 
 {#if sessionState.exists && !sessionState.initialDashRedirect}
 	<!-- Initial Session Loading Screen -->
-	<div
-		class="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-background p-4 text-center"
-	>
-		<!-- Subtle ambient glow matching the main theme -->
-
-		<div class="pointer-events-none absolute size-80 rounded-full bg-primary/5 blur-3xl"></div>
-
-		<div
-			class="relative z-10 flex max-w-sm animate-in flex-col items-center gap-6 duration-200 zoom-in-95 fade-in"
-		>
-			<!-- SubtleDoc Logo Header -->
-			<div class="flex items-center gap-2.5">
-				<div
-					class="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"
-				>
-					<GalleryVerticalEnd class="size-6" />
-				</div>
-				<span class="text-xl font-bold tracking-tight text-foreground">SubtleDoc</span>
-			</div>
-
-			<!-- Zero-Knowledge E2EE Reminder Badge -->
-			<div
-				class="flex items-center gap-2 rounded-full border border-border/80 bg-muted/40 px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-xs backdrop-blur-xs"
-			>
-				<Lock class="size-4 shrink-0 text-primary" />
-				<span>Zero-Knowledge End-to-End Encrypted</span>
-			</div>
-
-			<!-- Loading Spinner & Workspace Message -->
-			<div class="flex flex-col items-center gap-3 pt-2">
-				<Loader class="size-6 animate-spin text-primary" />
-				<div class="space-y-1">
-					<p class="text-md font-medium text-foreground">
-						<!-- TODO: Add logic here for dynamic loading steps if desired -->
-						Preparing your workspace...
-					</p>
-				</div>
-			</div>
-		</div>
-	</div>
+	<LoadingScreen/>
 {:else}
 	<!-- Top Navigation Bar -->
 	<header
