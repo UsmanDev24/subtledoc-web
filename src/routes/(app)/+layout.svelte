@@ -6,10 +6,14 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
 	import { tagsStore } from '#lib/modules/tags/tag-store.svelte.js';
-	import { Loader } from 'lucide-svelte';
 	import { untrack } from 'svelte';
-
+	import KeySetup from '#lib/modules/crypto/components/key-setup.svelte';
+	import LoadingScreen from '#lib/components/loading-screen.svelte';
+  
 	let { children } = $props();
+
+	// Set by KeySetup once the accountKey is available.
+	let keysReady = $state(false);
 
 	const isAuthenticated = $derived(sessionState.isAuthenticated);
 	const user = $derived(sessionState.authStore?.data?.user);
@@ -30,9 +34,9 @@
 </script>
 
 {#if !isAuthenticated}
-	<div class="flex h-dvh w-full items-center justify-center">
-		<Loader class="h-8 w-8 animate-spin" />
-	</div>
+	<LoadingScreen/>
+{:else if !keysReady}
+	<KeySetup onDone={() => (keysReady = true)} />
 {:else if hideSidebar}
 	<main class="flex min-h-dvh flex-1 flex-col gap-4">
 		{@render children?.()}
