@@ -42,7 +42,13 @@ export default defineConfig(
 				{
 					patterns: [
 						{
-							group: ['**/crypto/*', '!**/crypto/index', '!**/crypto/index.js'],
+							group: [
+								'**/crypto/*',
+								'!**/crypto/index',
+								'!**/crypto/index.js',
+								'!**/crypto/components/**',
+								'!**/crypto/components'
+							],
 							message: 'Import from the crypto module root only (crypto/index.js).'
 						}
 					]
