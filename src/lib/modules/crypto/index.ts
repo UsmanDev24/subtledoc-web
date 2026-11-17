@@ -1,4 +1,2 @@
-
 export { authKeyForSignUp, deriveKeys , clearKek } from './keyring';
-
-export { keysStep, setupKeys, resetKeysStep } from './key-setup.svelte'
+export { accountKeyStore } from './keys-store'

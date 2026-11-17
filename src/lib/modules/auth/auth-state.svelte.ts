@@ -1,4 +1,5 @@
 import { type SessionStore, authClient } from '#lib/modules/auth/auth-client.js';
+import { accountKeyStore } from '../crypto';
 
 import { db, type LocalSession, type PendingSignup } from '../dexie/db';
 
@@ -35,6 +36,7 @@ export async function clearPendingSignup() {
 }
 
 export async function clearLocalSession() {
+	await accountKeyStore.clear()
 	await db.localSession.delete('current');
 }
 
