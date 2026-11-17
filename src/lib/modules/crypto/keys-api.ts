@@ -8,16 +8,19 @@ export async function getKeys() {
 		credentials: 'include',
 		method: 'GET'
 	});
-  if (error) return error
-  return data
+	if (error) return error;
+	return data;
 }
 
 export async function saveKeys(input: KeysInput) {
-  const [error, data] = await safeFetch<Keys>(`${API_URL}/api/v1/keys/me`, {
+	const [error, data] = await safeFetch<Keys>(`${API_URL}/api/v1/keys/me`, {
 		credentials: 'include',
 		method: 'POST',
-    body: JSON.stringify(input)
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify(input)
 	});
-  if (error) return error
-  return data
+	if (error) return error;
+	return data;
 }
