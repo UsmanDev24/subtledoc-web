@@ -52,25 +52,28 @@ async function run(): Promise<boolean> {
 	keysStep.failedAt = null;
 	keysStep.error = null;
 
-	await initLocalAccountKeyObj()
-	const existingAccKeyObj = getAccountKeyObj()
+	await initLocalAccountKeyObj();
+	const existingAccKeyObj = getAccountKeyObj();
 
 	const userId = sessionState.authStore?.data?.user.id;
 	if (!userId) return fail('noAuth');
-	if (!isKek() && !existingAccKeyObj) return fail('noKek');
 
 	keysStep.step = 'fetching';
 	const saved = await getKeys();
+
 	if (saved instanceof Error) return fail('fetching', saved);
 
-	if (existingAccKeyObj && !isKek()) {
-		keysStep.step = "done"
-		return true
+	if (!isKek()) {
+		if (saved.boxPub && existingAccKeyObj) {
+			keysStep.step = 'done';
+			return true;
+		}
+		return fail('noKek');
 	}
-	
+
 	let accountKeyObj: CryptoKey;
 
-	if (saved?.boxPub) {
+	if (saved.boxPub) {
 		// Returning user: unlock
 		keysStep.step = 'unlocking';
 		try {
