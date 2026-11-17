@@ -20,6 +20,7 @@
 	import Turnstile from './turnstile.svelte';
 	import { clearPendingSignup, sessionState, setPendingSignup } from '../auth-state.svelte';
 	import { deriveKeys, clearKek } from '#lib/modules/crypto/index.js';
+	import { goto } from '$app/navigation';
 
 	let turnstileToken = $state('');
 	let turnstileRender = $state(0);
@@ -71,6 +72,8 @@
 				} else {
 					await clearPendingSignup();
 				}
+			} else {
+				goto(resolve('/(app)/dashboard'))
 			}
 		} catch (error: any) {
 			toast.error(error.message ?? 'An unexpected error occurred');

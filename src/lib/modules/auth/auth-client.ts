@@ -49,7 +49,6 @@ export async function emailSignUp(input: {
 		password: input.password,
 		name: input.name,
 		image: '',
-		callbackURL: window.location.origin + '/sign-in',
 		fetchOptions: {
 			headers: {
 				'x-captcha-response': input.turnstileToken
@@ -62,7 +61,6 @@ export async function emailSignIn(email: string, password: string,  turnstileTok
 		email,
 		password,
 		rememberMe,
-		callbackURL: window.location.origin,
 		fetchOptions: {
 			headers: {
 				'x-captcha-response': turnstileToken
