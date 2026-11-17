@@ -4,12 +4,27 @@ import {
 	type BetterFetchError
 } from 'better-auth/svelte';
 import { emailOTPClient } from 'better-auth/client/plugins';
+import { safeFetch } from '#lib/utils.js';
+const API_URL = import.meta.env.VITE_API_URL;
 
 export const authClient = createAuthClient({
 	baseURL: import.meta.env.VITE_API_URL,
 	basePath: '/api/v1/auth',
 	plugins: [emailOTPClient()]
 });
+
+export async function verifyPassword(password: string) {
+	const [error, data] = await safeFetch<{success: boolean}>(`${API_URL}/api/v1/users/me/verify-password`, {
+		credentials: 'include',
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify({ password })
+	});
+	if (error) return error
+	return data
+}
 
 export async function handleSignOut() {
 	await authClient.signOut({
@@ -56,7 +71,12 @@ export async function emailSignUp(input: {
 		}
 	});
 }
-export async function emailSignIn(email: string, password: string,  turnstileToken: string, rememberMe: boolean = true,) {
+export async function emailSignIn(
+	email: string,
+	password: string,
+	turnstileToken: string,
+	rememberMe: boolean = true
+) {
 	return await authClient.signIn.email({
 		email,
 		password,
