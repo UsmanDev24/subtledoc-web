@@ -1,20 +1,24 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<title>SubtleDoc: End-to-End Encrypted Docs</title>
-		<meta
-			name="description"
-			content="Write and store documents with end-to-end encryption. Only you can read them, not even us."
-		/>
-		<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
-		%sveltekit.head%
-		<script
-			src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-			defer
-		></script>
-	</head>
-	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents">%sveltekit.body%</div>
-	</body>
+
+<head>
+	<meta charset="utf-8" />
+	<title>SubtleDoc: End-to-End Encrypted Docs</title>
+	<meta name="description"
+		content="Write and store documents with end-to-end encryption. Only you can read them, not even us." />
+	<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+	%sveltekit.head%
+	<link rel="icon" type="image/png" href="/favicon/favicon-96x96.png?v=20261118" sizes="96x96" />
+	<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg?v=20261118" />
+	<link rel="shortcut icon" href="/favicon/favicon.ico?v=20261118" />
+	<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png?v=20261118" />
+	<meta name="apple-mobile-web-app-title" content="SubtleDoc" />
+	<link rel="manifest" href="/favicon/site.webmanifest?v=20261118" />
+	<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+</head>
+
+<body data-sveltekit-preload-data="hover">
+	<div style="display: contents">%sveltekit.body%</div>
+</body>
+
 </html>
