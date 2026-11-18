@@ -27,7 +27,7 @@ export default defineConfig({
 					'connect-src': [
 						'self',
 						'https://challenges.cloudflare.com',
-						'https://api.subltedoc.com',
+						'https://api.subtledoc.com',
 						...(isDev ? ['http://localhost:3000'] : [])
 					],
 					'style-src': ['self', 'unsafe-inline'],
@@ -35,7 +35,7 @@ export default defineConfig({
 						'self',
 						'data:',
 						'blob:',
-						'https://api.subltedoc.com',
+						'https://api.subtledoc.com',
 						...(isDev ? ['http://localhost:3000'] : [])
 					],
 					'font-src': ['self'],
