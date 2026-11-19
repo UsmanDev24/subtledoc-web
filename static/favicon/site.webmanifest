@@ -3,13 +3,13 @@
   "short_name": "SubtleDoc",
   "icons": [
     {
-      "src": "/favicon/web-app-manifest-192x192.png?v=20261119",
+      "src": "/favicon/web-app-manifest-192x192.png?v=202611192",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/favicon/web-app-manifest-512x512.png?v=20261119",
+      "src": "/favicon/web-app-manifest-512x512.png?v=202611192",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
