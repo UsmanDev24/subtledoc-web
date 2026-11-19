@@ -1,5 +1,4 @@
 <script lang="ts">
-	import GalleryVerticalEndIcon from '@lucide/svelte/icons/gallery-vertical-end';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import CameraIcon from '@lucide/svelte/icons/camera';
 	import GitCompareIcon from '@lucide/svelte/icons/git-compare';
@@ -86,16 +85,17 @@
 			></div>
 
 			<!-- Header Logo -->
-			<a
-				href={resolve('/(public)')}
-				class="relative z-10 flex items-center gap-2.5 font-semibold tracking-tight text-foreground"
-			>
-				<div
-					class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"
-				>
-					<GalleryVerticalEndIcon class="size-4" />
-				</div>
-				<span class="text-lg">SubtleDoc</span>
+			<a href={resolve('/(public)')} class="flex shrink-0 items-center gap-2.5 text-foreground">
+				<img
+					class="h-6 w-auto sm:h-8"
+					src="/images/subtle-logo.png"
+					alt=""
+					width="22"
+					height="28"
+				/>
+				<span class="text-md font-brand font-bold tracking-normal sm:text-xl">
+					Subtle<span class="text-primary">Doc</span>
+				</span>
 			</a>
 
 			<!-- Center Content & Feature Cards -->
@@ -200,16 +200,17 @@
 		>
 			<!-- Mobile Logo Header -->
 			<div class="flex justify-center pb-6 lg:hidden">
-				<a
-					href={resolve('/(public)')}
-					class="flex items-center gap-2 font-semibold text-foreground"
-				>
-					<div
-						class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground"
-					>
-						<GalleryVerticalEndIcon class="size-4" />
-					</div>
-					<span>SubtleDoc</span>
+				<a href={resolve('/(public)')} class="flex shrink-0 items-center gap-2.5 text-foreground">
+					<img
+						class="h-6 w-auto sm:h-8"
+						src="/images/subtle-logo.png"
+						alt=""
+						width="22"
+						height="28"
+					/>
+					<span class="text-md font-brand font-bold tracking-normal sm:text-xl">
+						Subtle<span class="text-primary">Doc</span>
+					</span>
 				</a>
 			</div>
 

@@ -1,6 +1,7 @@
 <script lang="ts">
-	import GalleryVerticalEnd from 'lucide-svelte/icons/gallery-vertical-end';
 	import ShieldCheck from 'lucide-svelte/icons/shield-check';
+	import { resolve } from '$app/paths';
+	
 	let currentYear = 2026;
 	let { children } = $props();
 </script>
@@ -17,13 +18,17 @@
 			<div class="xl:grid xl:grid-cols-3 xl:gap-8">
 				<!-- Brand & Mission Column -->
 				<div class="space-y-4">
-					<a href="#top" class="flex items-center gap-2.5 font-semibold text-foreground">
-						<div
-							class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs"
-						>
-							<GalleryVerticalEnd class="size-4" />
-						</div>
-						<span class="text-lg font-bold tracking-tight">SubtleDoc</span>
+					<a href={resolve('/(public)')} class="flex shrink-0 items-center gap-2.5 text-foreground">
+						<img
+							class="h-6 w-auto sm:h-8"
+							src="/images/subtle-logo.png"
+							alt=""
+							width="22"
+							height="28"
+						/>
+						<span class="text-md font-brand font-bold tracking-normal sm:text-xl">
+							Subtle<span class="text-primary">Doc</span>
+						</span>
 					</a>
 
 					<p class="max-w-sm text-sm leading-relaxed text-muted-foreground">

@@ -6,7 +6,6 @@
 		Loader,
 		LogOut,
 		LayoutDashboard,
-		GalleryVerticalEnd,
 		ShieldCheck,
 		History,
 		Users,
@@ -26,7 +25,6 @@
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import LoadingScreen from '#lib/components/loading-screen.svelte';
-
 	// --- Session & State ---
 	const sessionData = $derived(sessionState.authStore);
 	const isAuthenticated = $derived(sessionState.isAuthenticated);
@@ -88,21 +86,28 @@
 
 {#if sessionState.exists && !sessionState.initialDashRedirect}
 	<!-- Initial Session Loading Screen -->
-	<LoadingScreen/>
+	<LoadingScreen />
 {:else}
 	<!-- Top Navigation Bar -->
 	<header
 		class="sticky top-0 z-40 w-full border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-8"
 	>
-		<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 sm:gap-4">
+		<div class="mx-auto flex h-12 sm:h-16 max-w-7xl items-center justify-between gap-3 sm:gap-4">
 			<!-- Brand Logo -->
-			<a href={resolve('/')} class="flex shrink-0 items-center gap-2 font-semibold text-foreground">
-				<div
-					class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs"
-				>
-					<GalleryVerticalEnd class="size-4" />
-				</div>
-				<span class="text-base font-bold tracking-tight sm:text-lg">SubtleDoc</span>
+			<a
+				href={resolve('/(public)')}
+				class="flex shrink-0 items-center gap-2.5 text-foreground"
+			>
+				<img
+					class="h-6 w-auto sm:h-7.5 "
+					src="/images/subtle-logo.png"
+					alt=""
+					width="22"
+					height="28"
+				/>
+				<span class="font-brand text-md font-bold tracking-normal sm:text-xl">
+					Subtle<span class='text-primary'>Doc</span>
+				</span>
 			</a>
 
 			<!-- Header Actions -->
@@ -147,7 +152,7 @@
 				{:else}
 					<!-- Sign In Link -->
 
-					<a href={resolve('sign-in')} class={buttonVariants({ variant: 'ghost', size: 'sm' })}
+					<a href={resolve('sign-in')} class={buttonVariants({ variant: 'ghost', size: 'sm', })}
 						>Sign In</a
 					>
 

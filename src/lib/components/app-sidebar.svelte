@@ -232,11 +232,17 @@
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton size="lg">
 					{#snippet child({ props })}
-						<a href="/" {...props}>
+						<a href="/"  {...props}>
 							<div
-								class="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs"
+								class="flex aspect-square size-8 items-center justify-center text-primary-foreground"
 							>
-								<GalleryVerticalEnd class="size-4" />
+								<img
+									class="h-6.5 w-auto "
+									src="/images/subtle-logo.png"
+									alt=""
+									width="22"
+									height="28"
+								/>
 							</div>
 							<div class="grid flex-1 text-left text-sm leading-tight">
 								<span class="truncate font-bold tracking-tight">SubtleDoc</span>
