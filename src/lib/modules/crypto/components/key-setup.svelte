@@ -10,7 +10,6 @@
 		Eye,
 		EyeOff,
 		KeyRound,
-		GalleryVerticalEndIcon,
 		ShieldCheckIcon
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
@@ -122,7 +121,7 @@
 			toast.error("Couldn't process your password. Try again.");
 		} finally {
 			isDeriving = false;
-			clearKek()
+			clearKek();
 		}
 	}
 
@@ -144,16 +143,17 @@
 		>
 			<!-- Logo -->
 			<div class="flex justify-center pb-6">
-				<a
-					href={resolve('/(public)')}
-					class="flex items-center gap-2.5 font-semibold tracking-tight text-foreground"
-				>
-					<div
-						class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"
-					>
-						<GalleryVerticalEndIcon class="size-4" />
-					</div>
-					<span class="text-lg">SubtleDoc</span>
+				<a href={resolve('/(public)')} class="flex shrink-0 items-center gap-2.5 text-foreground">
+					<img
+						class="h-7 w-auto sm:h-8"
+						src="/images/subtle-logo.png"
+						alt=""
+						width="22"
+						height="28"
+					/>
+					<span class="text-lg font-brand font-bold tracking-normal sm:text-xl">
+						Subtle<span class="text-primary">Doc</span>
+					</span>
 				</a>
 			</div>
 

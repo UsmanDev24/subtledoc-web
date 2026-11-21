@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GalleryVerticalEnd, Lock } from 'lucide-svelte';
+	import {  Lock } from 'lucide-svelte';
 
 	let { label = 'Preparing your workspace…' }: { label?: string } = $props();
 </script>
@@ -14,12 +14,16 @@
 
 	<div class="relative z-10 flex max-w-sm flex-col items-center gap-6">
 		<div class="flex items-center gap-2.5">
-			<div
-				class="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"
-			>
-				<GalleryVerticalEnd class="size-6" />
-			</div>
-			<span class="text-xl font-bold tracking-tight text-foreground">SubtleDoc</span>
+				<img
+					class="h-6 w-auto sm:h-8"
+					src="/images/subtle-logo.png"
+					alt=""
+					width="22"
+					height="28"
+				/>
+				<span class="text-md font-brand font-bold tracking-normal sm:text-xl">
+					Subtle<span class="text-primary">Doc</span>
+				</span>
 		</div>
 
 		<div
