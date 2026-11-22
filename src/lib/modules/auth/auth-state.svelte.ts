@@ -54,6 +54,7 @@ const localSessionState = $state<{
 	initialized: false
 });
 const authState = $state<{ store: SessionStore | null }>({ store: null });
+const keysState = $state<{ready: boolean}>({ready: false})
 
 export const sessionState = {
 	get exists() {
@@ -73,6 +74,12 @@ export const sessionState = {
 	},
 	get loading() {
 		return !localSessionState.initialized || authState.store === null || authState.store.isPending;
+	},
+	get keysReady() {
+		return keysState.ready
+	},
+	set keysReady(ready: boolean) {
+		keysState.ready  = ready
 	},
 	allowLocalSession(allow: boolean) {
 		localSessionState.isAllowed = allow;
