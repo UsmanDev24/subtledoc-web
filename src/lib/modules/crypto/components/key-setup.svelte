@@ -20,8 +20,7 @@
 	import { keysStep, setupKeys, type KeysStep } from '../key-setup.svelte';
 
 	// The password is re-verified with the server because unlocking keys is a sensitive operation.
-	let { onDone }: { onDone?: () => void } = $props();
-
+	
 	const id = useId();
 	let showPassword = $state(false);
 	let isDeriving = $state(false);
@@ -37,13 +36,6 @@
 			untrack(() => {
 				setupKeys();
 			});
-		}
-	});
-
-	// Tell the parent. Also fires on mount if the step is already 'done'.
-	$effect(() => {
-		if (keysStep.step === 'done') {
-			untrack(() => onDone?.());
 		}
 	});
 

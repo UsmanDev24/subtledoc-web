@@ -12,9 +12,6 @@
   
 	let { children } = $props();
 
-	// Set by KeySetup once the accountKey is available.
-	let keysReady = $state(false);
-
 	const isAuthenticated = $derived(sessionState.isAuthenticated);
 	const user = $derived(sessionState.authStore?.data?.user);
 
@@ -26,7 +23,7 @@
 
 	$effect(() => {
 		if (!isAuthenticated && !sessionState.exists) {
-			goto(resolve('/'));
+			goto(resolve('/(public)'));
 		} else if (isAuthenticated && !tagsStore.isLoaded) {
 			untrack(() => tagsStore.load());
 		}
@@ -35,8 +32,8 @@
 
 {#if !isAuthenticated}
 	<LoadingScreen/>
-{:else if !keysReady}
-	<KeySetup onDone={() => (keysReady = true)} />
+{:else if !sessionState.keysReady}
+	<KeySetup/>
 {:else if hideSidebar}
 	<main class="flex min-h-dvh flex-1 flex-col gap-4">
 		{@render children?.()}
