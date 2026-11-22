@@ -1,9 +1,12 @@
 // keyring.ts
+import { sessionState } from '../auth/auth-state.svelte';
 import { deriveAuthKey, deriveAuthAndKek } from './kdf-client';
 import { accountKeyStore } from './keys-store';
+import type { Keys } from './keys-types'
 
 let pendingKek: CryptoKey | null = null;
 let accountKeyObj : CryptoKey | null = null;
+let cachedKeys : Keys | null = null
 
 /** Sign-up: only the server-facing key. */
 export async function authKeyForSignUp(email: string, password: string): Promise<string> {
@@ -27,7 +30,22 @@ export function setAccountKeyObj(cryptokey: CryptoKey) {
 }
 
 export function getAccountKeyObj() {
+	if (!accountKeyObj) {
+		sessionState.keysReady = false
+		console.log('acc')
+	}
 	return accountKeyObj
+}
+
+export function setCachedKeys(keys: Keys | null) {
+	cachedKeys = keys
+}
+
+export function getCachedKeys() {
+	if (!cachedKeys) {
+		sessionState.keysReady = false
+	}
+	return cachedKeys
 }
 
 export async function initLocalAccountKeyObj() {

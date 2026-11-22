@@ -3,8 +3,9 @@ import { sessionState } from '../auth/auth-state.svelte';
 import { prepareKeysPayload } from './key-bundle';
 import { getKeys, saveKeys } from './keys-api';
 import { accountKeyStore } from './keys-store';
-import { isKek, setAccountKeyObj, getAccountKeyObj, initLocalAccountKeyObj } from './keyring';
+import { isKek, setAccountKeyObj, getAccountKeyObj, initLocalAccountKeyObj, setCachedKeys } from './keyring';
 import { unlockAccountKey } from './accountKey-unlock';
+import type { Keys } from './keys-types';
 
 export type KeysStep =
 	| 'idle'
@@ -59,27 +60,31 @@ async function run(): Promise<boolean> {
 	if (!userId) return fail('noAuth');
 
 	keysStep.step = 'fetching';
-	const saved = await getKeys();
+	const savedKeys = await getKeys();
 
-	if (saved instanceof Error) return fail('fetching', saved);
+	if (savedKeys instanceof Error) return fail('fetching', savedKeys);
 
 	if (!isKek()) {
-		if (saved.boxPub && existingAccKeyObj) {
+		if (savedKeys.boxPub && existingAccKeyObj) {
 			keysStep.step = 'done';
+			sessionState.keysReady = true
+			setCachedKeys(savedKeys)
 			return true;
 		}
 		return fail('noKek');
 	}
 
 	let accountKeyObj: CryptoKey;
+	let cachedKeys: Keys;
 
-	if (saved.boxPub) {
+	if (savedKeys.boxPub) {
 		// Returning user: unlock
 		keysStep.step = 'unlocking';
 		try {
-			const res = await unlockAccountKey(saved.encAccountKey, saved.accountKeyIv);
+			const res = await unlockAccountKey(savedKeys.encAccountKey, savedKeys.accountKeyIv);
 			if (!res.ok) return fail('unlocking', res.error);
 			accountKeyObj = res.accountKeyObj;
+			cachedKeys = savedKeys
 		} catch (e) {
 			return fail('unlocking', e);
 		}
@@ -98,11 +103,14 @@ async function run(): Promise<boolean> {
 		const uploaded = await saveKeys({ userId, ...payload });
 		if (uploaded instanceof Error) return fail('uploading', uploaded);
 		accountKeyObj = newKey;
+		cachedKeys = uploaded
 	}
 
 	// Reached only when the server holds the wrapped key, so a failed upload
 	// can never leave an unrecoverable key in memory or Dexie.
 	setAccountKeyObj(accountKeyObj);
+	setCachedKeys(cachedKeys)
+
 	if (sessionState.isLocalSessionAllowed) {
 		try {
 			await accountKeyStore.save(userId, accountKeyObj);
@@ -112,5 +120,6 @@ async function run(): Promise<boolean> {
 	}
 
 	keysStep.step = 'done';
+	sessionState.keysReady = true
 	return true;
 }
