@@ -11,6 +11,7 @@
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocPanel, { type DocPanelTab } from './doc-panel.svelte';
 	import DocHistoryList from './doc-history-list.svelte';
+	import DocHistorySplit from './doc-history-split.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
@@ -61,6 +62,18 @@
 	const diff = createDocDiffState(editor, { initialOpen: isEditing && !windowSize.isMobile });
 	let panelTab = $state<DocPanelTab>('changes');
 
+	// Desktop history mode: editing is paused (the editor stays mounted, just hidden) and the
+	// area shows the picked snapshot next to its diff with the latest saved version.
+	const historyMode = $derived(
+		isEditing && !windowSize.isMobile && diff.panelOpen && panelTab === 'history'
+	);
+
+	// Leaving history mode forgets the picked snapshot, so the Changes tab means "my unsaved
+	// edits" again and History starts with nothing selected.
+	$effect(() => {
+		if (!windowSize.isMobile && !historyMode) diff.resetParent();
+	});
+
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
 
@@ -105,6 +118,7 @@
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
+			if (historyMode) return; // editing is paused
 			// Ctrl/Cmd+S saves right away; adding Shift opens the remark dialog.
 			if (e.shiftKey && isEditing) docActions.handleSaveWithRemark();
 			else docActions.handleSaveClick();
@@ -115,7 +129,11 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 {#snippet tagsField()}
-	<DocTagsInput bind:tags />
+	{#if historyMode}
+		<DocTagsInput {tags} readonly />
+	{:else}
+		<DocTagsInput bind:tags />
+	{/if}
 {/snippet}
 
 {#snippet changesTab()}
@@ -154,7 +172,8 @@
 			selectedId={diff.parentSnapId}
 			onpick={(snap) => {
 				diff.setParent(snap);
-				panelTab = 'changes';
+				// Desktop stays on History and shows the snapshot; mobile still jumps to Changes.
+				if (windowSize.isMobile) panelTab = 'changes';
 			}}
 		/>
 	{/if}
@@ -168,7 +187,13 @@
 	>
 		<!-- Left column: header / toolbar never move, only the editor area scrolls -->
 		<div class="flex min-w-0 flex-1 flex-col">
-			<DocHeader bind:title isMobile={windowSize.isMobile} oncancel={handleClose} tags={tagsField}>
+			<DocHeader
+				bind:title
+				editable={!historyMode}
+				isMobile={windowSize.isMobile}
+				oncancel={handleClose}
+				tags={tagsField}
+			>
 				{#snippet lead()}
 					{#if isEditing}
 						<DocViewSwitcher
@@ -194,17 +219,19 @@
 					{/if}
 				{/snippet}
 				{#snippet actions()}
-					<DocSaveButton
-						saving={docActions.isSaving && !docActions.saveDialogOpen}
-						disabled={docActions.isSaving}
-						onclick={docActions.handleSaveClick}
-						onsaveWithRemark={isEditing && !windowSize.isMobile
-							? docActions.handleSaveWithRemark
-							: undefined}
-						onsaveWithoutSnapshot={isEditing && !windowSize.isMobile
-							? docActions.handleSaveWithoutSnapshot
-							: undefined}
-					/>
+					{#if !historyMode}
+						<DocSaveButton
+							saving={docActions.isSaving && !docActions.saveDialogOpen}
+							disabled={docActions.isSaving}
+							onclick={docActions.handleSaveClick}
+							onsaveWithRemark={isEditing && !windowSize.isMobile
+								? docActions.handleSaveWithRemark
+								: undefined}
+							onsaveWithoutSnapshot={isEditing && !windowSize.isMobile
+								? docActions.handleSaveWithoutSnapshot
+								: undefined}
+						/>
+					{/if}
 					{#if isEditing && !windowSize.isMobile}
 						<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
 					{/if}
@@ -212,7 +239,7 @@
 			</DocHeader>
 
 			<!-- Desktop toolbar -->
-			{#if !windowSize.isMobile}
+			{#if !windowSize.isMobile && !historyMode}
 				<div class="relative z-40 shrink-0 border-b bg-background">
 					<div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
 						<div class="-mx-1.5">
@@ -227,9 +254,19 @@
 				{editor}
 				bind:title
 				isMobile={windowSize.isMobile}
-				hidden={windowSize.isMobile && diff.panelOpen}
+				hidden={(windowSize.isMobile && diff.panelOpen) || historyMode}
 				tags={tagsField}
 			/>
+
+			<!-- Desktop history mode: replaces the toolbar and editor area -->
+			{#if historyMode}
+				<DocHistorySplit
+					schema={editor.schema}
+					savedDoc={diff.baseDocJSON}
+					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
+					snapLabel={diff.parentLabel}
+				/>
+			{/if}
 
 			<!-- Mobile: the panel takes the editor's place. The header's view switcher picks the tab. -->
 			{#if isEditing && windowSize.isMobile}
