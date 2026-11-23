@@ -9,6 +9,8 @@ export type DocPreview = {
 };
 
 export type DocInput = {
+	id?: string;
+	key?: string;
 	title: string;
 	content: string;
 	preview: string;
@@ -25,6 +27,7 @@ export type DocInput = {
 
 export type DocUpdateInput = {
 	id: string;
+	key: string;
 	title: string;
 	content: string;
 	preview: string;
@@ -42,6 +45,7 @@ export type DocUpdateInput = {
 export type DocComplete = {
 	createdAt: string;
 	updatedAt: string;
+	key:string;
 	id: string;
 	title: string;
 	content: string;
@@ -73,3 +77,88 @@ export type DocSnap = {
 	authorId: string;
 	createdAt: string;
 };
+
+export type EncDocPreview = {
+	createdAt: string;
+	updatedAt: string;
+	id: string;
+	metadata: string;
+	metadata_nonce: string;
+	key: string;
+	authorId: string;
+};
+
+export type EncDocComplete = {
+	createdAt: string;
+	updatedAt: string;
+	id: string;
+	metadata: string;
+	metadata_nonce: string;
+	content: string;
+	content_nonce: string;
+	key: string;
+	authorId: string;
+	tags: {
+		name: string;
+		id: string;
+		authorId: string;
+	}[];
+};
+
+export type EncDocSnap = {
+	id: string;
+	metadata: string;
+	metadata_nonce: string;
+	content: string;
+	content_nonce: string;
+	key: string;
+	docId: string;
+	authorId: string;
+	createdAt: string;
+};
+
+export type EncDocSnapPreview = {
+	id: string;
+	metadata: string;
+	metadata_nonce: string;
+	key: string;
+	docId: string;
+	authorId: string;
+	createdAt: string;
+};
+
+export type EncDocUpdateInput = {
+	tags?:
+		| {
+				id?: string | undefined;
+				name: string;
+				authorId: string;
+		  }[]
+		| undefined;
+	id: string;
+	metadata?: string | undefined;
+	metadata_nonce?: string | undefined;
+	content: string;
+	content_nonce: string;
+	key?: string | undefined;
+	key_nonce?: string | undefined;
+	authorId: string;
+};
+
+export type EncDocInput = {
+	tags?:
+		| {
+				id?: string | undefined;
+				name: string;
+				authorId: string;
+		  }[]
+		| undefined;
+	metadata: string;
+	metadata_nonce: string;
+	content: string;
+	content_nonce: string;
+	key: string;
+	authorId: string;
+};
+
+
