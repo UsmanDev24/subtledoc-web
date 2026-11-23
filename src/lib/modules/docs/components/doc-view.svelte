@@ -14,6 +14,7 @@
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
 	import DocHistoryList from './doc-history-list.svelte';
+	import DocHistorySplit from './doc-history-split.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
 	import { createDocActions } from './doc-actions.svelte';
 
@@ -49,7 +50,18 @@
 	// so snapshots are compared against it.
 	const diff = createDocDiffState(editor);
 	let panelTab = $state<DocPanelTab>('history');
-	const panelTabs: DocPanelTab[] = ['history', 'changes'];
+	// Desktop sidebar: History only. The page is readonly, so there are no unsaved edits for a
+	// Changes tab to show. (Mobile still uses the Changes tab for now.)
+	const panelTabs: DocPanelTab[] = ['history'];
+
+	// Desktop history mode: the document is replaced by the picked snapshot next to its diff
+	// with the saved version.
+	const historyMode = $derived(!windowSize.isMobile && diff.panelOpen && panelTab === 'history');
+
+	// Leaving history mode forgets the picked snapshot, so History starts with nothing selected.
+	$effect(() => {
+		if (!windowSize.isMobile && !historyMode) diff.resetParent();
+	});
 
 	// Mobile: one "view" at a time, the document or a panel tab.
 	const mobileView: DocView = $derived(diff.panelOpen ? panelTab : 'edit');
@@ -87,7 +99,8 @@
 		selectedId={diff.parentSnapId}
 		onpick={(snap) => {
 			diff.setParent(snap);
-			panelTab = 'changes';
+			// Desktop stays on History and shows the snapshot; mobile still jumps to Changes.
+			if (windowSize.isMobile) panelTab = 'changes';
 		}}
 	/>
 {/snippet}
@@ -181,9 +194,19 @@
 				{title}
 				editable={false}
 				isMobile={windowSize.isMobile}
-				hidden={windowSize.isMobile && diff.panelOpen}
+				hidden={(windowSize.isMobile && diff.panelOpen) || historyMode}
 				tags={tags.length ? tagsField : undefined}
 			/>
+
+			<!-- Desktop history mode: replaces the document -->
+			{#if historyMode}
+				<DocHistorySplit
+					schema={editor.schema}
+					savedDoc={diff.baseDocJSON}
+					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
+					snapLabel={diff.parentLabel}
+				/>
+			{/if}
 
 			<!-- Mobile: the panel takes the document's place. The header's view switcher picks the tab. -->
 			{#if windowSize.isMobile}
