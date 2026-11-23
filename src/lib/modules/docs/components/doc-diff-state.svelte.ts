@@ -70,6 +70,14 @@ export function createDocDiffState(editor: Editor, options: { initialOpen?: bool
 		get currentDocJSON() {
 			return currentDocJSON;
 		},
+		/**
+		 * The newer doc of the diff. While a snapshot is picked from History it is the
+		 * saved doc (history is compared with the saved version, not with unsaved edits);
+		 * otherwise it is the live editor content.
+		 */
+		get diffDocJSON() {
+			return parentOverride ? baseDocJSON : currentDocJSON;
+		},
 		get focusPos() {
 			return focusPos;
 		},

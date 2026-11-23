@@ -125,7 +125,8 @@
 		class="sticky -top-4 z-10 flex items-center justify-between gap-2 bg-background py-2 md:top-0"
 	>
 		<p class="line-clamp-2 min-w-0 text-sm font-medium text-muted-foreground">
-			Your edits compared with <span class="text-foreground">{diff.parentLabel}</span>
+			{diff.parentSnapId ? 'The saved version' : 'Your edits'} compared with
+			<span class="text-foreground">{diff.parentLabel}</span>
 		</p>
 		{#if diff.parentSnapId}
 			<Button
@@ -141,8 +142,8 @@
 	<DocDiffView
 		schema={editor.schema}
 		parent={diff.parentDocJSON}
-		doc={diff.currentDocJSON}
-		focusPos={diff.focusPos}
+		doc={diff.diffDocJSON}
+		focusPos={diff.parentSnapId ? undefined : diff.focusPos}
 	/>
 {/snippet}
 
