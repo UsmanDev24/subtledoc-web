@@ -12,7 +12,6 @@
 	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
-	import DocDiffView from './doc-diff-view.svelte';
 	import DocHistoryList from './doc-history-list.svelte';
 	import DocHistorySplit from './doc-history-split.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
@@ -50,17 +49,22 @@
 	// so snapshots are compared against it.
 	const diff = createDocDiffState(editor);
 	let panelTab = $state<DocPanelTab>('history');
-	// Desktop sidebar: History only. The page is readonly, so there are no unsaved edits for a
-	// Changes tab to show. (Mobile still uses the Changes tab for now.)
+	// History only: the page is readonly, so there are no unsaved edits for a Changes tab to show.
 	const panelTabs: DocPanelTab[] = ['history'];
 
-	// Desktop history mode: the document is replaced by the picked snapshot next to its diff
-	// with the saved version.
-	const historyMode = $derived(!windowSize.isMobile && diff.panelOpen && panelTab === 'history');
+	// History is showing (either layout): the document is replaced by the picked snapshot next
+	// to its diff with the saved version.
+	const historyActive = $derived(diff.panelOpen && panelTab === 'history');
+	// Desktop: the split replaces the document.
+	const historyMode = $derived(historyActive && !windowSize.isMobile);
+	// Mobile: picking a snapshot replaces the list with the split; the back bar returns to it.
+	const mobileDetail = $derived(
+		historyActive && windowSize.isMobile && diff.parentSnapId !== null
+	);
 
-	// Leaving history mode forgets the picked snapshot, so History starts with nothing selected.
+	// Leaving history forgets the picked snapshot, so History starts with nothing selected.
 	$effect(() => {
-		if (!windowSize.isMobile && !historyMode) diff.resetParent();
+		if (!historyActive) diff.resetParent();
 	});
 
 	// Mobile: one "view" at a time, the document or a panel tab.
@@ -99,41 +103,8 @@
 		selectedId={diff.parentSnapId}
 		onpick={(snap) => {
 			diff.setParent(snap);
-			// Desktop stays on History and shows the snapshot; mobile still jumps to Changes.
-			if (windowSize.isMobile) panelTab = 'changes';
 		}}
 	/>
-{/snippet}
-
-{#snippet changesTab()}
-	{#if diff.parentSnapId}
-		<!-- Sticky so the comparison base stays visible while scrolling the diff.
-		     -top-4 on mobile cancels the inline panel's top padding. -->
-		<div
-			class="sticky -top-4 z-10 flex items-center justify-between gap-2 bg-background py-2 md:top-0"
-		>
-			<p class="min-w-0 truncate text-sm font-medium text-muted-foreground">
-				This version compared with <span class="text-foreground">{diff.parentLabel}</span>
-			</p>
-			<Button
-				variant="ghost"
-				size="sm"
-				class="h-7 shrink-0 px-2 text-xs"
-				onclick={diff.resetParent}
-			>
-				Reset
-			</Button>
-		</div>
-		<DocDiffView schema={editor.schema} parent={diff.parentDocJSON} doc={diff.currentDocJSON} />
-	{:else}
-		<div class="py-10 text-center text-sm text-muted-foreground">
-			<p>Pick a snapshot in History to see what changed since then.</p>
-
-			<Button variant="ghost" size="sm" class="mt-2" onclick={() => (panelTab = 'history')}
-				>Open History</Button
-			>
-		</div>
-	{/if}
 {/snippet}
 
 <ProseKit {editor}>
@@ -166,7 +137,7 @@
 					<DocViewSwitcher
 						editable={false}
 						view={mobileView}
-						views={['edit', 'history', 'changes']}
+						views={['edit', 'history']}
 						onselect={selectMobileView}
 					/>
 				{/snippet}
@@ -198,9 +169,11 @@
 				tags={tags.length ? tagsField : undefined}
 			/>
 
-			<!-- Desktop history mode: replaces the document -->
-			{#if historyMode}
+			<!-- History: replaces the document (mobile: after a snapshot is picked) -->
+			{#if historyMode || mobileDetail}
 				<DocHistorySplit
+					stacked={windowSize.isMobile}
+					onback={windowSize.isMobile ? diff.resetParent : undefined}
 					schema={editor.schema}
 					savedDoc={diff.baseDocJSON}
 					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
@@ -212,9 +185,8 @@
 			{#if windowSize.isMobile}
 				<DocPanel
 					variant="inline"
-					open={diff.panelOpen}
+					open={diff.panelOpen && !mobileDetail}
 					bind:tab={panelTab}
-					changes={changesTab}
 					history={historyTab}
 				/>
 			{/if}
@@ -225,7 +197,6 @@
 				open={diff.panelOpen}
 				bind:tab={panelTab}
 				tabs={panelTabs}
-				changes={changesTab}
 				history={historyTab}
 			/>
 		{/if}

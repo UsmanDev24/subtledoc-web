@@ -62,16 +62,20 @@
 	const diff = createDocDiffState(editor, { initialOpen: isEditing && !windowSize.isMobile });
 	let panelTab = $state<DocPanelTab>('changes');
 
-	// Desktop history mode: editing is paused (the editor stays mounted, just hidden) and the
-	// area shows the picked snapshot next to its diff with the latest saved version.
-	const historyMode = $derived(
-		isEditing && !windowSize.isMobile && diff.panelOpen && panelTab === 'history'
+	// History is showing (either layout). Editing is paused while it is: the editor stays
+	// mounted, just hidden.
+	const historyActive = $derived(isEditing && diff.panelOpen && panelTab === 'history');
+	// Desktop: the split replaces the toolbar and editor area.
+	const historyMode = $derived(historyActive && !windowSize.isMobile);
+	// Mobile: picking a snapshot replaces the list with the split; the back bar returns to it.
+	const mobileDetail = $derived(
+		historyActive && windowSize.isMobile && diff.parentSnapId !== null
 	);
 
-	// Leaving history mode forgets the picked snapshot, so the Changes tab means "my unsaved
-	// edits" again and History starts with nothing selected.
+	// Leaving history forgets the picked snapshot, so the Changes tab means "my unsaved edits"
+	// again and History starts with nothing selected.
 	$effect(() => {
-		if (!windowSize.isMobile && !historyMode) diff.resetParent();
+		if (!historyActive) diff.resetParent();
 	});
 
 	// ───────────── Title, save and delete ─────────────
@@ -118,7 +122,7 @@
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
-			if (historyMode) return; // editing is paused
+			if (historyActive) return; // editing is paused
 			// Ctrl/Cmd+S saves right away; adding Shift opens the remark dialog.
 			if (e.shiftKey && isEditing) docActions.handleSaveWithRemark();
 			else docActions.handleSaveClick();
@@ -172,8 +176,6 @@
 			selectedId={diff.parentSnapId}
 			onpick={(snap) => {
 				diff.setParent(snap);
-				// Desktop stays on History and shows the snapshot; mobile still jumps to Changes.
-				if (windowSize.isMobile) panelTab = 'changes';
 			}}
 		/>
 	{/if}
@@ -211,15 +213,17 @@
 							vertical={windowSize.isMobile}
 							isDeleting={docActions.isDeleting}
 							ondelete={docActions.handleDelete}
-							onsaveWithRemark={windowSize.isMobile ? docActions.handleSaveWithRemark : undefined}
-							onsaveWithoutSnapshot={windowSize.isMobile
+							onsaveWithRemark={windowSize.isMobile && !historyActive
+								? docActions.handleSaveWithRemark
+								: undefined}
+							onsaveWithoutSnapshot={windowSize.isMobile && !historyActive
 								? docActions.handleSaveWithoutSnapshot
 								: undefined}
 						/>
 					{/if}
 				{/snippet}
 				{#snippet actions()}
-					{#if !historyMode}
+					{#if !historyActive}
 						<DocSaveButton
 							saving={docActions.isSaving && !docActions.saveDialogOpen}
 							disabled={docActions.isSaving}
@@ -258,9 +262,11 @@
 				tags={tagsField}
 			/>
 
-			<!-- Desktop history mode: replaces the toolbar and editor area -->
-			{#if historyMode}
+			<!-- History: replaces the toolbar and editor area (mobile: after a snapshot is picked) -->
+			{#if historyMode || mobileDetail}
 				<DocHistorySplit
+					stacked={windowSize.isMobile}
+					onback={windowSize.isMobile ? diff.resetParent : undefined}
 					schema={editor.schema}
 					savedDoc={diff.baseDocJSON}
 					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
@@ -272,7 +278,7 @@
 			{#if isEditing && windowSize.isMobile}
 				<DocPanel
 					variant="inline"
-					open={diff.panelOpen}
+					open={diff.panelOpen && !mobileDetail}
 					bind:tab={panelTab}
 					changes={changesTab}
 					history={historyTab}

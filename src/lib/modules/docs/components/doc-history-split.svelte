@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { NodeJSON } from 'prosekit/core';
 	import type { Schema } from '@prosekit/pm/model';
+	import { ArrowLeft } from '@lucide/svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import DocSnapshotView from './doc-snapshot-view.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
 
@@ -13,15 +15,35 @@
 		snapDoc: NodeJSON | null;
 		/** How to refer to the picked snapshot, e.g. `snapshot “Fixed typos”`. */
 		snapLabel: string;
+		/** Mobile: stack the panes (snapshot on top, diff below) instead of side by side. */
+		stacked?: boolean;
+		/** Shows a back bar above the panes (mobile: back to the list). */
+		onback?: () => void;
 	}
 
-	let { schema, savedDoc, snapDoc, snapLabel }: Props = $props();
+	let { schema, savedDoc, snapDoc, snapLabel, stacked = false, onback }: Props = $props();
+
+	const headerHeight = $derived(stacked ? 'h-10' : 'h-12');
 </script>
 
-<!-- Desktop history mode: snapshot on the left, what changed since then in the middle. -->
-<div class="grid min-h-0 flex-1 grid-cols-2 divide-x">
+{#if onback}
+	<div class="flex h-11 shrink-0 items-center border-b px-2">
+		<Button variant="ghost" size="sm" class="h-8 gap-1.5 px-2" onclick={onback}>
+			<ArrowLeft class="h-4 w-4" />
+			History
+		</Button>
+	</div>
+{/if}
+
+<!-- Desktop: snapshot on the left, what changed since then in the middle.
+     Mobile (stacked): snapshot on top, what changed since then below. -->
+<div
+	class="grid min-h-0 flex-1 {stacked
+		? 'grid-rows-[minmax(0,1fr)_minmax(0,1fr)] divide-y'
+		: 'grid-cols-2 divide-x'}"
+>
 	<section class="flex min-h-0 min-w-0 flex-col">
-		<div class="flex h-12 shrink-0 items-center border-b px-4">
+		<div class="flex {headerHeight} shrink-0 items-center border-b px-4">
 			<p class="min-w-0 truncate text-sm font-medium text-muted-foreground first-letter:uppercase">
 				{snapDoc ? snapLabel : 'Snapshot'}
 			</p>
@@ -38,7 +60,7 @@
 	</section>
 
 	<section class="flex min-h-0 min-w-0 flex-col">
-		<div class="flex h-12 shrink-0 items-center border-b px-4">
+		<div class="flex {headerHeight} shrink-0 items-center border-b px-4">
 			<p class="min-w-0 truncate text-sm font-medium text-muted-foreground">
 				Latest saved · changes since then
 			</p>
