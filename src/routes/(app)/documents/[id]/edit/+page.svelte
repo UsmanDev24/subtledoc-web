@@ -45,6 +45,7 @@
 		initialTitle={doc.title}
 		initialContent={doc.content}
 		initialTags={doc.tags}
+		key={doc.key}
 	/>
 {:else}
 	<p>This Doc Does Not exist</p>

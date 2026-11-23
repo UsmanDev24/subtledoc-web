@@ -30,6 +30,7 @@
 		initialTitle?: string;
 		initialContent?: string;
 		initialTags?: DocComplete['tags'];
+		key: string;
 	}
 
 	const emptyDoc = JSON.stringify({
@@ -41,7 +42,8 @@
 		documentId = undefined,
 		initialTitle = '',
 		initialContent = emptyDoc,
-		initialTags = []
+		initialTags = [],
+		key,
 	}: Props = $props();
 
 	const isEditing = $derived(documentId !== undefined);
@@ -73,6 +75,7 @@
 		editor,
 		getDocumentId: () => documentId,
 		getTitle: () => title,
+		key,
 		// undefined = the backend leaves the tags alone
 		getTags: () => (tagsChanged ? tags : undefined),
 		contentChange: () => diff.hasChanges

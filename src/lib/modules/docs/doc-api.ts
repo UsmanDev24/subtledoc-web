@@ -1,16 +1,16 @@
 import { safeFetch } from '#lib/utils.js';
 
 import type {
-	DocInput,
-	DocPreview,
-	DocUpdateInput,
-	DocComplete,
-	DocSnapPreview,
-	DocSnap
+	EncDocInput,
+	EncDocComplete,
+	EncDocPreview,
+	EncDocUpdateInput,
+	EncDocSnapPreview,
+	EncDocSnap,
 } from './doc-types';
 const API_URL = import.meta.env.VITE_API_URL;
-export async function createDoc(input: DocInput) {
-	const [error, data] = await safeFetch<DocComplete>(`${API_URL}/api/v1/docs`, {
+export async function createDoc(input: EncDocInput) {
+	const [error, data] = await safeFetch<EncDocComplete>(`${API_URL}/api/v1/docs`, {
 		method: 'POST',
 		credentials: 'include',
 		headers: {
@@ -22,8 +22,8 @@ export async function createDoc(input: DocInput) {
 	return data;
 }
 
-export async function updateDoc({ backup, input }: { backup: boolean; input: DocUpdateInput }) {
-	const [error, data] = await safeFetch<DocComplete>(
+export async function updateDoc({ backup, input }: { backup: boolean; input: EncDocUpdateInput }) {
+	const [error, data] = await safeFetch<EncDocComplete>(
 		`${API_URL}/api/v1/docs/${input.id}?backup=${backup}`,
 		{
 			method: 'PATCH',
@@ -40,7 +40,7 @@ export async function updateDoc({ backup, input }: { backup: boolean; input: Doc
 }
 
 export async function restoreSnap(docId: string, snapId: string, backup: boolean) {
-	const [error, data] = await safeFetch<DocComplete>(
+	const [error, data] = await safeFetch<EncDocComplete>(
 		`${API_URL}/api/v1/docs/${docId}/snaps/${snapId}/restore?backup=${backup}`,
 		{
 			credentials: 'include',
@@ -52,7 +52,7 @@ export async function restoreSnap(docId: string, snapId: string, backup: boolean
 }
 
 export async function getAllDocs() {
-	const [error, data] = await safeFetch<DocPreview[]>(`${API_URL}/api/v1/docs`, {
+	const [error, data] = await safeFetch<EncDocPreview[]>(`${API_URL}/api/v1/docs`, {
 		credentials: 'include',
 		method: 'GET'
 	});
@@ -61,7 +61,7 @@ export async function getAllDocs() {
 }
 
 export async function getDoc(id: string) {
-	const [error, data] = await safeFetch<DocComplete>(`${API_URL}/api/v1/docs/${id}`, {
+	const [error, data] = await safeFetch<EncDocComplete>(`${API_URL}/api/v1/docs/${id}`, {
 		credentials: 'include',
 		method: 'GET'
 	});
@@ -70,7 +70,7 @@ export async function getDoc(id: string) {
 }
 
 export async function getDocSnaps(id: string) {
-	const [error, data] = await safeFetch<DocSnapPreview[]>(`${API_URL}/api/v1/docs/${id}/snaps`, {
+	const [error, data] = await safeFetch<EncDocSnapPreview[]>(`${API_URL}/api/v1/docs/${id}/snaps`, {
 		credentials: 'include',
 		method: 'GET'
 	});
@@ -79,7 +79,7 @@ export async function getDocSnaps(id: string) {
 }
 
 export async function getSnap(docId: string, snapId: string) {
-	const [error, data] = await safeFetch<DocSnap>(
+	const [error, data] = await safeFetch<EncDocSnap>(
 		`${API_URL}/api/v1/docs/${docId}/snaps/${snapId}`,
 		{
 			credentials: 'include',
@@ -91,7 +91,7 @@ export async function getSnap(docId: string, snapId: string) {
 }
 
 export async function deleteDoc(id: string) {
-	const [error, data] = await safeFetch<DocPreview>(`${API_URL}/api/v1/docs/${id}`, {
+	const [error, data] = await safeFetch<EncDocPreview>(`${API_URL}/api/v1/docs/${id}`, {
 		credentials: 'include',
 		method: 'DELETE'
 	});

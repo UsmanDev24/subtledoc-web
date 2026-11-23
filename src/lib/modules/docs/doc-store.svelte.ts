@@ -19,6 +19,7 @@ import type {
 } from './doc-types';
 import { getTagWithDocIds } from '../tags/tag-api';
 import { tagsStore } from '../tags/tag-store.svelte';
+import { encryptedDocInput, encryptedDocUpdateInput, decryptDocBody } from '../crypto';
 
 class DocsStore {
 	// Reactive SvelteMaps for fine-grained key tracking
@@ -65,13 +66,15 @@ class DocsStore {
 			this.error = data.message;
 		} else {
 			this.docsPreviews.clear();
-			for (const preview of data) {
-				this.docsPreviews.set(preview.id, preview);
+			for (const encPreview of data) {
+				const preview = await decryptDocBody<DocPreview>(encPreview)
+				if (!preview.ok) throw preview.error
+				this.docsPreviews.set(preview.value.id, preview.value);
 			}
 		}
 		this.isDocPreviewsLoaded = true;
 		this.isLoading = false;
-		return data;
+		return this.docsPreviews.values();
 	}
 
 	async getDocsPreviews() {
@@ -112,10 +115,13 @@ class DocsStore {
 			this.error = data.message;
 			return data;
 		}
-
-		this.docs.set(data.id, data);
-		this.docsPreviews.set(data.id, this.toPreview(data));
-		return data;
+		const doc =await decryptDocBody<DocComplete>(data)
+		if (!doc.ok) {
+			return doc.error
+		}
+		this.docs.set(data.id, doc.value);
+		this.docsPreviews.set(data.id, this.toPreview(doc.value));
+		return doc.value;
 	}
 
 	/**
@@ -123,17 +129,23 @@ class DocsStore {
 	 */
 	async create(input: DocInput) {
 		this.error = null;
-		const result = await createDoc(input);
+		const encDoc = await encryptedDocInput(input)
+		if (!encDoc.ok) return encDoc.error
+		const result = await createDoc(encDoc.value);
 
 		if (result instanceof Error) {
 			this.error = result.message;
 			return result;
 		}
 
+		const doc =await decryptDocBody<DocComplete>(result)
+		if (!doc.ok) {
+			return doc.error
+		}
 		await tagsStore.load();
-		this.docs.set(result.id, result);
-		this.docsPreviews.set(result.id, this.toPreview(result));
-		return result;
+		this.docs.set(result.id, doc.value );
+		this.docsPreviews.set(result.id, this.toPreview(doc.value));
+		return doc.value;
 	}
 
 	/**
@@ -141,17 +153,24 @@ class DocsStore {
 	 */
 	async update(backup: boolean, input: DocUpdateInput) {
 		this.error = null;
-		const result = await updateDoc({ backup, input });
+		const encDoc = await encryptedDocUpdateInput(input)
+		if (!encDoc.ok) return encDoc.error
+		const result = await updateDoc({backup, input: encDoc.value});
 
 		if (result instanceof Error) {
 			this.error = result.message;
 			return result;
 		}
+		
 		await tagsStore.load();
-		this.docs.set(result.id, result);
-		this.docsPreviews.set(result.id, this.toPreview(result));
+		const doc =await decryptDocBody<DocComplete>(result)
+		if (!doc.ok) {
+			return doc.error
+		}
+		this.docs.set(result.id, doc.value);
+		this.docsPreviews.set(result.id, this.toPreview(doc.value));
 		if (backup) this.docSnapPreviews.delete(input.id);
-		return result;
+		return doc.value;
 	}
 
 	/**
@@ -190,9 +209,14 @@ class DocsStore {
 			this.error = data.message;
 			return data;
 		}
+		const docSnapPreviews = await Promise.all(data.map(async encSnap => {
+			const snap = await decryptDocBody<DocSnapPreview>(encSnap)
+			if(snap.ok) return snap.value
+			else throw snap.error
+		}))
 
-		this.docSnapPreviews.set(docId, data);
-		return data;
+		this.docSnapPreviews.set(docId, docSnapPreviews);
+		return docSnapPreviews;
 	}
 
 	/**
@@ -213,9 +237,10 @@ class DocsStore {
 			this.error = data.message;
 			return data;
 		}
-
-		this.snaps.set(snapId, data);
-		return data;
+		const snap = await decryptDocBody<DocSnap>(data)
+		if (!snap.ok) return snap.error
+		this.snaps.set(snapId, snap.value);
+		return snap.value;
 	}
 
 	/**
@@ -234,10 +259,13 @@ class DocsStore {
 			this.error = restored.message;
 			return restored;
 		}
-		this.docs.set(result.id, restored);
+		const doc = await decryptDocBody<DocComplete>(restored)
+		if(!doc.ok) return doc.error
+
+		this.docs.set(result.id, doc.value);
 		if (backup) this.docSnapPreviews.delete(docId);
-		this.docsPreviews.set(result.id, this.toPreview(restored));
-		return restored;
+		this.docsPreviews.set(result.id, this.toPreview(doc.value));
+		return doc.value;
 	}
 }
 

@@ -12,6 +12,7 @@ interface Options {
 	/** Getters keep props reactive (the values can change after creation). */
 	getDocumentId: () => string | undefined;
 	getTitle: () => string;
+	key: string;
 	/** Tags to send. Return undefined to leave the document's tags unchanged. */
 	getTags: () => DocInput['tags'];
 	contentChange: () => boolean;
@@ -34,7 +35,8 @@ export function createDocActions({
 	getDocumentId,
 	getTitle,
 	getTags,
-	contentChange
+	contentChange,
+	key,
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(sessionState.authStore?.data?.user);
@@ -109,6 +111,7 @@ export function createDocActions({
 		const result = isEditing
 			? await docsStore.update(createBackup, {
 					id: getDocumentId()!,
+					key,
 					...base
 				} satisfies DocUpdateInput)
 			: await docsStore.create(base satisfies DocInput);
@@ -116,6 +119,7 @@ export function createDocActions({
 		isSaving = false;
 
 		if (result instanceof Error) {
+			console.error(result.message)
 			toast.error(result.message || "Couldn't save the document. Try again.");
 			return; // dialog (if open) stays open so nothing typed is lost
 		}
