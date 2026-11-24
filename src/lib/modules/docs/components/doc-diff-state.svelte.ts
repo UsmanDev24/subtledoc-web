@@ -8,15 +8,15 @@ import { untrack } from 'svelte';
  * Must be called during component initialization (it registers effects and a
  * doc-change hook). The "saved" document is whatever the editor holds right now.
  *
- * `initialOpen` decides whether the panel starts open (e.g. on desktop while editing).
+ * The panel always starts closed.
  */
-export function createDocDiffState(editor: Editor, options: { initialOpen?: boolean } = {}) {
+export function createDocDiffState(editor: Editor) {
 	// The saved document. Captured before any edit, and moved forward by `markSaved`.
 	let baseDoc = editor.state.doc;
 	// Raw: large doc JSON shouldn't be deep-proxied.
 	let baseDocJSON = $state.raw<NodeJSON>(editor.getDocJSON());
 
-	let panelOpen = $state(options.initialOpen ?? false);
+	let panelOpen = $state(false);
 	let hasChanges = $state(false);
 	// Goes up on every edit, so autosave can restart its timer even when `hasChanges` stays true.
 	let editVersion = $state(0);

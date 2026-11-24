@@ -1,7 +1,7 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-	import { goto } from '$app/navigation';
+	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { createEditor } from 'prosekit/core';
 	import { ProseKit } from 'prosekit/svelte';
@@ -66,8 +66,8 @@
 	});
 
 	// ───────────── Side panel + diff ─────────────
-	// Desktop: the sidebar is open by default while editing. Mobile: panels replace the editor, so start closed.
-	const diff = createDocDiffState(editor, { initialOpen: isEditing && !windowSize.isMobile });
+	// Closed by default, so the editor has the whole page until the user opens it.
+	const diff = createDocDiffState(editor);
 	let panelTab = $state<DocPanelTab>('changes');
 
 	// History is showing (either layout). Editing is paused while it is: the editor stays
@@ -120,7 +120,7 @@
 		docKey = created.key;
 		handleSaved(created);
 		// Show the edit URL without navigating, so the editor keeps its cursor
-		goto(resolve(`documents/${created.id}/edit`), {});
+		replaceState(resolve(`documents/${created.id}/edit`), {});
 	}
 
 	const docActions = createDocActions({
