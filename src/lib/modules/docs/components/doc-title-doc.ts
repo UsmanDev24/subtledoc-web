@@ -13,7 +13,7 @@ export function titleToDocJSON(title: string): NodeJSON {
 		content: [
 			{
 				type: 'heading',
-				attrs: { level: 2, textAlign: 'left' },
+				attrs: { level: 4, textAlign: 'left' },
 				...(text ? { content: [{ type: 'text', text }] } : {})
 			}
 		]

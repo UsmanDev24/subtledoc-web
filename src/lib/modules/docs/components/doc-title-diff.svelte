@@ -25,7 +25,7 @@
 
 	// The title is cut off when its text is wider than the box it sits in.
 	function measure() {
-		const text = line?.firstElementChild;
+		const text = line?.querySelector('.ProseMirror > *'); // the title's heading
 		truncated = !!text && text.scrollWidth > text.clientWidth;
 	}
 
@@ -76,7 +76,7 @@
 					</Button>
 				{/snippet}
 			</Popover.Trigger>
-			<Popover.Content align="start" class="title-full w-[min(32rem,90vw)]">
+			<Popover.Content align="start" class="mt-0 w-[min(32rem,90vw)]">
 				{@render title()}
 			</Popover.Content>
 		</Popover.Root>
@@ -84,23 +84,13 @@
 </div>
 
 <style>
-	/* One line with an ellipsis. The editor sets its own white-space, so it is overridden here. */
-	.title-line :global(.ProseMirror) {
+	/* One line with an ellipsis, on the title's heading itself (`> *`, whatever its level).
+	   It stays a normal block: an inline heading inside a smaller line adds space above it. */
+	.title-line :global(.ProseMirror > *) {
 		overflow: hidden;
 		white-space: nowrap;
+    margin-top: 0px;
 		text-overflow: ellipsis;
 	}
-	.title-line :global(.ProseMirror h2) {
-		display: inline;
-	}
 
-	/* Both the line and the popover: no heading margins or snapshot-view padding. */
-	.title-line :global(.ProseMirror),
-	.title-full :global(.ProseMirror) {
-		padding-left: 0;
-	}
-	.title-line :global(.ProseMirror h2),
-	.title-full :global(.ProseMirror h2) {
-		margin: 0;
-	}
 </style>
