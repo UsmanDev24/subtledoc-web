@@ -95,7 +95,8 @@
 		key,
 		// undefined = the backend leaves the tags alone
 		getTags: () => (tagsChanged ? tags : undefined),
-		contentChange: () => diff.hasChanges
+		// Snapshots are versions of the content and the title (tags are not versioned)
+		contentChange: () => diff.hasChanges || title.trim() !== initialTitle.trim()
 	});
 
 	// Mobile: one "view" at a time, the editor or a panel tab.
