@@ -10,8 +10,8 @@
 	interface Props {
 		/** Schema of the main editor, used to parse both docs. */
 		schema: Schema;
-		/** The latest saved document. */
-		savedDoc: NodeJSON;
+		/** The document as it is in the editor now. */
+		currentDoc: NodeJSON;
 		/** The picked snapshot's content, or null while nothing is picked. */
 		snapDoc: NodeJSON | null;
 		/** How to refer to the picked snapshot, e.g. `snapshot “Fixed typos”`. */
@@ -26,7 +26,7 @@
 
 	let {
 		schema,
-		savedDoc,
+		currentDoc,
 		snapDoc,
 		snapLabel,
 		stacked = false,
@@ -76,12 +76,12 @@
 	<section class="flex min-h-0 min-w-0 flex-col">
 		<div class="flex {headerHeight} shrink-0 items-center border-b px-4">
 			<p class="min-w-0 truncate text-sm font-medium text-muted-foreground">
-				Latest saved · changes since then
+				Current version · changes since then
 			</p>
 		</div>
 		<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
 			{#if snapDoc}
-				<DocDiffView {schema} parent={snapDoc} doc={savedDoc} />
+				<DocDiffView {schema} parent={snapDoc} doc={currentDoc} />
 			{:else}
 				<p class="py-10 text-center text-sm text-muted-foreground">
 					Pick a snapshot to see what changed since then.

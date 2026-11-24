@@ -27,7 +27,6 @@
 	import { createDocActions, type CreatedDoc, type SavedDoc } from './doc-actions.svelte';
 
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import type { DocComplete, DocInput } from '../doc-types';
 
 	interface Props {
@@ -218,37 +217,22 @@
 {#snippet titleDiffField()}
 	<DocTitleDiff
 		schema={editor.schema}
-		{savedTitle}
-		snapTitle={diff.parentSnapId ? diff.parentTitle : undefined}
+		currentTitle={title}
+		snapTitle={diff.parentTitle}
 	/>
 {/snippet}
 
 {#snippet changesTab()}
-	<!-- Sticky so the comparison base stays visible while scrolling the diff.
+	<!-- Sticky so the title stays visible while scrolling the diff.
 	     -top-4 on mobile cancels the inline panel's top padding. -->
-	<div
-		class="sticky -top-4 z-10 flex items-center justify-between gap-2 bg-background py-2 md:top-0"
-	>
-		<p class="line-clamp-2 min-w-0 text-sm font-medium text-muted-foreground">
-			{diff.parentSnapId ? 'The saved version' : 'Your edits'} compared with
-			<span class="text-foreground">{diff.parentLabel}</span>
-		</p>
-		{#if diff.parentSnapId}
-			<Button
-				variant="ghost"
-				size="sm"
-				class="h-7 shrink-0 px-2 text-xs"
-				onclick={diff.resetParent}
-			>
-				Reset
-			</Button>
-		{/if}
+	<div class="sticky -top-4 z-10 bg-background py-2 md:top-0">
+		<p class="text-sm font-medium text-muted-foreground">Changes this session</p>
 	</div>
 	<DocDiffView
 		schema={editor.schema}
-		parent={diff.parentDocJSON}
-		doc={diff.diffDocJSON}
-		focusPos={diff.parentSnapId ? undefined : diff.focusPos}
+		parent={diff.startDocJSON}
+		doc={diff.currentDocJSON}
+		focusPos={diff.focusPos}
 	/>
 {/snippet}
 
@@ -353,8 +337,8 @@
 					onback={windowSize.isMobile ? diff.resetParent : undefined}
 					titleDiff={windowSize.isMobile ? titleDiffField : undefined}
 					schema={editor.schema}
-					savedDoc={diff.baseDocJSON}
-					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
+					currentDoc={diff.currentDocJSON}
+					snapDoc={diff.parentDocJSON}
 					snapLabel={diff.parentLabel}
 				/>
 			{/if}

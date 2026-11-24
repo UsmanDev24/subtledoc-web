@@ -10,15 +10,15 @@
 	interface Props {
 		/** Schema of the main editor, used to parse the titles. */
 		schema: Schema;
-		/** The latest saved title. */
-		savedTitle: string;
+		/** The title as it is now. */
+		currentTitle: string;
 		/** The picked snapshot's title. Leave it out while nothing is picked. */
 		snapTitle?: string;
 	}
 
-	let { schema, savedTitle, snapTitle }: Props = $props();
+	let { schema, currentTitle, snapTitle }: Props = $props();
 
-	const changed = $derived(snapTitle !== undefined && snapTitle.trim() !== savedTitle.trim());
+	const changed = $derived(snapTitle !== undefined && snapTitle.trim() !== currentTitle.trim());
 
 	let line = $state<HTMLElement>();
 	let truncated = $state(false);
@@ -31,7 +31,7 @@
 
 	$effect(() => {
 		if (!line) return;
-		void [savedTitle, snapTitle]; // measure again when the title changes
+		void [currentTitle, snapTitle]; // measure again when the title changes
 		const frame = requestAnimationFrame(measure); // wait for the editor to mount
 		const observer = new ResizeObserver(measure); // and when the available width changes
 		observer.observe(line);
@@ -42,17 +42,17 @@
 	});
 </script>
 
-<!-- The saved title with the snapshot's differences marked. Unchanged titles (or no snapshot
+<!-- The current title with the snapshot's differences marked. Unchanged titles (or no snapshot
      picked yet) are shown as plain text, because a diff with no changes shows nothing. -->
 {#snippet title()}
 	{#if changed}
 		<DocDiffView
 			{schema}
 			parent={titleToDocJSON(snapTitle ?? '')}
-			doc={titleToDocJSON(savedTitle)}
+			doc={titleToDocJSON(currentTitle)}
 		/>
 	{:else}
-		<DocSnapshotView doc={titleToDocJSON(savedTitle)} />
+		<DocSnapshotView doc={titleToDocJSON(currentTitle)} />
 	{/if}
 {/snippet}
 
@@ -89,8 +89,7 @@
 	.title-line :global(.ProseMirror > *) {
 		overflow: hidden;
 		white-space: nowrap;
-    margin-top: 0px;
+		margin-top: 0px;
 		text-overflow: ellipsis;
 	}
-
 </style>

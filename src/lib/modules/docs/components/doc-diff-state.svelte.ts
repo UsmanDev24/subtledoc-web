@@ -11,20 +11,20 @@ import { untrack } from 'svelte';
  * The panel always starts closed.
  */
 export function createDocDiffState(editor: Editor) {
+	// The document as the page opened it. Never moves: "Changes this session" compares with it.
+	const startDocJSON = editor.getDocJSON();
 	// The saved document. Captured before any edit, and moved forward by `markSaved`.
 	let baseDoc = editor.state.doc;
-	// Raw: large doc JSON shouldn't be deep-proxied.
-	let baseDocJSON = $state.raw<NodeJSON>(editor.getDocJSON());
 
 	let panelOpen = $state(false);
 	let hasChanges = $state(false);
 	// Goes up on every edit, so autosave can restart its timer even when `hasChanges` stays true.
 	let editVersion = $state(0);
 	// Raw: large doc JSON shouldn't be deep-proxied.
-	let currentDocJSON = $state.raw<NodeJSON>(baseDocJSON);
+	let currentDocJSON = $state.raw<NodeJSON>(startDocJSON);
 	// Where the user's cursor is in the main editor; the diff view scrolls to it.
 	let focusPos = $state(0);
-	// What the edits are compared against. null = the saved document.
+	// The snapshot picked in History, which is compared with the current document.
 	let parentOverride = $state.raw<{
 		id: string;
 		doc: NodeJSON;
@@ -65,14 +65,13 @@ export function createDocDiffState(editor: Editor) {
 	});
 
 	return {
-		/** The saved document as JSON. */
-		get baseDocJSON() {
-			return baseDocJSON;
+		/** The document as it was when the page opened, as JSON. */
+		get startDocJSON() {
+			return startDocJSON;
 		},
 		/** The document was saved while the page stays open: what was saved is now the saved version. */
 		markSaved(doc: NodeJSON) {
 			baseDoc = editor.schema.nodeFromJSON(doc);
-			baseDocJSON = doc;
 			hasChanges = !editor.state.doc.eq(baseDoc);
 		},
 		get panelOpen() {
@@ -90,31 +89,23 @@ export function createDocDiffState(editor: Editor) {
 		get currentDocJSON() {
 			return currentDocJSON;
 		},
-		/**
-		 * The newer doc of the diff. While a snapshot is picked from History it is the
-		 * saved doc (history is compared with the saved version, not with unsaved edits);
-		 * otherwise it is the live editor content.
-		 */
-		get diffDocJSON() {
-			return parentOverride ? baseDocJSON : currentDocJSON;
-		},
 		get focusPos() {
 			return focusPos;
 		},
-		/** The doc the edits are compared against: a picked snapshot, or the saved doc. */
+		/** Content of the picked snapshot, or null when none is picked. */
 		get parentDocJSON() {
-			return parentOverride?.doc ?? baseDocJSON;
+			return parentOverride?.doc ?? null;
 		},
 		get parentLabel() {
-			return parentOverride?.label ?? 'the saved version';
+			return parentOverride?.label ?? '';
 		},
-		/** Id of the picked snapshot, or null when comparing with the saved doc. */
+		/** Id of the picked snapshot, or null when none is picked. */
 		get parentSnapId() {
 			return parentOverride?.id ?? null;
 		},
-		/** Title of the picked snapshot (empty when none is picked). */
+		/** Title of the picked snapshot, or undefined when none is picked. */
 		get parentTitle() {
-			return parentOverride?.title ?? '';
+			return parentOverride?.title;
 		},
 		setParent(snap: { id: string; doc: NodeJSON; title: string; label: string }) {
 			parentOverride = snap;

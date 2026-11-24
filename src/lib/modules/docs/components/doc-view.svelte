@@ -101,8 +101,8 @@
 {#snippet titleDiffField()}
 	<DocTitleDiff
 		schema={editor.schema}
-		savedTitle={title}
-		snapTitle={diff.parentSnapId ? diff.parentTitle : undefined}
+		currentTitle={title}
+		snapTitle={diff.parentTitle}
 	/>
 {/snippet}
 
@@ -186,8 +186,8 @@
 					onback={windowSize.isMobile ? diff.resetParent : undefined}
 					titleDiff={windowSize.isMobile ? titleDiffField : undefined}
 					schema={editor.schema}
-					savedDoc={diff.baseDocJSON}
-					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
+					currentDoc={diff.currentDocJSON}
+					snapDoc={diff.parentDocJSON}
 					snapLabel={diff.parentLabel}
 				/>
 			{/if}
