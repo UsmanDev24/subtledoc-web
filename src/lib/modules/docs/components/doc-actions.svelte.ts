@@ -58,6 +58,8 @@ export function createDocActions({
 	let saveDialogOpen = $state(false);
 	let isSaving = $state(false);
 	let isDeleting = $state(false);
+	// True after a save failed, until the next save is tried.
+	let saveFailed = $state(false);
 	// Set once a snapshot was created in this session.
 	let sessionBackedUp = false;
 
@@ -113,6 +115,7 @@ export function createDocActions({
 	async function persist({ createBackup, note }: { createBackup: boolean; note?: string }) {
 		if (!user) return;
 		isSaving = true;
+		saveFailed = false;
 
 		const docJSON = editor.getDocJSON();
 
@@ -136,6 +139,7 @@ export function createDocActions({
 		isSaving = false;
 
 		if (result instanceof Error) {
+			saveFailed = true;
 			console.error(result.message)
 			toast.error(result.message || "Couldn't save the document. Try again.");
 			return; // dialog (if open) stays open so nothing typed is lost
@@ -201,6 +205,9 @@ export function createDocActions({
 		},
 		get canConfirm() {
 			return canConfirm;
+		},
+		get saveFailed() {
+			return saveFailed;
 		},
 		// Actions
 		handleCancel,

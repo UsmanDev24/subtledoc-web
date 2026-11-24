@@ -14,6 +14,7 @@
 	import DocHistorySplit from './doc-history-split.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveButton from './doc-save-button.svelte';
+	import DocSaveStatus, { type SaveStatus } from './doc-save-status.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
@@ -113,6 +114,17 @@
 			}
 		}
 	});
+
+	// What the save indicator shows
+	const saveStatus: SaveStatus = $derived(
+		docActions.isSaving
+			? 'saving'
+			: docActions.saveFailed
+				? 'error'
+				: diff.hasChanges || tagsChanged || title.trim() !== savedTitle.trim()
+					? 'unsaved'
+					: 'saved'
+	);
 
 	// Mobile: one "view" at a time, the editor or a panel tab.
 	const mobileView: DocView = $derived(diff.panelOpen ? panelTab : 'edit');
@@ -248,6 +260,9 @@
 				{/snippet}
 				{#snippet actions()}
 					{#if !historyActive}
+						{#if isEditing}
+							<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
+						{/if}
 						<DocSaveButton
 							saving={docActions.isSaving && !docActions.saveDialogOpen}
 							disabled={docActions.isSaving}
