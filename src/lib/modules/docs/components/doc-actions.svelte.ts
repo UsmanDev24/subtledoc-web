@@ -49,8 +49,8 @@ function generatePreview(text: string, maxLength = 160) {
  * Must be called during component initialization.
  *
  * Saving an existing document is one step. The first save of a session (the lifetime of the
- * page) creates a snapshot without a remark, of the version the page opened with. Later saves
- * only update, so History doesn't fill up. "Save with remark" opens a dialog and always creates
+ * page), manual or automatic, creates a snapshot without a remark, of the version the page
+ * opened with. Later saves only update, so History doesn't fill up. "Save with remark" opens a dialog and always creates
  * a snapshot when something changed; "Save without snapshot" skips it.
  */
 export function createDocActions({
@@ -75,6 +75,11 @@ export function createDocActions({
 	// Set once a snapshot was created in this session.
 	let sessionBackedUp = false;
 
+	/** The first save of a session that changes the document also creates a snapshot. */
+	function wantsSessionBackup() {
+		return !sessionBackedUp && contentChange();
+	}
+
 	// The dialog exists to add a remark, so asking for one there makes sense.
 	const canConfirm = $derived(!isSaving && remark.trim().length > 0);
 
@@ -96,12 +101,12 @@ export function createDocActions({
 		return true;
 	}
 
-	/** Save button and Ctrl/Cmd+S: save right away (the first save of a session also creates a snapshot). */
+	/** Save button and Ctrl/Cmd+S: save right away. */
 	function handleSaveClick() {
 		if (isSaving) return;
 		if (saveDialogOpen) return confirmSave();
 		if (!canSave()) return;
-		void persist({ createBackup: !sessionBackedUp && contentChange() });
+		void persist({ createBackup: wantsSessionBackup() });
 	}
 
 	/** Open the dialog to add a remark to the snapshot. Existing documents only. */
@@ -124,10 +129,13 @@ export function createDocActions({
 		void persist({ createBackup: contentChange(), note: remark.trim() });
 	}
 
-	/** Autosave: a quiet update without a snapshot. Failures show in the save indicator only. */
+	/**
+	 * Autosave: a quiet update. Only the first save of a session creates a snapshot; the rest
+	 * are plain updates. Failures show in the save indicator only.
+	 */
 	function autosave() {
 		if (isSaving || !user || !getTitle().trim()) return;
-		void persist({ createBackup: false, quiet: true });
+		void persist({ createBackup: wantsSessionBackup(), quiet: true });
 	}
 
 	async function persist({
