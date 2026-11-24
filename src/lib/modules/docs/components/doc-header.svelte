@@ -27,6 +27,8 @@
 		menu?: Snippet;
 		/** Primary actions (save, panel toggle), rendered last. */
 		actions?: Snippet;
+		/** Desktop only: replaces the title (input or text), e.g. a diff of the title. */
+		titleDiff?: Snippet;
 		/** Desktop only: rendered under the title. (On mobile it goes above the title, in the editor surface.) */
 		tags?: Snippet;
 	}
@@ -42,6 +44,7 @@
 		lead,
 		menu,
 		actions,
+		titleDiff,
 		tags
 	}: Props = $props();
 </script>
@@ -77,7 +80,9 @@
 			class="mx-auto flex h-14 w-full items-center gap-2 px-4 {editable ? 'max-w-4xl sm:px-6' : ''}"
 		>
 			{@render start?.()}
-			{#if editable}
+			{#if titleDiff}
+				<div class="min-w-0 flex-1">{@render titleDiff()}</div>
+			{:else if editable}
 				<DocTitleInput
 					bind:value={title}
 					class="min-w-0 flex-1 truncate text-xl font-semibold tracking-tight"

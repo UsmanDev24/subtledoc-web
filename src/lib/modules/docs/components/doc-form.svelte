@@ -19,6 +19,7 @@
 	import DocSaveDialog from './doc-save-dialog.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
 	import DocTagsInput from './doc-tags-input.svelte';
+	import DocTitleDiff from './doc-title-diff.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
 	import { createDocActions } from './doc-actions.svelte';
 
@@ -141,6 +142,14 @@
 	{/if}
 {/snippet}
 
+{#snippet titleDiffField()}
+	<DocTitleDiff
+		schema={editor.schema}
+		savedTitle={initialTitle}
+		snapTitle={diff.parentSnapId ? diff.parentTitle : undefined}
+	/>
+{/snippet}
+
 {#snippet changesTab()}
 	<!-- Sticky so the comparison base stays visible while scrolling the diff.
 	     -top-4 on mobile cancels the inline panel's top padding. -->
@@ -192,7 +201,7 @@
 		<div class="flex min-w-0 flex-1 flex-col">
 			<DocHeader
 				bind:title
-				editable={!historyMode}
+				titleDiff={historyMode ? titleDiffField : undefined}
 				isMobile={windowSize.isMobile}
 				oncancel={handleClose}
 				tags={tagsField}

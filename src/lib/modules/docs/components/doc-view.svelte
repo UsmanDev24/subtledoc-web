@@ -8,6 +8,7 @@
 	import DocHeader from './doc-header.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
 	import DocTagsInput from './doc-tags-input.svelte';
+	import DocTitleDiff from './doc-title-diff.svelte';
 	import DocPanel, { type DocPanelTab } from './doc-panel.svelte';
 	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
@@ -97,6 +98,14 @@
 	<DocTagsInput {tags} readonly />
 {/snippet}
 
+{#snippet titleDiffField()}
+	<DocTitleDiff
+		schema={editor.schema}
+		savedTitle={title}
+		snapTitle={diff.parentSnapId ? diff.parentTitle : undefined}
+	/>
+{/snippet}
+
 {#snippet historyTab()}
 	<DocHistoryList
 		docId={documentId}
@@ -121,6 +130,7 @@
 			<DocHeader
 				{title}
 				editable={false}
+				titleDiff={historyMode ? titleDiffField : undefined}
 				isMobile={windowSize.isMobile}
 				mobileLabel="Viewing"
 				tags={undefined}
