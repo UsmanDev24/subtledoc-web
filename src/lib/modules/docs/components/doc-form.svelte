@@ -110,21 +110,49 @@
 			// Without tags in the result (they weren't sent), the current ones stay as they are.
 			if (saved.tags) {
 				savedTags = saved.tags;
-				tags = saved.tags;
+				// Only replace the input if the tags weren't edited while the request ran
+				if (JSON.stringify($state.snapshot(tags)) === JSON.stringify(saved.sentTags)) {
+					tags = saved.tags;
+				}
 			}
 		}
 	});
 
+	const hasUnsaved = $derived(diff.hasChanges || tagsChanged || title.trim() !== savedTitle.trim());
+
 	// What the save indicator shows
 	const saveStatus: SaveStatus = $derived(
-		docActions.isSaving
-			? 'saving'
-			: docActions.saveFailed
-				? 'error'
-				: diff.hasChanges || tagsChanged || title.trim() !== savedTitle.trim()
-					? 'unsaved'
-					: 'saved'
+		docActions.isSaving ? 'saving' : docActions.saveFailed ? 'error' : hasUnsaved ? 'unsaved' : 'saved'
 	);
+
+	// ───────────── Autosave (existing documents) ─────────────
+	// Saves quietly (no snapshot, no toast) once the user stops editing for a moment. After a
+	// failed save it waits until the user retries from the indicator or saves, so a broken
+	// connection isn't hit every few seconds.
+	const AUTOSAVE_DELAY = 3000;
+
+	const canAutosave = $derived(
+		isEditing &&
+			!historyActive &&
+			hasUnsaved &&
+			!!title.trim() &&
+			!docActions.isSaving &&
+			!docActions.saveFailed &&
+			!docActions.saveDialogOpen
+	);
+
+	$effect(() => {
+		// Every edit (content, title or tags) restarts the timer; so does a finished save.
+		void [diff.editVersion, title, JSON.stringify(tags)];
+		if (!canAutosave) return;
+		const timer = setTimeout(docActions.autosave, AUTOSAVE_DELAY);
+		return () => clearTimeout(timer);
+	});
+
+	/** Leaving or hiding the tab: don't wait for the timer. */
+	function handleVisibilityChange() {
+		if (document.hidden && canAutosave) docActions.autosave();
+	}
 
 	// Mobile: one "view" at a time, the editor or a panel tab.
 	const mobileView: DocView = $derived(diff.panelOpen ? panelTab : 'edit');
@@ -159,6 +187,7 @@
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
+<svelte:document onvisibilitychange={handleVisibilityChange} />
 
 {#snippet tagsField()}
 	{#if historyMode}

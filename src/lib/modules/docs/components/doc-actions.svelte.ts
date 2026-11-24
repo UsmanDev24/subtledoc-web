@@ -26,6 +26,8 @@ export interface SavedDoc {
 	title: string;
 	/** The saved tags (new ones now have ids). Missing when the result doesn't include them. */
 	tags?: DocComplete['tags'];
+	/** The tags that were sent (a copy), to tell whether they were edited while saving. */
+	sentTags?: DocInput['tags'];
 }
 
 function generatePreview(text: string, maxLength = 160) {
@@ -112,7 +114,22 @@ export function createDocActions({
 		void persist({ createBackup: contentChange(), note: remark.trim() });
 	}
 
-	async function persist({ createBackup, note }: { createBackup: boolean; note?: string }) {
+	/** Autosave: a quiet update without a snapshot. Failures show in the save indicator only. */
+	function autosave() {
+		if (isSaving || !isEditing || !user || !getTitle().trim()) return;
+		void persist({ createBackup: false, quiet: true });
+	}
+
+	async function persist({
+		createBackup,
+		note,
+		quiet = false
+	}: {
+		createBackup: boolean;
+		note?: string;
+		/** No toasts (autosave). */
+		quiet?: boolean;
+	}) {
 		if (!user) return;
 		isSaving = true;
 		saveFailed = false;
@@ -128,6 +145,8 @@ export function createDocActions({
 			tags: getTags()
 		};
 
+		const sentTags = base.tags && $state.snapshot(base.tags);
+
 		const result = isEditing
 			? await docsStore.update(createBackup, {
 					id: getDocumentId()!,
@@ -141,7 +160,7 @@ export function createDocActions({
 		if (result instanceof Error) {
 			saveFailed = true;
 			console.error(result.message)
-			toast.error(result.message || "Couldn't save the document. Try again.");
+			if (!quiet) toast.error(result.message || "Couldn't save the document. Try again.");
 			return; // dialog (if open) stays open so nothing typed is lost
 		}
 
@@ -152,7 +171,7 @@ export function createDocActions({
 
 		saveDialogOpen = false;
 		remark = ''; // the page stays open, so the next remark dialog starts empty
-		toast.success(
+		if (!quiet) toast.success(
 			isEditing
 				? createBackup
 					? 'Document updated and snapshot saved'
@@ -161,7 +180,7 @@ export function createDocActions({
 		);
 
 		// Editing stays on the page; creating opens the new document
-		if (isEditing && onSaved) onSaved({ doc: docJSON, title: base.title, tags: result.tags });
+		if (isEditing && onSaved) onSaved({ doc: docJSON, title: base.title, tags: result.tags, sentTags });
 		else goto(resolve(`documents/${result.id}`));
 	}
 
@@ -214,6 +233,7 @@ export function createDocActions({
 		handleSaveClick,
 		handleSaveWithRemark,
 		handleSaveWithoutSnapshot,
+		autosave,
 		confirmSave,
 		handleDelete
 	};

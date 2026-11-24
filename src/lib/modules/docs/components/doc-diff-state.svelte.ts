@@ -18,6 +18,8 @@ export function createDocDiffState(editor: Editor, options: { initialOpen?: bool
 
 	let panelOpen = $state(options.initialOpen ?? false);
 	let hasChanges = $state(false);
+	// Goes up on every edit, so autosave can restart its timer even when `hasChanges` stays true.
+	let editVersion = $state(0);
 	// Raw: large doc JSON shouldn't be deep-proxied.
 	let currentDocJSON = $state.raw<NodeJSON>(baseDocJSON);
 	// Where the user's cursor is in the main editor; the diff view scrolls to it.
@@ -37,6 +39,7 @@ export function createDocDiffState(editor: Editor, options: { initialOpen?: bool
 	useDocChange(
 		() => {
 			hasChanges = !editor.state.doc.eq(baseDoc);
+			editVersion++;
 			if (panelOpen) syncCurrentDoc();
 		},
 		{ editor }
@@ -80,6 +83,9 @@ export function createDocDiffState(editor: Editor, options: { initialOpen?: bool
 		},
 		get hasChanges() {
 			return hasChanges;
+		},
+		get editVersion() {
+			return editVersion;
 		},
 		get currentDocJSON() {
 			return currentDocJSON;
