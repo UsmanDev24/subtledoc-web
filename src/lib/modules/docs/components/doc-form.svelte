@@ -1,6 +1,8 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { createEditor } from 'prosekit/core';
 	import { ProseKit } from 'prosekit/svelte';
 	import { defineExtension } from '#lib/modules/prosekit/extensions-main.js';
@@ -22,7 +24,7 @@
 	import DocTagsInput from './doc-tags-input.svelte';
 	import DocTitleDiff from './doc-title-diff.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
-	import { createDocActions } from './doc-actions.svelte';
+	import { createDocActions, type CreatedDoc, type SavedDoc } from './doc-actions.svelte';
 
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -33,7 +35,8 @@
 		initialTitle?: string;
 		initialContent?: string;
 		initialTags?: DocComplete['tags'];
-		key: string;
+		/** The update key. A new document gets it when it is created. */
+		key?: string;
 	}
 
 	const emptyDoc = JSON.stringify({
@@ -49,7 +52,10 @@
 		key,
 	}: Props = $props();
 
-	const isEditing = $derived(documentId !== undefined);
+	// A new document gets its id and key when it is first saved; the page stays open after that.
+	let currentId = $derived(documentId);
+	let docKey = $derived(key);
+	const isEditing = $derived(currentId !== undefined);
 	const windowSize = useWindowSize();
 
 	// ───────────── ProseKit ─────────────
@@ -93,29 +99,41 @@
 			tags.some((t) => !t.id || !savedTags.some((i) => i.id === t.id))
 	);
 
+	/** The page stays open after a save: what was just saved is now the saved version. */
+	function handleSaved(saved: SavedDoc) {
+		diff.markSaved(saved.doc);
+		savedTitle = saved.title;
+		// Tags the backend just created now have ids. Keep them so they aren't created again.
+		// Without tags in the result (they weren't sent), the current ones stay as they are.
+		if (saved.tags) {
+			savedTags = saved.tags;
+			// Only replace the input if the tags weren't edited while the request ran
+			if (JSON.stringify($state.snapshot(tags)) === JSON.stringify(saved.sentTags)) {
+				tags = saved.tags;
+			}
+		}
+	}
+
+	/** A new document was created: from now on this page edits it, without reloading. */
+	function handleCreated(created: CreatedDoc) {
+		currentId = created.id;
+		docKey = created.key;
+		handleSaved(created);
+		// Show the edit URL without navigating, so the editor keeps its cursor
+		goto(resolve(`documents/${created.id}/edit`), {});
+	}
+
 	const docActions = createDocActions({
 		editor,
-		getDocumentId: () => documentId,
+		getDocumentId: () => currentId,
 		getTitle: () => title,
-		key,
+		getKey: () => docKey,
 		// undefined = the backend leaves the tags alone
 		getTags: () => (tagsChanged ? tags : undefined),
 		// Snapshots are versions of the content and the title (tags are not versioned)
 		contentChange: () => diff.hasChanges || title.trim() !== savedTitle.trim(),
-		onSaved: (saved) => {
-			// The page stays open: what was just saved is now the saved version
-			diff.markSaved(saved.doc);
-			savedTitle = saved.title;
-			// Tags the backend just created now have ids. Keep them so they aren't created again.
-			// Without tags in the result (they weren't sent), the current ones stay as they are.
-			if (saved.tags) {
-				savedTags = saved.tags;
-				// Only replace the input if the tags weren't edited while the request ran
-				if (JSON.stringify($state.snapshot(tags)) === JSON.stringify(saved.sentTags)) {
-					tags = saved.tags;
-				}
-			}
-		}
+		onSaved: handleSaved,
+		onCreated: handleCreated
 	});
 
 	const hasUnsaved = $derived(diff.hasChanges || tagsChanged || title.trim() !== savedTitle.trim());
@@ -125,15 +143,15 @@
 		docActions.isSaving ? 'saving' : docActions.saveFailed ? 'error' : hasUnsaved ? 'unsaved' : 'saved'
 	);
 
-	// ───────────── Autosave (existing documents) ─────────────
-	// Saves quietly (no snapshot, no toast) once the user stops editing for a moment. After a
+	// ───────────── Autosave ─────────────
+	// Saves quietly (no snapshot, no toast) once the user stops editing for a moment. A new document
+	// is created by its first autosave (it needs a title). After a
 	// failed save it waits until the user retries from the indicator or saves, so a broken
 	// connection isn't hit every few seconds.
 	const AUTOSAVE_DELAY = 3000;
 
 	const canAutosave = $derived(
-		isEditing &&
-			!historyActive &&
+		!historyActive &&
 			hasUnsaved &&
 			!!title.trim() &&
 			!docActions.isSaving &&
@@ -235,9 +253,9 @@
 {/snippet}
 
 {#snippet historyTab()}
-	{#if documentId}
+	{#if currentId}
 		<DocHistoryList
-			docId={documentId}
+			docId={currentId}
 			selectedId={diff.parentSnapId}
 			onpick={(snap) => {
 				diff.setParent(snap);
@@ -289,7 +307,7 @@
 				{/snippet}
 				{#snippet actions()}
 					{#if !historyActive}
-						{#if isEditing}
+						{#if isEditing || hasUnsaved}
 							<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
 						{/if}
 						<DocSaveButton

@@ -12,12 +12,15 @@ interface Options {
 	/** Getters keep props reactive (the values can change after creation). */
 	getDocumentId: () => string | undefined;
 	getTitle: () => string;
-	key: string;
+	/** The document's update key. A new document gets it when it is created. */
+	getKey: () => string | undefined;
 	/** Tags to send. Return undefined to leave the document's tags unchanged. */
 	getTags: () => DocInput['tags'];
 	contentChange: () => boolean;
 	/** Called after an existing document was saved. Without it, the document's page opens. */
 	onSaved?: (saved: SavedDoc) => void;
+	/** Called after a new document was created. Without it, the document's page opens. */
+	onCreated?: (created: CreatedDoc) => void;
 }
 
 /** What an update saved, as it was when the request was sent. */
@@ -28,6 +31,12 @@ export interface SavedDoc {
 	tags?: DocComplete['tags'];
 	/** The tags that were sent (a copy), to tell whether they were edited while saving. */
 	sentTags?: DocInput['tags'];
+}
+
+/** A newly created document: what was saved, plus its id and update key. */
+export interface CreatedDoc extends SavedDoc {
+	id: string;
+	key: string;
 }
 
 function generatePreview(text: string, maxLength = 160) {
@@ -50,8 +59,9 @@ export function createDocActions({
 	getTitle,
 	getTags,
 	contentChange,
-	key,
-	onSaved
+	getKey,
+	onSaved,
+	onCreated
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(sessionState.authStore?.data?.user);
@@ -116,7 +126,7 @@ export function createDocActions({
 
 	/** Autosave: a quiet update without a snapshot. Failures show in the save indicator only. */
 	function autosave() {
-		if (isSaving || !isEditing || !user || !getTitle().trim()) return;
+		if (isSaving || !user || !getTitle().trim()) return;
 		void persist({ createBackup: false, quiet: true });
 	}
 
@@ -150,7 +160,7 @@ export function createDocActions({
 		const result = isEditing
 			? await docsStore.update(createBackup, {
 					id: getDocumentId()!,
-					key,
+					key: getKey()!,
 					...base
 				} satisfies DocUpdateInput)
 			: await docsStore.create(base satisfies DocInput);
@@ -164,7 +174,8 @@ export function createDocActions({
 			return; // dialog (if open) stays open so nothing typed is lost
 		}
 
-		if (createBackup) sessionBackedUp = true;
+		// A new document was just created, so the first update has nothing to back up
+		if (createBackup || !isEditing) sessionBackedUp = true;
 
 		// New tags were created by the backend, so refresh the tag list.
 		if (base.tags?.some((t) => !t.id)) void tagsStore.reload();
@@ -179,9 +190,12 @@ export function createDocActions({
 				: 'Document created'
 		);
 
-		// Editing stays on the page; creating opens the new document
-		if (isEditing && onSaved) onSaved({ doc: docJSON, title: base.title, tags: result.tags, sentTags });
-		else goto(resolve(`documents/${result.id}`));
+		// The page stays open after saving or creating
+		const saved = { doc: docJSON, title: base.title, tags: result.tags, sentTags };
+		if (isEditing && onSaved) onSaved(saved);
+		else if (!isEditing && onCreated) {
+			onCreated({ ...saved, id: result.id, key: (result as DocComplete).key });
+		} else goto(resolve(`documents/${result.id}`));
 	}
 
 	async function handleDelete() {
