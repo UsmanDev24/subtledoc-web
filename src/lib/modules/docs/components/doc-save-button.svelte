@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { Save, LoaderCircle, ChevronDown, MessageSquarePlus, SaveOff } from '@lucide/svelte';
+	import { Save, ChevronDown, MessageSquarePlus, SaveOff } from '@lucide/svelte';
 
 	interface Props {
-		/** Show the spinner and "Saving..." label. */
-		saving: boolean;
+		/** Disabled while a save is running. The save status icon shows the progress. */
 		disabled?: boolean;
 		onclick: () => void;
 		/** Provide both to attach the "more save options" arrow to Save (desktop). */
@@ -14,7 +13,6 @@
 	}
 
 	let {
-		saving,
 		disabled = false,
 		onclick,
 		onsaveWithRemark,
@@ -27,13 +25,8 @@
 <!-- Button group: Save and the arrow share one rounded shape, split by a thin divider. -->
 <div class="inline-flex items-center">
 	<Button size="sm" class="h-8 gap-1.5 {hasMore ? 'rounded-r-none' : ''}" {onclick} {disabled}>
-		{#if saving}
-			<LoaderCircle class="h-4 w-4 animate-spin" />
-			Saving...
-		{:else}
-			<Save class="h-4 w-4" />
-			Save
-		{/if}
+		<Save class="h-4 w-4" />
+		Save
 	</Button>
 
 	{#if hasMore}

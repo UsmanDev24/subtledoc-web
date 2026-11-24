@@ -310,7 +310,6 @@
 							<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
 						{/if}
 						<DocSaveButton
-							saving={docActions.isSaving && !docActions.saveDialogOpen}
 							disabled={docActions.isSaving}
 							onclick={docActions.handleSaveClick}
 							onsaveWithRemark={isEditing && !windowSize.isMobile
