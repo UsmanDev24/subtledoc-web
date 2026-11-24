@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { NodeJSON } from 'prosekit/core';
 	import type { Schema } from '@prosekit/pm/model';
 	import { ArrowLeft } from '@lucide/svelte';
@@ -19,6 +20,8 @@
 		stacked?: boolean;
 		/** Shows a back bar above the panes (mobile: back to the list). */
 		onback?: () => void;
+		/** Shown in the back bar, right of the back button (mobile: the title diff). */
+		titleDiff?: Snippet;
 	}
 
 	let {
@@ -27,18 +30,22 @@
 		snapDoc,
 		snapLabel,
 		stacked = false,
-		onback
+		onback,
+		titleDiff
 	}: Props = $props();
 
 	const headerHeight = $derived(stacked ? 'h-10' : 'h-12');
 </script>
 
 {#if onback}
-	<div class="flex h-11 shrink-0 items-center border-b px-2">
-		<Button variant="ghost" size="sm" class="h-8 gap-1.5 px-2" onclick={onback}>
+	<div class="flex h-11 shrink-0 items-center gap-1 border-b px-2">
+		<Button variant="ghost" size="sm" class="h-8 shrink-0 gap-1.5 px-2" onclick={onback}>
 			<ArrowLeft class="h-4 w-4" />
 			History
 		</Button>
+		{#if titleDiff}
+			<div class="min-w-0 flex-1">{@render titleDiff()}</div>
+		{/if}
 	</div>
 {/if}
 

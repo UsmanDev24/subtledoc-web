@@ -277,6 +277,7 @@
 				<DocHistorySplit
 					stacked={windowSize.isMobile}
 					onback={windowSize.isMobile ? diff.resetParent : undefined}
+					titleDiff={windowSize.isMobile ? titleDiffField : undefined}
 					schema={editor.schema}
 					savedDoc={diff.baseDocJSON}
 					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
