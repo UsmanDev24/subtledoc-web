@@ -24,8 +24,8 @@ interface Options {
 export interface SavedDoc {
 	doc: NodeJSON;
 	title: string;
-	/** The saved tags; new ones now have ids. */
-	tags: DocComplete['tags'];
+	/** The saved tags (new ones now have ids). Missing when the result doesn't include them. */
+	tags?: DocComplete['tags'];
 }
 
 function generatePreview(text: string, maxLength = 160) {
@@ -37,8 +37,10 @@ function generatePreview(text: string, maxLength = 160) {
  * Save / delete / cancel logic and the state of the "save with remark" dialog.
  * Must be called during component initialization.
  *
- * Saving an existing document is one step and creates a snapshot without a remark.
- * "Save with remark" opens a dialog; "Save without snapshot" skips the snapshot.
+ * Saving an existing document is one step. The first save of a session (the lifetime of the
+ * page) creates a snapshot without a remark, of the version the page opened with. Later saves
+ * only update, so History doesn't fill up. "Save with remark" opens a dialog and always creates
+ * a snapshot when something changed; "Save without snapshot" skips it.
  */
 export function createDocActions({
 	editor,
@@ -56,6 +58,8 @@ export function createDocActions({
 	let saveDialogOpen = $state(false);
 	let isSaving = $state(false);
 	let isDeleting = $state(false);
+	// Set once a snapshot was created in this session.
+	let sessionBackedUp = false;
 
 	// The dialog exists to add a remark, so asking for one there makes sense.
 	const canConfirm = $derived(!isSaving && remark.trim().length > 0);
@@ -78,12 +82,12 @@ export function createDocActions({
 		return true;
 	}
 
-	/** Save button and Ctrl/Cmd+S: save right away (edits also create a snapshot). */
+	/** Save button and Ctrl/Cmd+S: save right away (the first save of a session also creates a snapshot). */
 	function handleSaveClick() {
 		if (isSaving) return;
 		if (saveDialogOpen) return confirmSave();
 		if (!canSave()) return;
-		void persist({ createBackup: contentChange() });
+		void persist({ createBackup: !sessionBackedUp && contentChange() });
 	}
 
 	/** Open the dialog to add a remark to the snapshot. Existing documents only. */
@@ -136,6 +140,8 @@ export function createDocActions({
 			toast.error(result.message || "Couldn't save the document. Try again.");
 			return; // dialog (if open) stays open so nothing typed is lost
 		}
+
+		if (createBackup) sessionBackedUp = true;
 
 		// New tags were created by the backend, so refresh the tag list.
 		if (base.tags?.some((t) => !t.id)) void tagsStore.reload();

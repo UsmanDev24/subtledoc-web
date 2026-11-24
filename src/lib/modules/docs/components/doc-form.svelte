@@ -106,8 +106,11 @@
 			diff.markSaved(saved.doc);
 			savedTitle = saved.title;
 			// Tags the backend just created now have ids. Keep them so they aren't created again.
-			savedTags = saved.tags;
-			tags = saved.tags;
+			// Without tags in the result (they weren't sent), the current ones stay as they are.
+			if (saved.tags) {
+				savedTags = saved.tags;
+				tags = saved.tags;
+			}
 		}
 	});
 
