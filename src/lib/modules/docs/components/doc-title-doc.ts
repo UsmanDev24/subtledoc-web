@@ -1,10 +1,10 @@
 import type { NodeJSON } from 'prosekit/core';
 
 /**
- * Wraps a plain title in a one-paragraph doc so the title can be diffed with the same
- * viewer as the document body (`DocDiffView`).
+ * Wraps a plain title in a one-heading doc so the title can be shown and diffed with the
+ * same viewers as the document body (`DocSnapshotView`, `DocDiffView`).
  *
- * ProseMirror doesn't allow an empty text node, so an empty title becomes an empty paragraph.
+ * ProseMirror doesn't allow an empty text node, so an empty title becomes an empty heading.
  */
 export function titleToDocJSON(title: string): NodeJSON {
 	const text = title.trim();
@@ -12,8 +12,8 @@ export function titleToDocJSON(title: string): NodeJSON {
 		type: 'doc',
 		content: [
 			{
-				type: 'paragraph',
-				attrs: { textAlign: 'left' },
+				type: 'heading',
+				attrs: { level: 2, textAlign: 'left' },
 				...(text ? { content: [{ type: 'text', text }] } : {})
 			}
 		]
