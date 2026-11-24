@@ -177,8 +177,6 @@
 					schema={editor.schema}
 					savedDoc={diff.baseDocJSON}
 					snapDoc={diff.parentSnapId ? diff.parentDocJSON : null}
-					savedTitle={title}
-					snapTitle={diff.parentTitle}
 					snapLabel={diff.parentLabel}
 				/>
 			{/if}
