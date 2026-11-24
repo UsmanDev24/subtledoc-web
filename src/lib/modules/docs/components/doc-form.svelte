@@ -283,7 +283,6 @@
 					{#if isEditing}
 						<DocViewSwitcher
 							view={mobileView}
-							hasChanges={diff.hasChanges}
 							onselect={selectMobileView}
 						/>
 					{:else}
@@ -323,7 +322,7 @@
 						/>
 					{/if}
 					{#if isEditing && !windowSize.isMobile}
-						<DocPanelToggle bind:open={diff.panelOpen} hasChanges={diff.hasChanges} />
+						<DocPanelToggle bind:open={diff.panelOpen} />
 					{/if}
 				{/snippet}
 			</DocHeader>
