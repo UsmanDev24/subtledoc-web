@@ -5,6 +5,8 @@
 	export type PickedSnap = {
 		id: string;
 		doc: NodeJSON;
+		/** The document's title when the snapshot was taken. */
+		title: string;
 		/** How to refer to it in the UI, e.g. `snapshot “Fixed typos”`. */
 		label: string;
 	};
@@ -119,6 +121,7 @@
 		onpick({
 			id: snap.id,
 			doc,
+			title: result.title,
 			label: remark ? `snapshot “${remark}”` : `the snapshot from ${formatDateTime(snap.createdAt)}`
 		});
 	}

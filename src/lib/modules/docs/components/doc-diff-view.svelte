@@ -17,9 +17,11 @@
 		 * Omit it (e.g. on a readonly page) to leave scrolling alone.
 		 */
 		focusPos?: number;
+		/** Classes for the diff text. Defaults to `text-sm`. */
+		class?: string;
 	}
 
-	let { schema, parent, doc, focusPos }: Props = $props();
+	let { schema, parent, doc, focusPos, class: className = 'text-sm' }: Props = $props();
 
 	const commit = $derived(commitBetween(schema, parent, doc));
 	const diffEditor = $derived(commit ? createEditor({ extension: defineExtension(commit) }) : null);
@@ -73,7 +75,7 @@
 </script>
 
 {#if diffEditor}
-	<div {@attach diffEditor.mount} class="ProseMirror diff-view text-sm outline-none"></div>
+	<div {@attach diffEditor.mount} class="ProseMirror diff-view {className} outline-none"></div>
 {:else}
 	<p class="py-10 text-center text-sm text-muted-foreground">No changes yet.</p>
 {/if}

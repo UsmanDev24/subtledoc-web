@@ -62,6 +62,7 @@ export type DocComplete = {
 export type DocSnapPreview = {
 	id: string;
 	preview: string;
+	title: string;
 	remark: string | undefined | null;
 	docId: string;
 	authorId: string;
@@ -72,6 +73,7 @@ export type DocSnap = {
 	id: string;
 	content: string;
 	preview: string;
+	title: string;
 	remark: string | undefined | null;
 	docId: string;
 	authorId: string;
