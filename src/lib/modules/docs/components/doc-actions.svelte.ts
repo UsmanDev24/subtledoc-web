@@ -1,11 +1,11 @@
-import type { Editor } from 'prosekit/core';
+import type { Editor, NodeJSON } from 'prosekit/core';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
 import { docsStore } from '../doc-store.svelte';
 import { tagsStore } from '#lib/modules/tags/tag-store.svelte.js';
-import type { DocInput, DocUpdateInput } from '../doc-types';
+import type { DocComplete, DocInput, DocUpdateInput } from '../doc-types';
 
 interface Options {
 	editor: Editor;
@@ -16,6 +16,16 @@ interface Options {
 	/** Tags to send. Return undefined to leave the document's tags unchanged. */
 	getTags: () => DocInput['tags'];
 	contentChange: () => boolean;
+	/** Called after an existing document was saved. Without it, the document's page opens. */
+	onSaved?: (saved: SavedDoc) => void;
+}
+
+/** What an update saved, as it was when the request was sent. */
+export interface SavedDoc {
+	doc: NodeJSON;
+	title: string;
+	/** The saved tags; new ones now have ids. */
+	tags: DocComplete['tags'];
 }
 
 function generatePreview(text: string, maxLength = 160) {
@@ -37,6 +47,7 @@ export function createDocActions({
 	getTags,
 	contentChange,
 	key,
+	onSaved
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(sessionState.authStore?.data?.user);
@@ -99,9 +110,11 @@ export function createDocActions({
 		if (!user) return;
 		isSaving = true;
 
+		const docJSON = editor.getDocJSON();
+
 		const base = {
 			title: getTitle().trim(),
-			content: JSON.stringify(editor.getDocJSON()),
+			content: JSON.stringify(docJSON),
 			preview: generatePreview(editor.view.state.doc.textContent),
 			remark: isEditing ? note || undefined : undefined,
 			authorId: user.id,
@@ -128,6 +141,7 @@ export function createDocActions({
 		if (base.tags?.some((t) => !t.id)) void tagsStore.reload();
 
 		saveDialogOpen = false;
+		remark = ''; // the page stays open, so the next remark dialog starts empty
 		toast.success(
 			isEditing
 				? createBackup
@@ -136,7 +150,9 @@ export function createDocActions({
 				: 'Document created'
 		);
 
-		goto(resolve(`documents/${result.id}`));
+		// Editing stays on the page; creating opens the new document
+		if (isEditing && onSaved) onSaved({ doc: docJSON, title: base.title, tags: result.tags });
+		else goto(resolve(`documents/${result.id}`));
 	}
 
 	async function handleDelete() {

@@ -11,9 +11,10 @@ import { untrack } from 'svelte';
  * `initialOpen` decides whether the panel starts open (e.g. on desktop while editing).
  */
 export function createDocDiffState(editor: Editor, options: { initialOpen?: boolean } = {}) {
-	// The saved document, captured once (before any edit).
-	const baseDoc = editor.state.doc;
-	const baseDocJSON = editor.getDocJSON();
+	// The saved document. Captured before any edit, and moved forward by `markSaved`.
+	let baseDoc = editor.state.doc;
+	// Raw: large doc JSON shouldn't be deep-proxied.
+	let baseDocJSON = $state.raw<NodeJSON>(editor.getDocJSON());
 
 	let panelOpen = $state(options.initialOpen ?? false);
 	let hasChanges = $state(false);
@@ -62,7 +63,15 @@ export function createDocDiffState(editor: Editor, options: { initialOpen?: bool
 
 	return {
 		/** The saved document as JSON. */
-		baseDocJSON,
+		get baseDocJSON() {
+			return baseDocJSON;
+		},
+		/** The document was saved while the page stays open: what was saved is now the saved version. */
+		markSaved(doc: NodeJSON) {
+			baseDoc = editor.schema.nodeFromJSON(doc);
+			baseDocJSON = doc;
+			hasChanges = !editor.state.doc.eq(baseDoc);
+		},
 		get panelOpen() {
 			return panelOpen;
 		},

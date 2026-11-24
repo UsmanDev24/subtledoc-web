@@ -81,12 +81,15 @@
 
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
+	// The saved title and tags. They move forward on save, because the page stays open.
+	let savedTitle = $derived(initialTitle);
+	let savedTags = $derived<NonNullable<DocInput['tags']>>(initialTags);
 
 	// Tags without an id are new: the backend creates them. Only the ids matter for existing ones.
 	let tags = $derived<NonNullable<DocInput['tags']>>(initialTags);
 	const tagsChanged = $derived(
-		tags.length !== initialTags.length ||
-			tags.some((t) => !t.id || !initialTags.some((i) => i.id === t.id))
+		tags.length !== savedTags.length ||
+			tags.some((t) => !t.id || !savedTags.some((i) => i.id === t.id))
 	);
 
 	const docActions = createDocActions({
@@ -97,7 +100,15 @@
 		// undefined = the backend leaves the tags alone
 		getTags: () => (tagsChanged ? tags : undefined),
 		// Snapshots are versions of the content and the title (tags are not versioned)
-		contentChange: () => diff.hasChanges || title.trim() !== initialTitle.trim()
+		contentChange: () => diff.hasChanges || title.trim() !== savedTitle.trim(),
+		onSaved: (saved) => {
+			// The page stays open: what was just saved is now the saved version
+			diff.markSaved(saved.doc);
+			savedTitle = saved.title;
+			// Tags the backend just created now have ids. Keep them so they aren't created again.
+			savedTags = saved.tags;
+			tags = saved.tags;
+		}
 	});
 
 	// Mobile: one "view" at a time, the editor or a panel tab.
@@ -145,7 +156,7 @@
 {#snippet titleDiffField()}
 	<DocTitleDiff
 		schema={editor.schema}
-		savedTitle={initialTitle}
+		{savedTitle}
 		snapTitle={diff.parentSnapId ? diff.parentTitle : undefined}
 	/>
 {/snippet}
