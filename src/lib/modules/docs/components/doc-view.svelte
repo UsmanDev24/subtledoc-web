@@ -60,12 +60,12 @@
 	const historyMode = $derived(historyActive && !windowSize.isMobile);
 	// Mobile: picking a snapshot replaces the list with the split; the back bar returns to it.
 	const mobileDetail = $derived(
-		historyActive && windowSize.isMobile && diff.parentSnapId !== null
+		historyActive && windowSize.isMobile && diff.snapId !== null
 	);
 
 	// Leaving history forgets the picked snapshot, so History starts with nothing selected.
 	$effect(() => {
-		if (!historyActive) diff.resetParent();
+		if (!historyActive) diff.clearSnap();
 	});
 
 	// Mobile: one "view" at a time, the document or a panel tab.
@@ -102,16 +102,16 @@
 	<DocTitleDiff
 		schema={editor.schema}
 		currentTitle={title}
-		snapTitle={diff.parentTitle}
+		snapTitle={diff.snapTitle}
 	/>
 {/snippet}
 
 {#snippet historyTab()}
 	<DocHistoryList
 		docId={documentId}
-		selectedId={diff.parentSnapId}
+		selectedId={diff.snapId}
 		onpick={(snap) => {
-			diff.setParent(snap);
+			diff.pickSnap(snap);
 		}}
 	/>
 {/snippet}
@@ -183,12 +183,12 @@
 			{#if historyMode || mobileDetail}
 				<DocHistorySplit
 					stacked={windowSize.isMobile}
-					onback={windowSize.isMobile ? diff.resetParent : undefined}
+					onback={windowSize.isMobile ? diff.clearSnap : undefined}
 					titleDiff={windowSize.isMobile ? titleDiffField : undefined}
 					schema={editor.schema}
 					currentDoc={diff.currentDocJSON}
-					snapDoc={diff.parentDocJSON}
-					snapLabel={diff.parentLabel}
+					snapDoc={diff.snapDocJSON}
+					snapLabel={diff.snapLabel}
 				/>
 			{/if}
 

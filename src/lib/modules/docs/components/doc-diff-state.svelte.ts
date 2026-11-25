@@ -25,7 +25,7 @@ export function createDocDiffState(editor: Editor) {
 	// Where the user's cursor is in the main editor; the diff view scrolls to it.
 	let focusPos = $state(0);
 	// The snapshot picked in History, which is compared with the current document.
-	let parentOverride = $state.raw<{
+	let pickedSnap = $state.raw<{
 		id: string;
 		doc: NodeJSON;
 		title: string;
@@ -93,25 +93,25 @@ export function createDocDiffState(editor: Editor) {
 			return focusPos;
 		},
 		/** Content of the picked snapshot, or null when none is picked. */
-		get parentDocJSON() {
-			return parentOverride?.doc ?? null;
+		get snapDocJSON() {
+			return pickedSnap?.doc ?? null;
 		},
-		get parentLabel() {
-			return parentOverride?.label ?? '';
+		get snapLabel() {
+			return pickedSnap?.label ?? '';
 		},
 		/** Id of the picked snapshot, or null when none is picked. */
-		get parentSnapId() {
-			return parentOverride?.id ?? null;
+		get snapId() {
+			return pickedSnap?.id ?? null;
 		},
 		/** Title of the picked snapshot, or undefined when none is picked. */
-		get parentTitle() {
-			return parentOverride?.title;
+		get snapTitle() {
+			return pickedSnap?.title;
 		},
-		setParent(snap: { id: string; doc: NodeJSON; title: string; label: string }) {
-			parentOverride = snap;
+		pickSnap(snap: { id: string; doc: NodeJSON; title: string; label: string }) {
+			pickedSnap = snap;
 		},
-		resetParent() {
-			parentOverride = null;
+		clearSnap() {
+			pickedSnap = null;
 		}
 	};
 }
