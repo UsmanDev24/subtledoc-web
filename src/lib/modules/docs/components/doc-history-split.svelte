@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { NodeJSON } from 'prosekit/core';
 	import type { Schema } from '@prosekit/pm/model';
-	import { ArrowLeft, Copy, EllipsisVertical, RotateCcw } from '@lucide/svelte';
+	import { ArrowLeft, Copy, EllipsisVertical, LoaderCircle, RotateCcw } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import DocSnapshotView from './doc-snapshot-view.svelte';
@@ -26,6 +26,8 @@
 		/** Snapshot menu actions. An item stays disabled until its handler is given. */
 		onrestore?: () => void;
 		oncopy?: () => void;
+		/** A copy is being created: the item shows a spinner and can't be used again. */
+		copying?: boolean;
 	}
 
 	let {
@@ -37,7 +39,8 @@
 		onback,
 		titleDiff,
 		onrestore,
-		oncopy
+		oncopy,
+		copying = false
 	}: Props = $props();
 
 	const headerHeight = $derived(stacked ? 'h-10' : 'h-12');
@@ -85,9 +88,20 @@
 							<RotateCcw class="h-4 w-4" />
 							Restore this version
 						</DropdownMenu.Item>
-						<DropdownMenu.Item class="gap-2" onclick={oncopy} disabled={!oncopy}>
-							<Copy class="h-4 w-4" />
-							Create a copy
+						<!-- Stays open while copying, so the spinner can be seen -->
+						<DropdownMenu.Item
+							class="gap-2"
+							onclick={oncopy}
+							disabled={!oncopy || copying}
+							closeOnSelect={false}
+						>
+							{#if copying}
+								<LoaderCircle class="h-4 w-4 animate-spin" />
+								Creating copy…
+							{:else}
+								<Copy class="h-4 w-4" />
+								Create a copy
+							{/if}
 						</DropdownMenu.Item>
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>

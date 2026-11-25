@@ -127,6 +127,7 @@
 		getDocumentId: () => currentId,
 		getTitle: () => title,
 		getKey: () => docKey,
+		mode: 'edit',
 		// undefined = the backend leaves the tags alone
 		getTags: () => (tagsChanged ? tags : undefined),
 		// Snapshots are versions of the content and the title (tags are not versioned)
@@ -143,15 +144,16 @@
 	);
 
 	// ───────────── Autosave ─────────────
-	// Saves quietly (no snapshot, no toast) once the user stops editing for a moment. A new document
-	// is created by its first autosave (it needs a title). After a
-	// failed save it waits until the user retries from the indicator or saves, so a broken
-	// connection isn't hit every few seconds.
+	// Saves quietly (no toast) once the user stops editing for a moment. The first save of a
+	// session also creates a snapshot. A new document is created by its first autosave (it needs
+	// a title). After a failed save it waits until the user retries from the indicator or saves,
+	// so a broken connection isn't hit every few seconds.
 	const AUTOSAVE_DELAY = 3000;
 
+	// Also while History is open: editing is paused there, but edits made just before opening it
+	// are still waiting to be saved.
 	const canAutosave = $derived(
-		!historyActive &&
-			hasUnsaved &&
+		hasUnsaved &&
 			!!title.trim() &&
 			!docActions.isSaving &&
 			!docActions.saveFailed &&
@@ -181,6 +183,21 @@
 		}
 		panelTab = view;
 		diff.panelOpen = true;
+	}
+
+	/** Create a copy of the picked snapshot. It opens in a new page, so unsaved edits would be lost. */
+	function handleCopySnapshot() {
+		if (!diff.snapDocJSON) return;
+		if (
+			hasUnsaved &&
+			!confirm('You have unsaved changes. The copy opens in a new page and they will be lost.')
+		)
+			return;
+		void docActions.handleCopy({
+			doc: diff.snapDocJSON,
+			title: diff.snapTitle ?? title,
+			tags: $state.snapshot(tags)
+		});
 	}
 
 	/** Leave the page, asking first if that would throw edits away. */
@@ -340,6 +357,8 @@
 					currentDoc={diff.currentDocJSON}
 					snapDoc={diff.snapDocJSON}
 					snapLabel={diff.snapLabel}
+					oncopy={handleCopySnapshot}
+					copying={docActions.isCopying}
 				/>
 			{/if}
 

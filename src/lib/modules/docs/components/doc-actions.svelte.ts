@@ -21,6 +21,8 @@ interface Options {
 	onSaved?: (saved: SavedDoc) => void;
 	/** Called after a new document was created. Without it, the document's page opens. */
 	onCreated?: (created: CreatedDoc) => void;
+	/** Which page this is. A copy of a snapshot opens in the same mode. Defaults to 'view'. */
+	mode?: 'edit' | 'view';
 }
 
 /** What an update saved, as it was when the request was sent. */
@@ -61,7 +63,8 @@ export function createDocActions({
 	contentChange,
 	getKey,
 	onSaved,
-	onCreated
+	onCreated,
+	mode = 'view'
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(sessionState.authStore?.data?.user);
@@ -70,6 +73,7 @@ export function createDocActions({
 	let saveDialogOpen = $state(false);
 	let isSaving = $state(false);
 	let isDeleting = $state(false);
+	let isCopying = $state(false);
 	// True after a save failed, until the next save is tried.
 	let saveFailed = $state(false);
 	// Set once a snapshot was created in this session.
@@ -206,6 +210,47 @@ export function createDocActions({
 		} else goto(resolve(`documents/${result.id}`));
 	}
 
+	/** Creates a new document from a snapshot and opens it in the same mode as this page. */
+	async function handleCopy({
+		doc,
+		title,
+		tags
+	}: {
+		/** The snapshot's content. */
+		doc: NodeJSON;
+		/** The snapshot's title. The copy is called "Copy of …". */
+		title: string;
+		tags: DocInput['tags'];
+	}) {
+		if (isCopying) return;
+		if (!user) {
+			toast.error('You need to be signed in to copy.');
+			return;
+		}
+		isCopying = true;
+
+		const result = await docsStore.create({
+			title: `Copy of ${title}`,
+			content: JSON.stringify(doc),
+			preview: generatePreview(editor.schema.nodeFromJSON(doc).textContent),
+			authorId: user.id,
+			tags
+		} satisfies DocInput);
+
+		isCopying = false;
+
+		if (result instanceof Error) {
+			toast.error(result.message || "Couldn't create the copy. Try again.");
+			return;
+		}
+
+		// New tags were created by the backend, so refresh the tag list.
+		if (tags?.some((t) => !t.id)) void tagsStore.reload();
+
+		toast.success('Copy created');
+		goto(resolve(mode === 'edit' ? `documents/${result.id}/edit` : `documents/${result.id}`));
+	}
+
 	async function handleDelete() {
 		if (!isEditing || isDeleting) return;
 		if (!confirm("Delete this document? This can't be undone.")) return;
@@ -244,6 +289,9 @@ export function createDocActions({
 		get isDeleting() {
 			return isDeleting;
 		},
+		get isCopying() {
+			return isCopying;
+		},
 		get canConfirm() {
 			return canConfirm;
 		},
@@ -256,6 +304,7 @@ export function createDocActions({
 		handleSaveWithRemark,
 		handleSaveWithoutSnapshot,
 		autosave,
+		handleCopy,
 		confirmSave,
 		handleDelete
 	};

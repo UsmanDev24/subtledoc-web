@@ -13,8 +13,12 @@
 	let doc: DocComplete | null = $state(null);
 
 	let isLoading = $state(true);
-	async function loadDoc(docId: string) {
-		const data = await docsStore.getDoc(docId);
+	async function loadDoc(id: string) {
+		// A different document (e.g. after "Create a copy"): drop the old form, so the new one
+		// starts fresh instead of keeping the old editor and side panel.
+		isLoading = true;
+		const data = await docsStore.getDoc(id);
+		if (id !== docId) return; // the user moved on to another document meanwhile
 		if (data instanceof Error) {
 			toast.error(data.message);
 			goto(resolve('dashboard'));

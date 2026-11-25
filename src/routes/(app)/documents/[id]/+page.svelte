@@ -14,8 +14,10 @@
 	let doc: DocComplete | null = $state(null);
 
 	let isLoading = $state(true);
-	async function loadDoc(docId: string) {
-		const data = await docsStore.getDoc(docId);
+	async function loadDoc(id: string) {
+		isLoading = true;
+		const data = await docsStore.getDoc(id);
+		if (id !== docId) return; 
 		if (data instanceof Error) {
 			toast.error(data.message);
 			goto(resolve('dashboard'));

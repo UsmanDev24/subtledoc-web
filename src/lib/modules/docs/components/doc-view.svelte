@@ -88,6 +88,16 @@
 		getTags: () => tags
 	});
 
+	/** Create a copy of the picked snapshot and open it. */
+	function handleCopySnapshot() {
+		if (!diff.snapDocJSON) return;
+		void docActions.handleCopy({
+			doc: diff.snapDocJSON,
+			title: diff.snapTitle ?? title,
+			tags: $state.snapshot(tags)
+		});
+	}
+
 	function handleEdit() {
 		goto(resolve(`documents/${documentId}/edit`));
 	}
@@ -189,6 +199,8 @@
 					currentDoc={diff.currentDocJSON}
 					snapDoc={diff.snapDocJSON}
 					snapLabel={diff.snapLabel}
+					oncopy={handleCopySnapshot}
+					copying={docActions.isCopying}
 				/>
 			{/if}
 
