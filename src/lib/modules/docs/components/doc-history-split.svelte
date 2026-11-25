@@ -2,8 +2,9 @@
 	import type { Snippet } from 'svelte';
 	import type { NodeJSON } from 'prosekit/core';
 	import type { Schema } from '@prosekit/pm/model';
-	import { ArrowLeft } from '@lucide/svelte';
+	import { ArrowLeft, Copy, EllipsisVertical, RotateCcw } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import DocSnapshotView from './doc-snapshot-view.svelte';
 	import DocDiffView from './doc-diff-view.svelte';
 
@@ -22,6 +23,9 @@
 		onback?: () => void;
 		/** Shown in the back bar, right of the back button (mobile: the title diff). */
 		titleDiff?: Snippet;
+		/** Snapshot menu actions. An item stays disabled until its handler is given. */
+		onrestore?: () => void;
+		oncopy?: () => void;
 	}
 
 	let {
@@ -31,7 +35,9 @@
 		snapLabel,
 		stacked = false,
 		onback,
-		titleDiff
+		titleDiff,
+		onrestore,
+		oncopy
 	}: Props = $props();
 
 	const headerHeight = $derived(stacked ? 'h-10' : 'h-12');
@@ -57,10 +63,35 @@
 		: 'grid-cols-2 divide-x'}"
 >
 	<section class="flex min-h-0 min-w-0 flex-col">
-		<div class="flex {headerHeight} shrink-0 items-center border-b px-4">
-			<p class="min-w-0 truncate text-sm font-medium text-muted-foreground first-letter:uppercase">
+		<div class="flex {headerHeight} shrink-0 items-center gap-1 border-b pr-2 pl-4">
+			<p
+				class="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground first-letter:uppercase"
+			>
 				{snapDoc ? snapLabel : 'Snapshot'}
 			</p>
+			<!-- Actions for the picked snapshot. Only the header is fixed, the content scrolls. -->
+			{#if snapDoc}
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger>
+						{#snippet child({ props })}
+							<Button {...props} variant="ghost" size="icon" class="h-8 w-8 shrink-0">
+								<EllipsisVertical class="h-4 w-4" />
+								<span class="sr-only">Snapshot actions</span>
+							</Button>
+						{/snippet}
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end" class="w-48">
+						<DropdownMenu.Item class="gap-2" onclick={onrestore} disabled={!onrestore}>
+							<RotateCcw class="h-4 w-4" />
+							Restore this version
+						</DropdownMenu.Item>
+						<DropdownMenu.Item class="gap-2" onclick={oncopy} disabled={!oncopy}>
+							<Copy class="h-4 w-4" />
+							Create a copy
+						</DropdownMenu.Item>
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
+			{/if}
 		</div>
 		<div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
 			{#if snapDoc}
