@@ -23,6 +23,8 @@ interface Options {
 	onSaved?: (saved: SavedDoc) => void;
 	/** Called after a new document was created. Without it, the document's page opens. */
 	onCreated?: (created: CreatedDoc) => void;
+	/** Called after a snapshot was restored (the editor already holds its content). */
+	onRestored?: (restored: SavedDoc) => void;
 	/** Which page this is. A copy of a snapshot opens in the same mode. Defaults to 'view'. */
 	mode?: 'edit' | 'view';
 }
@@ -67,6 +69,7 @@ export function createDocActions({
 	getKey,
 	onSaved,
 	onCreated,
+	onRestored,
 	mode = 'view'
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
@@ -280,6 +283,55 @@ export function createDocActions({
 		goto(resolve(mode === 'edit' ? `documents/${result.id}/edit` : `documents/${result.id}`));
 	}
 
+	/**
+	 * Puts a snapshot's content and title back as the document. The update always creates a
+	 * snapshot, so the version being replaced stays in History. Returns whether it worked.
+	 */
+	async function handleRestore({
+		doc,
+		title,
+		remark: note,
+	}: {
+		/** The snapshot's content. */
+		doc: NodeJSON;
+		/** The snapshot's title. */
+		title: string;
+		remark: string;
+	}) {
+		if (!isEditing || isSaving) return false;
+		if (!user) {
+			toast.error('You need to be signed in to restore.');
+			return false;
+		}
+		isSaving = true;
+		saveFailed = false;
+
+		const restoredTitle = title.trim();
+		const result = await docsStore.update(true, {
+			id: getDocumentId()!,
+			key: getKey()!,
+			title: restoredTitle,
+			content: JSON.stringify(doc),
+			preview: generatePreview(editor.schema.nodeFromJSON(doc).textContent),
+			remark: note,
+			authorId: user.id
+		} satisfies DocUpdateInput);
+
+		isSaving = false;
+
+		if (result instanceof Error) {
+			console.error(result.message);
+			toast.error(result.message || "Couldn't restore this version. Try again.");
+			return false;
+		}
+
+		sessionBackedUp = true;
+		editor.setContent(doc);
+		onRestored?.({ doc, title: restoredTitle, tags: result.tags });
+		toast.success('Version restored');
+		return true;
+	}
+
 	async function handleDelete() {
 		if (!isEditing || isDeleting) return;
 		if (!confirm("Delete this document? This can't be undone.")) return;
@@ -335,6 +387,7 @@ export function createDocActions({
 		autosave,
 		saveNow,
 		handleCopy,
+		handleRestore,
 		confirmSave,
 		handleDelete
 	};

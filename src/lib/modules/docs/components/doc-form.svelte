@@ -20,6 +20,7 @@
 	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
+	import DocRestoreDialog from './doc-restore-dialog.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
 	import DocTagsInput from './doc-tags-input.svelte';
 	import DocTitleDiff from './doc-title-diff.svelte';
@@ -122,6 +123,12 @@
 		replaceState(resolve(`documents/${created.id}/edit`), {});
 	}
 
+	/** A snapshot was restored: the editor holds its content, now show its title too. */
+	function handleRestored(restored: SavedDoc) {
+		title = restored.title;
+		handleSaved(restored);
+	}
+
 	const docActions = createDocActions({
 		editor,
 		getDocumentId: () => currentId,
@@ -134,7 +141,8 @@
 		contentChange: () => diff.hasChanges || title.trim() !== savedTitle.trim(),
 		hasUnsaved: () => hasUnsaved,
 		onSaved: handleSaved,
-		onCreated: handleCreated
+		onCreated: handleCreated,
+		onRestored: handleRestored
 	});
 
 	const hasUnsaved = $derived(diff.hasChanges || tagsChanged || title.trim() !== savedTitle.trim());
@@ -211,6 +219,44 @@
 			});
 		} finally {
 			preparingCopy = false;
+		}
+	}
+
+	let restoreOpen = $state(false);
+	let restoring = $state(false);
+
+	/** "Restore this version" in the snapshot menu: ask first. */
+	function handleRestoreSnapshot() {
+		if (!diff.snapDocJSON || restoring || preparingCopy || docActions.isCopying) return;
+		restoreOpen = true;
+	}
+
+	/**
+	 * Confirmed. Unsaved edits are saved first, so the version being replaced is what the user
+	 * last had. Only if that fails, the user decides whether to restore anyway and lose them.
+	 */
+	async function confirmRestore() {
+		const snapDoc = diff.snapDocJSON;
+		if (!snapDoc || restoring) return;
+		const snapName = diff.snapTitle ?? title;
+		const label = diff.snapLabel;
+
+		restoring = true;
+		try {
+			if (hasUnsaved && !(await docActions.saveNow())) {
+				if (!confirm("Couldn't save your changes. Restore anyway? They will be lost.")) return;
+			}
+			const restored = await docActions.handleRestore({
+				doc: snapDoc,
+				title: snapName,
+				remark: `Restored from ${label}`
+			});
+			if (restored) {
+				restoreOpen = false;
+				diff.panelOpen = false; // leave History and show the restored document
+			}
+		} finally {
+			restoring = false;
 		}
 	}
 
@@ -371,6 +417,7 @@
 					currentDoc={diff.currentDocJSON}
 					snapDoc={diff.snapDocJSON}
 					snapLabel={diff.snapLabel}
+					onrestore={handleRestoreSnapshot}
 					oncopy={handleCopySnapshot}
 					copying={docActions.isCopying || preparingCopy}
 				/>
@@ -406,6 +453,13 @@
 		{/if}
 	</div>
 </ProseKit>
+
+<DocRestoreDialog
+	bind:open={restoreOpen}
+	label={diff.snapLabel}
+	{restoring}
+	onconfirm={confirmRestore}
+/>
 
 <!-- Save dialog (edits only) -->
 <DocSaveDialog
