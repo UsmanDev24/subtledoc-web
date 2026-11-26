@@ -12,8 +12,8 @@ interface Options {
 	/** Getters keep props reactive (the values can change after creation). */
 	getDocumentId: () => string | undefined;
 	getTitle: () => string;
-	/** The document's update key. A new document gets it when it is created. */
-	getKey: () => string | undefined;
+	/** The document's update key. A new document gets it when it is created. Only saving needs it. */
+	getKey?: () => string | undefined;
 	/** Tags to send. Return undefined to leave the document's tags unchanged. */
 	getTags: () => DocInput['tags'];
 	contentChange: () => boolean;
@@ -66,7 +66,7 @@ export function createDocActions({
 	getTags,
 	contentChange,
 	hasUnsaved = () => false,
-	getKey,
+	getKey = () => undefined,
 	onSaved,
 	onCreated,
 	onRestored,
@@ -290,7 +290,7 @@ export function createDocActions({
 	async function handleRestore({
 		doc,
 		title,
-		remark: note,
+		remark: note
 	}: {
 		/** The snapshot's content. */
 		doc: NodeJSON;

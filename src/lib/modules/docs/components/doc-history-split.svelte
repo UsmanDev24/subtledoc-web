@@ -23,8 +23,9 @@
 		onback?: () => void;
 		/** Shown in the back bar, right of the back button (mobile: the title diff). */
 		titleDiff?: Snippet;
-		/** Snapshot menu actions. An item stays disabled until its handler is given. */
+		/** Restore changes the document, so it only exists where editing is possible: without a handler the item is left out. */
 		onrestore?: () => void;
+		/** Create a copy. Disabled until a handler is given. */
 		oncopy?: () => void;
 		/** A copy is being created: the item shows a spinner and can't be used again. */
 		copying?: boolean;
@@ -84,10 +85,12 @@
 						{/snippet}
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content align="end" class="w-48">
-						<DropdownMenu.Item class="gap-2" onclick={onrestore} disabled={!onrestore}>
-							<RotateCcw class="h-4 w-4" />
-							Restore this version
-						</DropdownMenu.Item>
+						{#if onrestore}
+							<DropdownMenu.Item class="gap-2" onclick={onrestore}>
+								<RotateCcw class="h-4 w-4" />
+								Restore this version
+							</DropdownMenu.Item>
+						{/if}
 						<!-- Stays open while copying, so the spinner can be seen -->
 						<DropdownMenu.Item
 							class="gap-2"

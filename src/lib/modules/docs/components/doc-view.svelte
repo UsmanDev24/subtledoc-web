@@ -85,7 +85,8 @@
 		editor,
 		getDocumentId: () => documentId,
 		getTitle: () => title,
-		getTags: () => tags
+		getTags: () => tags,
+		contentChange: () => false // only change while editing
 	});
 
 	/** Create a copy of the picked snapshot and open it. */
