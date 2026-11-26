@@ -132,6 +132,7 @@
 		getTags: () => (tagsChanged ? tags : undefined),
 		// Snapshots are versions of the content and the title (tags are not versioned)
 		contentChange: () => diff.hasChanges || title.trim() !== savedTitle.trim(),
+		hasUnsaved: () => hasUnsaved,
 		onSaved: handleSaved,
 		onCreated: handleCreated
 	});
@@ -185,19 +186,32 @@
 		diff.panelOpen = true;
 	}
 
-	/** Create a copy of the picked snapshot. It opens in a new page, so unsaved edits would be lost. */
-	function handleCopySnapshot() {
-		if (!diff.snapDocJSON) return;
-		if (
-			hasUnsaved &&
-			!confirm('You have unsaved changes. The copy opens in a new page and they will be lost.')
-		)
-			return;
-		void docActions.handleCopy({
-			doc: diff.snapDocJSON,
-			title: diff.snapTitle ?? title,
-			tags: $state.snapshot(tags)
-		});
+	// True while unsaved edits are saved before a copy; the copy item shows its spinner meanwhile.
+	let preparingCopy = $state(false);
+
+	/**
+	 * Create a copy of the picked snapshot. It opens in a new page, so unsaved edits are saved
+	 * first. Only if that fails, the user decides whether to copy anyway and lose them.
+	 */
+	async function handleCopySnapshot() {
+		const snapDoc = diff.snapDocJSON;
+		if (!snapDoc || preparingCopy) return;
+		const snapName = diff.snapTitle ?? title;
+
+		preparingCopy = true;
+		try {
+			if (hasUnsaved && !(await docActions.saveNow())) {
+				if (!confirm("Couldn't save your changes. Copy anyway? They will be lost.")) return;
+			}
+			await docActions.handleCopy({
+				doc: snapDoc,
+				title: snapName,
+				// After the save, so tags the backend just created already have their ids
+				tags: $state.snapshot(tags)
+			});
+		} finally {
+			preparingCopy = false;
+		}
 	}
 
 	/** Leave the page, asking first if that would throw edits away. */
@@ -358,7 +372,7 @@
 					snapDoc={diff.snapDocJSON}
 					snapLabel={diff.snapLabel}
 					oncopy={handleCopySnapshot}
-					copying={docActions.isCopying}
+					copying={docActions.isCopying || preparingCopy}
 				/>
 			{/if}
 

@@ -17,6 +17,8 @@ interface Options {
 	/** Tags to send. Return undefined to leave the document's tags unchanged. */
 	getTags: () => DocInput['tags'];
 	contentChange: () => boolean;
+	/** Anything not saved yet: content, title or tags. Defaults to nothing (the view page). */
+	hasUnsaved?: () => boolean;
 	/** Called after an existing document was saved. Without it, the document's page opens. */
 	onSaved?: (saved: SavedDoc) => void;
 	/** Called after a new document was created. Without it, the document's page opens. */
@@ -61,6 +63,7 @@ export function createDocActions({
 	getTitle,
 	getTags,
 	contentChange,
+	hasUnsaved = () => false,
 	getKey,
 	onSaved,
 	onCreated,
@@ -133,6 +136,19 @@ export function createDocActions({
 		void persist({ createBackup: contentChange(), note: remark.trim() });
 	}
 
+	/** The save that is running now, if any. */
+	let currentSave: Promise<boolean> | null = null;
+
+	/** Saves and tells whether it worked. */
+	function persist(options: Parameters<typeof runPersist>[0]) {
+		const run = runPersist(options);
+		currentSave = run;
+		void run.finally(() => {
+			if (currentSave === run) currentSave = null;
+		});
+		return run;
+	}
+
 	/**
 	 * Autosave: a quiet update. Only the first save of a session creates a snapshot; the rest
 	 * are plain updates. Failures show in the save indicator only.
@@ -142,7 +158,18 @@ export function createDocActions({
 		void persist({ createBackup: wantsSessionBackup(), quiet: true });
 	}
 
-	async function persist({
+	/**
+	 * Saves whatever is unsaved right now and says whether it worked. Quiet, like autosave.
+	 * Waits for a running save first. For when the page is about to be left.
+	 */
+	async function saveNow() {
+		if (currentSave) await currentSave;
+		if (!hasUnsaved()) return true;
+		if (!getTitle().trim()) return false;
+		return persist({ createBackup: wantsSessionBackup(), quiet: true });
+	}
+
+	async function runPersist({
 		createBackup,
 		note,
 		quiet = false
@@ -152,7 +179,7 @@ export function createDocActions({
 		/** No toasts (autosave). */
 		quiet?: boolean;
 	}) {
-		if (!user) return;
+		if (!user) return false;
 		isSaving = true;
 		saveFailed = false;
 
@@ -183,7 +210,7 @@ export function createDocActions({
 			saveFailed = true;
 			console.error(result.message)
 			if (!quiet) toast.error(result.message || "Couldn't save the document. Try again.");
-			return; // dialog (if open) stays open so nothing typed is lost
+			return false; // dialog (if open) stays open so nothing typed is lost
 		}
 
 		// A new document was just created, so the first update has nothing to back up
@@ -208,6 +235,8 @@ export function createDocActions({
 		else if (!isEditing && onCreated) {
 			onCreated({ ...saved, id: result.id, key: (result as DocComplete).key });
 		} else goto(resolve(`documents/${result.id}`));
+
+		return true;
 	}
 
 	/** Creates a new document from a snapshot and opens it in the same mode as this page. */
@@ -304,6 +333,7 @@ export function createDocActions({
 		handleSaveWithRemark,
 		handleSaveWithoutSnapshot,
 		autosave,
+		saveNow,
 		handleCopy,
 		confirmSave,
 		handleDelete
