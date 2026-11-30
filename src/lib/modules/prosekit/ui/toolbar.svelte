@@ -182,12 +182,6 @@
 						command: () => editor.commands.dedentList()
 					}
 				: undefined,
-			insertImage: editor.commands.insertImage
-				? {
-						isActive: false,
-						canExec: editor.commands.insertImage.canExec()
-					}
-				: undefined,
 			alignLeft: editor.commands.setTextAlign
 				? {
 						isActive: isTextAlignActive(editor, 'left'),
@@ -216,278 +210,95 @@
 						command: () => editor.commands.setTextAlign('justify')
 					}
 				: undefined,
+			// Insert when the cursor is outside a table, remove when it is inside one.
 			table: {
-				command: () => editor.commands.insertTable({ row: 3, col: 3 }),
-				removeCommand: () => editor.commands.deleteTable(),
-				isActive: editor.commands.deleteTable.canExec()
+				isActive: editor.commands.deleteTable.canExec(),
+				canExec: true,
+				command: () =>
+					editor.commands.deleteTable.canExec()
+						? editor.commands.deleteTable()
+						: editor.commands.insertTable({ row: 3, col: 3 })
 			}
 		};
 	}
+
+	type Key = keyof ReturnType<typeof getToolbarItems>;
+
+	// Buttons in the order they appear. A divider is drawn between groups.
+	// `activeLabel` is the tooltip used while the button is active.
+	const groups: {
+		items: { key: Key; label: string; activeLabel?: string; icon: typeof Undo2 }[];
+	}[] = [
+		{
+			items: [
+				{ key: 'undo', label: 'Undo', icon: Undo2 },
+				{ key: 'redo', label: 'Redo', icon: Redo2 }
+			]
+		},
+		{
+			items: [
+				{ key: 'heading1', label: 'Heading 1', icon: Heading1 },
+				{ key: 'heading2', label: 'Heading 2', icon: Heading2 },
+				{ key: 'heading3', label: 'Heading 3', icon: Heading3 }
+			]
+		},
+		{
+			items: [
+				{ key: 'bold', label: 'Bold', icon: Bold },
+				{ key: 'italic', label: 'Italic', icon: Italic },
+				{ key: 'underline', label: 'Underline', icon: Underline },
+				{ key: 'strike', label: 'Strike', icon: Strikethrough },
+				{ key: 'code', label: 'Code', icon: Code }
+			]
+		},
+		{
+			items: [
+				{ key: 'alignLeft', label: 'Align left', icon: AlignLeft },
+				{ key: 'alignCenter', label: 'Align center', icon: AlignCenter },
+				{ key: 'alignRight', label: 'Align right', icon: AlignRight },
+				{ key: 'alignJustify', label: 'Justify', icon: AlignJustify }
+			]
+		},
+		{
+			items: [
+				{ key: 'bulletList', label: 'Bullet List', icon: List },
+				{ key: 'orderedList', label: 'Ordered List', icon: ListOrdered },
+				{ key: 'taskList', label: 'Task List', icon: ListChecks },
+				{ key: 'toggleList', label: 'Toggle List', icon: ListCollapse },
+				{ key: 'indentList', label: 'Increase indentation', icon: IndentIncrease },
+				{ key: 'dedentList', label: 'Decrease indentation', icon: IndentDecrease }
+			]
+		},
+		{
+			items: [
+				{ key: 'blockquote', label: 'Blockquote', icon: TextQuote },
+				{ key: 'codeBlock', label: 'Code Block', icon: SquareCode },
+				{ key: 'table', label: 'Insert Table', activeLabel: 'Remove Table', icon: Table },
+				{ key: 'horizontalRule', label: 'Divider', icon: Minus }
+			]
+		}
+	];
 
 	const items = useEditorDerivedValue(getToolbarItems);
 </script>
 
 <div class={props.className}>
-	<!-- History -->
-	{#if $items.undo}
-		<Button
-			pressed={$items.undo.isActive}
-			disabled={!$items.undo.canExec}
-			onClick={$items.undo.command}
-			tooltip="Undo"
-		>
-			<Undo2 class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.redo}
-		<Button
-			pressed={$items.redo.isActive}
-			disabled={!$items.redo.canExec}
-			onClick={$items.redo.command}
-			tooltip="Redo"
-		>
-			<Redo2 class="size-4" />
-		</Button>
-	{/if}
-
-	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
-
-	<!-- Headings -->
-	{#if $items.heading1}
-		<Button
-			pressed={$items.heading1.isActive}
-			disabled={!$items.heading1.canExec}
-			onClick={$items.heading1.command}
-			tooltip="Heading 1"
-		>
-			<Heading1 class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.heading2}
-		<Button
-			pressed={$items.heading2.isActive}
-			disabled={!$items.heading2.canExec}
-			onClick={$items.heading2.command}
-			tooltip="Heading 2"
-		>
-			<Heading2 class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.heading3}
-		<Button
-			pressed={$items.heading3.isActive}
-			disabled={!$items.heading3.canExec}
-			onClick={$items.heading3.command}
-			tooltip="Heading 3"
-		>
-			<Heading3 class="size-4" />
-		</Button>
-	{/if}
-
-	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
-
-	<!-- Marks -->
-	{#if $items.bold}
-		<Button
-			pressed={$items.bold.isActive}
-			disabled={!$items.bold.canExec}
-			onClick={$items.bold.command}
-			tooltip="Bold"
-		>
-			<Bold class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.italic}
-		<Button
-			pressed={$items.italic.isActive}
-			disabled={!$items.italic.canExec}
-			onClick={$items.italic.command}
-			tooltip="Italic"
-		>
-			<Italic class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.underline}
-		<Button
-			pressed={$items.underline.isActive}
-			disabled={!$items.underline.canExec}
-			onClick={$items.underline.command}
-			tooltip="Underline"
-		>
-			<Underline class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.strike}
-		<Button
-			pressed={$items.strike.isActive}
-			disabled={!$items.strike.canExec}
-			onClick={$items.strike.command}
-			tooltip="Strike"
-		>
-			<Strikethrough class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.code}
-		<Button
-			pressed={$items.code.isActive}
-			disabled={!$items.code.canExec}
-			onClick={$items.code.command}
-			tooltip="Code"
-		>
-			<Code class="size-4" />
-		</Button>
-	{/if}
-
-	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
-
-	<!-- Align -->
-	{#if $items.alignLeft}
-		<Button
-			pressed={$items.alignLeft.isActive}
-			disabled={!$items.alignLeft.canExec}
-			onClick={$items.alignLeft.command}
-			tooltip="Align left"
-		>
-			<AlignLeft class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.alignCenter}
-		<Button
-			pressed={$items.alignCenter.isActive}
-			disabled={!$items.alignCenter.canExec}
-			onClick={$items.alignCenter.command}
-			tooltip="Align center"
-		>
-			<AlignCenter class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.alignRight}
-		<Button
-			pressed={$items.alignRight.isActive}
-			disabled={!$items.alignRight.canExec}
-			onClick={$items.alignRight.command}
-			tooltip="Align right"
-		>
-			<AlignRight class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.alignJustify}
-		<Button
-			pressed={$items.alignJustify.isActive}
-			disabled={!$items.alignJustify.canExec}
-			onClick={$items.alignJustify.command}
-			tooltip="Justify"
-		>
-			<AlignJustify class="size-4" />
-		</Button>
-	{/if}
-
-	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
-
-	<!-- Lists -->
-	{#if $items.bulletList}
-		<Button
-			pressed={$items.bulletList.isActive}
-			disabled={!$items.bulletList.canExec}
-			onClick={$items.bulletList.command}
-			tooltip="Bullet List"
-		>
-			<List class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.orderedList}
-		<Button
-			pressed={$items.orderedList.isActive}
-			disabled={!$items.orderedList.canExec}
-			onClick={$items.orderedList.command}
-			tooltip="Ordered List"
-		>
-			<ListOrdered class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.taskList}
-		<Button
-			pressed={$items.taskList.isActive}
-			disabled={!$items.taskList.canExec}
-			onClick={$items.taskList.command}
-			tooltip="Task List"
-		>
-			<ListChecks class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.toggleList}
-		<Button
-			pressed={$items.toggleList.isActive}
-			disabled={!$items.toggleList.canExec}
-			onClick={$items.toggleList.command}
-			tooltip="Toggle List"
-		>
-			<ListCollapse class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.indentList}
-		<Button
-			pressed={$items.indentList.isActive}
-			disabled={!$items.indentList.canExec}
-			onClick={$items.indentList.command}
-			tooltip="Increase indentation"
-		>
-			<IndentIncrease class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.dedentList}
-		<Button
-			pressed={$items.dedentList.isActive}
-			disabled={!$items.dedentList.canExec}
-			onClick={$items.dedentList.command}
-			tooltip="Decrease indentation"
-		>
-			<IndentDecrease class="size-4" />
-		</Button>
-	{/if}
-
-	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
-
-	<!-- Insert -->
-	{#if $items.blockquote}
-		<Button
-			pressed={$items.blockquote.isActive}
-			disabled={!$items.blockquote.canExec}
-			onClick={$items.blockquote.command}
-			tooltip="Blockquote"
-		>
-			<TextQuote class="size-4" />
-		</Button>
-	{/if}
-	{#if $items.codeBlock}
-		<Button
-			pressed={$items.codeBlock.isActive}
-			disabled={!$items.codeBlock.canExec}
-			onClick={$items.codeBlock.command}
-			tooltip="Code Block"
-		>
-			<SquareCode class="size-4" />
-		</Button>
-	{/if}
-	<Button
-		onClick={() => {
-			if ($items.table.isActive) return $items.table.removeCommand();
-			$items.table.command();
-		}}
-		pressed={$items.table.isActive}
-		tooltip={$items.table.isActive ? 'Remove Table' : 'Insert Table'}
-	>
-		<Table class="size-4" />
-	</Button>
-
-	{#if $items.horizontalRule}
-		<Button
-			pressed={$items.horizontalRule.isActive}
-			disabled={!$items.horizontalRule.canExec}
-			onClick={$items.horizontalRule.command}
-			tooltip="Divider"
-		>
-			<Minus class="size-4" />
-		</Button>
-	{/if}
+	{#each groups as group, i}
+		{#if i > 0}
+			<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+		{/if}
+		{#each group.items as item (item.key)}
+			{@const state = $items[item.key]}
+			{#if state}
+				<Button
+					pressed={state.isActive}
+					disabled={!state.canExec}
+					onClick={state.command}
+					tooltip={state.isActive && item.activeLabel ? item.activeLabel : item.label}
+				>
+					<item.icon class="size-4" />
+				</Button>
+			{/if}
+		{/each}
+	{/each}
 </div>
