@@ -286,7 +286,7 @@
 </script>
 
 <div class={props.className}>
-	{#each groups as group, i}
+	{#each groups as group, i (group)}
 		{#if i > 0}
 			<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
 		{/if}
@@ -323,6 +323,40 @@
 								disabled={!state.canExec}
 								onSelect={state.command}
 							>
+								{item.label}
+							</DropdownMenu.Item>
+						{/if}
+					{/each}
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+		{:else if group.items[0].key === 'alignLeft' && $items.alignLeft}
+			{@const current = group.items.find((item) => $items[item.key]?.isActive) ?? group.items[0]}
+			{@const CurrentIcon = current.icon}
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props: triggerProps })}
+						<UiButton
+							{...triggerProps}
+							variant="ghost"
+							size="sm"
+							class="shrink-0 gap-1 px-2"
+							aria-label="Text alignment"
+						>
+							<CurrentIcon class="size-4" />
+							<ChevronDown class="size-4 opacity-60" />
+						</UiButton>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="start">
+					{#each group.items as item (item.key)}
+						{@const state = $items[item.key]}
+						{#if state}
+							<DropdownMenu.Item
+								class={state.isActive ? 'bg-accent' : ''}
+								disabled={!state.canExec}
+								onSelect={state.command}
+							>
+								<item.icon class="size-4" />
 								{item.label}
 							</DropdownMenu.Item>
 						{/if}
