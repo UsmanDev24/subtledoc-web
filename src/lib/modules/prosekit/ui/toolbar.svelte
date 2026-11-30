@@ -301,7 +301,7 @@
 							size="sm"
 							class="w-28 shrink-0 justify-between px-2 font-normal"
 						>
-							{active?.label ?? 'Paragraph'}
+							{active?.label ?? 'Normal text'}
 							<ChevronDown class="size-4 opacity-60" />
 						</UiButton>
 					{/snippet}
@@ -313,7 +313,7 @@
 						disabled={!active}
 						onSelect={() => active && $items[active.key]?.command()}
 					>
-						Paragraph
+						Normal text
 					</DropdownMenu.Item>
 					{#each group.items as item (item.key)}
 						{@const state = $items[item.key]}
