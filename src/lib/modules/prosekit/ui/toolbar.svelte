@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { Editor } from 'prosekit/core';
 	import type { Uploader } from 'prosekit/extensions/file';
 	import { useEditorDerivedValue } from 'prosekit/svelte';
@@ -10,6 +11,7 @@
 		Bold,
 		ChevronDown,
 		Code,
+		Ellipsis,
 		Heading1,
 		Heading2,
 		Heading3,
@@ -283,11 +285,45 @@
 	];
 
 	const items = useEditorDerivedValue(getToolbarItems);
+
+	// The two dropdown groups always stay in the row. Only plain buttons can move to the "..." menu.
+	const menuKeys: Key[] = ['heading1', 'alignLeft'];
+	const flat = groups.filter((g) => !menuKeys.includes(g.items[0].key)).flatMap((g) => g.items);
+
+	const MORE_BUTTON_WIDTH = 40;
+
+	let container = $state<HTMLElement>();
+	// Index (in `flat`) of the first button that doesn't fit. Infinity means everything fits.
+	let hiddenFrom = $state(Infinity);
+
+	async function measure() {
+		if (!container) return;
+		// Show everything first, then see what doesn't fit. This all happens before the browser paints.
+		hiddenFrom = Infinity;
+		await tick();
+		if (container.scrollWidth <= container.clientWidth) return;
+
+		const limit = container.getBoundingClientRect().right - MORE_BUTTON_WIDTH;
+		for (const node of container.querySelectorAll<HTMLElement>('[data-index]')) {
+			if (node.getBoundingClientRect().right > limit) {
+				hiddenFrom = Number(node.dataset.index);
+				return;
+			}
+		}
+	}
+
+	// Runs once on mount and again whenever the toolbar changes width.
+	$effect(() => {
+		if (!container) return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(container);
+		return () => observer.disconnect();
+	});
 </script>
 
-<div class={props.className}>
-	{#each groups as group, i (group)}
-		{#if i > 0}
+<div bind:this={container} class={props.className}>
+	{#each groups as group, i}
+		{#if i > 0 && flat.indexOf(group.items[0]) < hiddenFrom}
 			<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
 		{/if}
 		{#if group.items[0].key === 'heading1' && $items.heading1}
@@ -366,17 +402,54 @@
 		{:else}
 			{#each group.items as item (item.key)}
 				{@const state = $items[item.key]}
-				{#if state}
-					<Button
-						pressed={state.isActive}
-						disabled={!state.canExec}
-						onClick={state.command}
-						tooltip={state.isActive && item.activeLabel ? item.activeLabel : item.label}
-					>
-						<item.icon class="size-4" />
-					</Button>
+				{@const index = flat.indexOf(item)}
+				{#if state && index < hiddenFrom}
+					<div data-index={index}>
+						<Button
+							pressed={state.isActive}
+							disabled={!state.canExec}
+							onClick={state.command}
+							tooltip={state.isActive && item.activeLabel ? item.activeLabel : item.label}
+						>
+							<item.icon class="size-4" />
+						</Button>
+					</div>
 				{/if}
 			{/each}
 		{/if}
 	{/each}
+
+	<!-- Buttons that didn't fit end up here -->
+	{#if hiddenFrom !== Infinity}
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props: triggerProps })}
+					<UiButton
+						{...triggerProps}
+						variant="ghost"
+						size="icon"
+						class="shrink-0"
+						aria-label="More tools"
+					>
+						<Ellipsis class="size-4" />
+					</UiButton>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end">
+				{#each flat.slice(hiddenFrom) as item (item.key)}
+					{@const state = $items[item.key]}
+					{#if state}
+						<DropdownMenu.Item
+							class={state.isActive ? 'bg-accent' : ''}
+							disabled={!state.canExec}
+							onSelect={state.command}
+						>
+							<item.icon class="size-4" />
+							{state.isActive && item.activeLabel ? item.activeLabel : item.label}
+						</DropdownMenu.Item>
+					{/if}
+				{/each}
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+	{/if}
 </div>
