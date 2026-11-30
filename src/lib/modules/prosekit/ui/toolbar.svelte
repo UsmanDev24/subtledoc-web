@@ -307,6 +307,14 @@
 					{/snippet}
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content align="start">
+					<!-- Toggling the active heading again turns it back into a paragraph -->
+					<DropdownMenu.Item
+						class={active ? '' : 'bg-accent'}
+						disabled={!active}
+						onSelect={() => active && $items[active.key]?.command()}
+					>
+						Paragraph
+					</DropdownMenu.Item>
 					{#each group.items as item (item.key)}
 						{@const state = $items[item.key]}
 						{#if state}
