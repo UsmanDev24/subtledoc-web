@@ -8,6 +8,7 @@
 		AlignLeft,
 		AlignRight,
 		Bold,
+		ChevronDown,
 		Code,
 		Heading1,
 		Heading2,
@@ -29,6 +30,8 @@
 		Table
 	} from 'lucide-svelte';
 
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import UiButton from '#lib/components/ui/button/button.svelte';
 	import Button from './button.svelte';
 	import type { EditorExtension } from '../extensions-main';
 
@@ -287,18 +290,51 @@
 		{#if i > 0}
 			<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
 		{/if}
-		{#each group.items as item (item.key)}
-			{@const state = $items[item.key]}
-			{#if state}
-				<Button
-					pressed={state.isActive}
-					disabled={!state.canExec}
-					onClick={state.command}
-					tooltip={state.isActive && item.activeLabel ? item.activeLabel : item.label}
-				>
-					<item.icon class="size-4" />
-				</Button>
-			{/if}
-		{/each}
+		{#if group.items[0].key === 'heading1' && $items.heading1}
+			{@const active = group.items.find((item) => $items[item.key]?.isActive)}
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props: triggerProps })}
+						<UiButton
+							{...triggerProps}
+							variant="ghost"
+							size="sm"
+							class="w-28 shrink-0 justify-between px-2 font-normal"
+						>
+							{active?.label ?? 'Paragraph'}
+							<ChevronDown class="size-4 opacity-60" />
+						</UiButton>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="start">
+					{#each group.items as item (item.key)}
+						{@const state = $items[item.key]}
+						{#if state}
+							<DropdownMenu.Item
+								class={state.isActive ? 'bg-accent' : ''}
+								disabled={!state.canExec}
+								onSelect={state.command}
+							>
+								{item.label}
+							</DropdownMenu.Item>
+						{/if}
+					{/each}
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+		{:else}
+			{#each group.items as item (item.key)}
+				{@const state = $items[item.key]}
+				{#if state}
+					<Button
+						pressed={state.isActive}
+						disabled={!state.canExec}
+						onClick={state.command}
+						tooltip={state.isActive && item.activeLabel ? item.activeLabel : item.label}
+					>
+						<item.icon class="size-4" />
+					</Button>
+				{/if}
+			{/each}
+		{/if}
 	{/each}
 </div>
