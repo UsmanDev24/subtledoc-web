@@ -25,6 +25,7 @@
 	import DocTagsInput from './doc-tags-input.svelte';
 	import DocTitleDiff from './doc-title-diff.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
+	import { PageSettings } from '../../prosekit/ui/page-settings.svelte';
 	import { createDocActions, type CreatedDoc, type SavedDoc } from './doc-actions.svelte';
 
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
@@ -64,6 +65,10 @@
 		extension: defineExtension(true), // editable = true
 		defaultContent: JSON.parse(initialContent)
 	});
+
+	// ───────────── Page layout ─────────────
+	// Off by default. While it is on, the settings add the page extension to the editor.
+	const page = new PageSettings(editor);
 
 	// ───────────── Side panel + diff ─────────────
 	// Closed by default, so the editor has the whole page until the user opens it.
@@ -405,6 +410,7 @@
 				isMobile={windowSize.isMobile}
 				hidden={(windowSize.isMobile && diff.panelOpen) || historyMode}
 				tags={tagsField}
+				zoom={page.zoom}
 			/>
 
 			<!-- History: replaces the toolbar and editor area (mobile: after a snapshot is picked) -->
