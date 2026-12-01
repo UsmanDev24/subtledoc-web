@@ -333,68 +333,70 @@
 <ProseKit {editor}>
 	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
 	<div
-		class="fixed inset-0 flex h-dvh overflow-hidden bg-background"
+		class="fixed inset-0 flex h-dvh overflow-hidden bg-background print:static print:block print:h-auto! print:overflow-visible"
 		style="height: calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px);"
 	>
 		<!-- Left column: header / toolbar never move, only the editor area scrolls -->
-		<div class="flex min-w-0 flex-1 flex-col">
-			<DocHeader
-				bind:title
-				titleDiff={historyMode ? titleDiffField : undefined}
-				isMobile={windowSize.isMobile}
-				oncancel={handleClose}
-				tags={tagsField}
-			>
-				{#snippet lead()}
-					{#if isEditing}
-						<DocViewSwitcher
-							view={mobileView}
-							onselect={selectMobileView}
-						/>
-					{:else}
-						<span class="px-2 text-sm font-medium text-muted-foreground">New document</span>
-					{/if}
-				{/snippet}
-				{#snippet menu()}
-					{#if isEditing}
-						<DocOptionsMenu
-							vertical={windowSize.isMobile}
-							isDeleting={docActions.isDeleting}
-							ondelete={docActions.handleDelete}
-							onsaveWithRemark={windowSize.isMobile && !historyActive
-								? docActions.handleSaveWithRemark
-								: undefined}
-							onsaveWithoutSnapshot={windowSize.isMobile && !historyActive
-								? docActions.handleSaveWithoutSnapshot
-								: undefined}
-						/>
-					{/if}
-				{/snippet}
-				{#snippet actions()}
-					{#if !historyActive}
-						{#if isEditing || hasUnsaved}
-							<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
+		<div class="flex min-w-0 flex-1 flex-col print:block">
+			<div class="contents print:hidden">
+				<DocHeader
+					bind:title
+					titleDiff={historyMode ? titleDiffField : undefined}
+					isMobile={windowSize.isMobile}
+					oncancel={handleClose}
+					tags={tagsField}
+				>
+					{#snippet lead()}
+						{#if isEditing}
+							<DocViewSwitcher
+								view={mobileView}
+								onselect={selectMobileView}
+							/>
+						{:else}
+							<span class="px-2 text-sm font-medium text-muted-foreground">New document</span>
 						{/if}
-						<DocSaveButton
-							disabled={docActions.isSaving}
-							onclick={docActions.handleSaveClick}
-							onsaveWithRemark={isEditing && !windowSize.isMobile
-								? docActions.handleSaveWithRemark
-								: undefined}
-							onsaveWithoutSnapshot={isEditing && !windowSize.isMobile
-								? docActions.handleSaveWithoutSnapshot
-								: undefined}
-						/>
-					{/if}
-					{#if isEditing && !windowSize.isMobile}
-						<DocPanelToggle bind:open={diff.panelOpen} />
-					{/if}
-				{/snippet}
-			</DocHeader>
+					{/snippet}
+					{#snippet menu()}
+						{#if isEditing}
+							<DocOptionsMenu
+								vertical={windowSize.isMobile}
+								isDeleting={docActions.isDeleting}
+								ondelete={docActions.handleDelete}
+								onsaveWithRemark={windowSize.isMobile && !historyActive
+									? docActions.handleSaveWithRemark
+									: undefined}
+								onsaveWithoutSnapshot={windowSize.isMobile && !historyActive
+									? docActions.handleSaveWithoutSnapshot
+									: undefined}
+							/>
+						{/if}
+					{/snippet}
+					{#snippet actions()}
+						{#if !historyActive}
+							{#if isEditing || hasUnsaved}
+								<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
+							{/if}
+							<DocSaveButton
+								disabled={docActions.isSaving}
+								onclick={docActions.handleSaveClick}
+								onsaveWithRemark={isEditing && !windowSize.isMobile
+									? docActions.handleSaveWithRemark
+									: undefined}
+								onsaveWithoutSnapshot={isEditing && !windowSize.isMobile
+									? docActions.handleSaveWithoutSnapshot
+									: undefined}
+							/>
+						{/if}
+						{#if isEditing && !windowSize.isMobile}
+							<DocPanelToggle bind:open={diff.panelOpen} />
+						{/if}
+					{/snippet}
+				</DocHeader>
+			</div>
 
 			<!-- Desktop toolbar -->
 			{#if !windowSize.isMobile && !historyMode}
-				<div class="relative z-40 shrink-0 border-b bg-muted/30">
+				<div class="relative z-40 shrink-0 border-b bg-muted/30 print:hidden">
 					<div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
 						<div class="-mx-1.5">
 							<Toolbar className={toolbarClass} {page} />
@@ -415,34 +417,38 @@
 
 			<!-- History: replaces the toolbar and editor area (mobile: after a snapshot is picked) -->
 			{#if historyMode || mobileDetail}
-				<DocHistorySplit
-					stacked={windowSize.isMobile}
-					onback={windowSize.isMobile ? diff.clearSnap : undefined}
-					titleDiff={windowSize.isMobile ? titleDiffField : undefined}
-					schema={editor.schema}
-					currentDoc={diff.currentDocJSON}
-					snapDoc={diff.snapDocJSON}
-					snapLabel={diff.snapLabel}
-					onrestore={handleRestoreSnapshot}
-					oncopy={handleCopySnapshot}
-					copying={docActions.isCopying || preparingCopy}
-				/>
+				<div class="contents print:hidden">
+					<DocHistorySplit
+						stacked={windowSize.isMobile}
+						onback={windowSize.isMobile ? diff.clearSnap : undefined}
+						titleDiff={windowSize.isMobile ? titleDiffField : undefined}
+						schema={editor.schema}
+						currentDoc={diff.currentDocJSON}
+						snapDoc={diff.snapDocJSON}
+						snapLabel={diff.snapLabel}
+						onrestore={handleRestoreSnapshot}
+						oncopy={handleCopySnapshot}
+						copying={docActions.isCopying || preparingCopy}
+					/>
+				</div>
 			{/if}
 
 			<!-- Mobile: the panel takes the editor's place. The header's view switcher picks the tab. -->
 			{#if isEditing && windowSize.isMobile}
-				<DocPanel
-					variant="inline"
-					open={diff.panelOpen && !mobileDetail}
-					bind:tab={panelTab}
-					changes={changesTab}
-					history={historyTab}
-				/>
+				<div class="contents print:hidden">
+					<DocPanel
+						variant="inline"
+						open={diff.panelOpen && !mobileDetail}
+						bind:tab={panelTab}
+						changes={changesTab}
+						history={historyTab}
+					/>
+				</div>
 			{/if}
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
 			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen}
-				<div class="shrink-0 border-t bg-muted/30">
+				<div class="shrink-0 border-t bg-muted/30 print:hidden">
 					<Toolbar className={toolbarClass} {page} />
 				</div>
 			{/if}
@@ -450,12 +456,14 @@
 
 		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
 		{#if isEditing && !windowSize.isMobile}
-			<DocPanel
-				open={diff.panelOpen}
-				bind:tab={panelTab}
-				changes={changesTab}
-				history={historyTab}
-			/>
+			<div class="contents print:hidden">
+				<DocPanel
+					open={diff.panelOpen}
+					bind:tab={panelTab}
+					changes={changesTab}
+					history={historyTab}
+				/>
+			</div>
 		{/if}
 	</div>
 </ProseKit>

@@ -52,10 +52,10 @@
 <!-- The only scrolling region of the column. `isolate` keeps the block handle below the header/toolbar. -->
 <div
 	bind:this={scroller}
-	class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain"
+	class="relative isolate z-0 min-h-0 flex-1 overflow-y-auto overscroll-contain print:block print:overflow-visible"
 	class:hidden
 >
-	<main class="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 pt-4 pb-16 sm:px-6">
+	<main class="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 pt-4 pb-16 sm:px-6 print:m-0 print:block print:max-w-none print:p-0!">
 		{#if isMobile}
 			{#if tags}
 				<div class="mb-3">{@render tags()}</div>
@@ -76,15 +76,17 @@
 				data-editor-zoom="true"
 				style:--zoom={zoom / 100}
 				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] {editable
-					? 'pl-8'
-					: 'pl-2'} outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
+					? 'pl-8 print:pl-0'
+					: 'pl-2 print:pl-0'} outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
 			></div>
 
 			{#if editable}
-				<BlockHandle />
-				<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
-				<InlineMenu />
-				<TableHandle />
+				<div class="contents print:hidden">
+					<BlockHandle />
+					<DropIndicator class="pointer-events-none z-10 bg-blue-500 transition-all" />
+					<InlineMenu />
+					<TableHandle />
+				</div>
 			{/if}
 		</div>
 	</main>
