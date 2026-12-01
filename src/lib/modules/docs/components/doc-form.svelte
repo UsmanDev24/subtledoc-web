@@ -389,7 +389,7 @@
 
 			<!-- Desktop toolbar -->
 			{#if !windowSize.isMobile && !historyMode}
-				<div class="relative z-40 shrink-0 border-b bg-background">
+				<div class="relative z-40 shrink-0 border-b bg-muted/30">
 					<div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
 						<div class="-mx-1.5">
 							<Toolbar className={toolbarClass} />
@@ -436,7 +436,7 @@
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
 			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen}
-				<div class="shrink-0 border-t bg-background">
+				<div class="shrink-0 border-t bg-muted/30">
 					<Toolbar className={toolbarClass} />
 				</div>
 			{/if}
