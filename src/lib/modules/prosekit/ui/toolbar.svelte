@@ -49,6 +49,8 @@
 	const props: Props = $props();
 	const uploader = $derived(props.uploader);
 
+	const zoomLevels = [25, 50, 75, 100, 125, 150, 200];
+
 	function isTextAlignActive(editor: Editor<EditorExtension>, value: string) {
 		return Object.values(editor.nodes).some((node) => {
 			// @ts-expect-error textAlign may not be available on every node
@@ -327,7 +329,34 @@
 
 <div bind:this={container} class={props.className}>
 	{#if props.page}
-		<PageSetup page={props.page} />
+		{@const page = props.page}
+		<PageSetup {page} />
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props: triggerProps })}
+					<UiButton
+						{...triggerProps}
+						variant="ghost"
+						size="sm"
+						class="w-20 shrink-0 justify-between px-2 font-normal"
+						aria-label="Zoom"
+					>
+						{page.zoom}%
+						<ChevronDown class="size-4 opacity-60" />
+					</UiButton>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="start">
+				{#each zoomLevels as level (level)}
+					<DropdownMenu.Item
+						class={page.zoom === level ? 'bg-accent' : ''}
+						onSelect={() => (page.zoom = level)}
+					>
+						{level}%
+					</DropdownMenu.Item>
+				{/each}
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
 		<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
 	{/if}
 
