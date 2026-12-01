@@ -36,10 +36,14 @@
 	import UiButton from '#lib/components/ui/button/button.svelte';
 	import Button from './button.svelte';
 	import type { EditorExtension } from '../extensions-main';
+	import type { PageSettings } from '../page-settings.svelte';
+	import PageSetup from './page-setup.svelte';
 
 	interface Props {
 		uploader?: Uploader<string>;
 		className?: string;
+		/** When given, a page setup button is shown at the start of the toolbar. */
+		page?: PageSettings;
 	}
 
 	const props: Props = $props();
@@ -322,6 +326,11 @@
 </script>
 
 <div bind:this={container} class={props.className}>
+	{#if props.page}
+		<PageSetup page={props.page} />
+		<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+	{/if}
+
 	{#each groups as group, i}
 		{#if i > 0 && flat.indexOf(group.items[0]) < hiddenFrom}
 			<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>

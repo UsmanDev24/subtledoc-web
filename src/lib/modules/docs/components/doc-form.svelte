@@ -25,7 +25,7 @@
 	import DocTagsInput from './doc-tags-input.svelte';
 	import DocTitleDiff from './doc-title-diff.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
-	import { PageSettings } from '../../prosekit/ui/page-settings.svelte';
+	import { PageSettings } from '#lib/modules/prosekit/page-settings.svelte.js';
 	import { createDocActions, type CreatedDoc, type SavedDoc } from './doc-actions.svelte';
 
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
@@ -397,7 +397,7 @@
 				<div class="relative z-40 shrink-0 border-b bg-muted/30">
 					<div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
 						<div class="-mx-1.5">
-							<Toolbar className={toolbarClass} />
+							<Toolbar className={toolbarClass} {page} />
 						</div>
 					</div>
 				</div>
@@ -443,7 +443,7 @@
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
 			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen}
 				<div class="shrink-0 border-t bg-muted/30">
-					<Toolbar className={toolbarClass} />
+					<Toolbar className={toolbarClass} {page} />
 				</div>
 			{/if}
 		</div>

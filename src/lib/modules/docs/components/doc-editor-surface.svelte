@@ -1,4 +1,5 @@
 <script lang="ts">
+	import 'prosekit/extensions/page/style.css';
 	import type { Snippet } from 'svelte';
 	import type { Editor } from 'prosekit/core';
 	import { DropIndicator } from 'prosekit/svelte/drop-indicator';
@@ -22,6 +23,8 @@
 		editable?: boolean;
 		/** Mobile only: rendered above the title. */
 		tags?: Snippet;
+		/** Editor zoom in percent. 100 means normal size. */
+		zoom?: number;
 	}
 
 	let {
@@ -30,7 +33,8 @@
 		isMobile,
 		hidden = false,
 		editable = true,
-		tags
+		tags,
+		zoom = 100
 	}: Props = $props();
 
 	let scroller: HTMLElement | undefined = $state();
@@ -69,6 +73,8 @@
 			{/if}
 			<div
 				{@attach editor.mount}
+				data-editor-zoom="true"
+				style:--zoom={zoom / 100}
 				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] {editable
 					? 'pl-8'
 					: 'pl-2'} outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
@@ -83,3 +89,15 @@
 		</div>
 	</main>
 </div>
+
+<style>
+	div[data-editor-zoom] {
+		zoom: var(--zoom);
+	}
+
+	@media print {
+		div[data-editor-zoom] {
+			zoom: 1;
+		}
+	}
+</style>
