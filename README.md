@@ -1,57 +1,211 @@
-# sv
+# SubtleDoc Web
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+SubtleDoc is a privacy-focused document workspace built with Svelte and SvelteKit. My goal with this project is to create a clean, reliable space for creating, organizing, and editing documents—all protected by true end-to-end encryption.
 
-## Creating a project
+> **Project Status:** SubtleDoc is still a work in progress and isn't ready for production use just yet. I'm building this project as part of my learning journey, which means features, APIs, and the overall structure will change frequently. Once it's ready for production, I'll update this status—Insha'Allah (by the will of God).
 
-If you're seeing this, you've probably already done this step. Congrats!
+---
 
-```sh
-# create a new project
-npx sv create my-app
+## Features
+
+Here is what SubtleDoc currently supports:
+
+- **Authentication & Account Security:**
+  - Email/password sign-in and Google OAuth
+  - Email OTP verification
+  - Extra password verification for sensitive account actions
+  - Full account creation and deletion flows
+- **End-to-End Encryption (E2EE):**
+  - Client-side encryption for document titles, previews, remarks, and content
+  - Local key derivation and secure browser key management
+- **Document Management:**
+  - Create, edit, list, and delete documents
+  - Rich-text editing powered by ProseKit
+  - Version snapshots with the ability to restore previous states
+  - Tagging and tag-based filtering
+- **App Experience & Architecture:**
+  - Reactive in-browser document and auth state
+  - Responsive dashboard and application sidebar
+  - Static SvelteKit deployment support
+  - Cloudflare Turnstile and Content Security Policy (CSP) configuration
+
+---
+
+## Backend API
+
+SubtleDoc pairs this frontend with a dedicated backend repository:
+
+- **[SubtleDoc API](https://github.com/UsmanDev24/subtledoc-api)** — Handles authentication, encrypted document storage, snapshots, tags, cryptographic key operations, and authorization.
+
+The backend is built with **TypeScript, Bun, Hono, PostgreSQL, Drizzle ORM, and Better Auth**.
+
+- **Frontend:** [UsmanDev24/subtledoc-web](https://github.com/UsmanDev24/subtledoc-web)
+- **Backend:** [UsmanDev24/subtledoc-api](https://github.com/UsmanDev24/subtledoc-api)
+
+The web app communicates with the backend via `/api/v1` using the `VITE_API_URL` environment variable.
+
+---
+
+## Tech Stack
+
+- **Framework:** Svelte 5 & SvelteKit
+- **Language:** TypeScript
+- **Build Tool & Runtime:** Vite & Bun
+- **Styling & UI:** Tailwind CSS, shadcn-svelte, and Svelte Sonner
+- **Editor:** ProseKit
+- **Cryptography:** `libsodium` (client-side encryption)
+- **Local Storage:** Dexie (IndexedDB wrapper)
+- **Auth:** Better Auth
+
+---
+
+## Repository Structure
+
+```text
+src/
+  routes/
+    (public)/                  Landing page and public layout
+    (public)/(auth)/           Sign-in and sign-up routes
+    (app)/dashboard/           Authenticated dashboard
+    (app)/documents/           Document list, editor, and creation routes
+  lib/
+    components/                Shared application and UI components
+    hooks/                     Responsive and window-size hooks
+    modules/
+      auth/                    Authentication client and session state
+      crypto/                  Encryption, key derivation, keyring, and workers
+      docs/                    Document API, state, types, and components
+      dexie/                   Browser database integration
+      tags/                    Tag APIs and state
+      prosekit/                Rich-text editor integration
+static/
+  assets/                      Static assets
+  favicon/                     Favicons and web manifest
+  images/                      Images used by the interface
 ```
 
-To recreate this project with the same configuration:
+---
 
-```sh
-# recreate this project
-bun x sv@0.17.1 create --template minimal --types ts --add prettier eslint tailwindcss="plugins:typography,forms" sveltekit-adapter="adapter:static" --install bun .
+## How It Works
+
+This web app handles the user interface and performs all document encryption locally in your browser before anything touches the network. Meanwhile, the [SubtleDoc API](https://github.com/UsmanDev24/subtledoc-api) manages users, sessions, authorization, database storage, and snapshots.
+
+Here is the lifecycle of a document:
+
+1. **Unlock:** You create or unlock your account keys directly in the browser.
+2. **Generate Key:** A unique encryption key is generated for every new document.
+3. **Encrypt:** Document metadata and content are encrypted client-side using `libsodium`.
+4. **Sync:** Only the encrypted payload is sent to the backend API.
+5. **Decrypt:** When you load a document, the browser fetches the encrypted data and decrypts it locally.
+6. **Snapshot:** Updates can generate encrypted snapshots so you can restore earlier versions anytime.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Before running the frontend locally, make sure you have:
+
+- [Bun](https://bun.sh/) installed
+- A running instance of [SubtleDoc API](https://github.com/UsmanDev24/subtledoc-api)
+- The URL for your running backend API
+
+### Installation
+
+Clone the repository and install dependencies:
+
+```bash
+bun install
 ```
 
-## Developing
+### Environment Variables
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Create a `.env` file in the root directory and point it to your backend API:
 
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+```env
+VITE_API_URL=https://api.example.com
 ```
 
-## Building
+### Running Locally
 
-To create a production version of your app:
+Start the development server:
 
-```sh
-npm run build
+```bash
+bun run dev
 ```
 
-You can preview the production build with `npm run preview`.
+Or start the server and open it automatically in your browser:
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```bash
+bun run dev --open
+```
 
-## ⚖️ License
+---
 
-This project is licensed under the **[PolyForm Free Trial 1.0.0 License](https://polyformproject.org/licenses/free-trial/1.0.0)**.
+## Scripts & Quality Checks
 
-### What this means:
+| Command | Description |
+| :--- | :--- |
+| `bun run check` | Run Svelte and TypeScript type checks |
+| `bun run check:watch` | Run type checks continuously in watch mode |
+| `bun run lint` | Check code formatting and linting rules |
+| `bun run format` | Format the codebase |
 
-- **🟢 Evaluation Use**: You (or your company) may download, run, and modify this software to evaluate whether it suits your needs — for up to **32 consecutive calendar days**.
-- **🔴 No Redistribution**: You may not distribute copies of this software or your modifications to anyone else. This includes public forks — forking counts as distribution under this license.
-- **🔴 No Contribution Pipeline (for now)**: Public pull requests aren't currently supported, since submitting one typically requires a public fork, which isn't permitted. Found a bug or have an idea? Please open an Issue describing it instead.
-- **🔴 After 32 Days**: Continued use beyond the 32-day evaluation window is not covered by this license. If the software works for you, please get in touch before continuing to use it.
-- **⚠️ Immediate Termination**: Unlike some open licenses, this one has no grace period — any violation of these terms ends your license immediately.
-- **✉️ Beyond Evaluation**: For production use, commercial use, extended use, or anything beyond the 32-day trial, contact [usman@usman-ghani.dev](mailto:usman@usman-ghani.dev) to discuss terms.
+### Production Build (For Testing Only)
 
-This license may change in future releases — check back here for the current terms before relying on this project long-term.
+Since SubtleDoc is still in active development, builds are currently intended for testing and experimentation:
+
+```bash
+# Create a static production build
+bun run build
+
+# Preview the build locally
+bun run preview
+```
+
+The app uses `@sveltejs/adapter-static` and can be deployed to any compatible static hosting provider.
+
+---
+
+## Security Notes
+
+While end-to-end encryption protects your document content from unauthorized server access, overall security relies on proper key handling, authentication, deployment configuration, and dependency hygiene.
+
+Because this is an active learning project, **please do not rely on SubtleDoc for critical or sensitive data yet.** Before using it in any serious capacity, the following areas require thorough auditing and hardening:
+
+- Account-key derivation and recovery flows
+- Encryption nonce and key lifecycle handling
+- Private-key storage in the browser
+- Authentication, authorization, and API data isolation
+- Content Security Policy (CSP) and third-party scripts
+- Snapshot and deletion behavior
+- Browser memory and third-party dependency risks
+
+---
+
+## Current Limitations
+
+In the spirit of transparency while I build and learn, here are a few things currently missing or incomplete:
+
+- **Testing & CI/CD:** Automated tests and CI/CD pipelines are not set up yet.
+- **Local Setup:** A unified local backend setup isn't included in this repo, and a full `.env.example` is still on my to-do list.
+- **Sharing & Collaboration:** Multi-user sharing and real-time collaboration are not implemented yet (I don't have a timeline for when I'll tackle this).
+- **Search:** Client-side encrypted search isn't fully implemented yet, even though it's mentioned on the landing page.
+- **Backend Dependency:** Running and deploying the app requires setting up the separate backend API.
+
+---
+
+## Contributing
+
+Since I'm building this as a personal learning project, feedback, ideas, and contributions are always welcome! If you'd like to propose a major feature or architectural change, please open an issue first so we can chat about it.
+
+Contributions are accepted under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. By submitting a contribution, you agree that your work may be distributed under the same AGPL-3.0 license unless we make a separate written agreement.
+
+---
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
+
+See [LICENSE.md](LICENSE.md) for the full license text.
