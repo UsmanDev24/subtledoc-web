@@ -10,7 +10,6 @@ export default defineConfig({
 		tailwindcss(),
 		sveltekit({
 			compilerOptions: {
-				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
@@ -24,20 +23,13 @@ export default defineConfig({
 					'default-src': ['self'],
 					'script-src': ['self', 'wasm-unsafe-eval', 'https://challenges.cloudflare.com'],
 					'frame-src': ['https://challenges.cloudflare.com'],
-					'connect-src': [
-						'self',
-						'https://challenges.cloudflare.com',
-						'https://api.subtledoc.com',
-						...(isDev ? ['http://localhost:3000'] : [])
-					],
+					'connect-src': isDev
+						? ['self', 'http://localhost:3000']
+						: ['self', 'https://api.subtledoc.com'],
 					'style-src': ['self', 'unsafe-inline'],
-					'img-src': [
-						'self',
-						'data:',
-						'blob:',
-						'https://api.subtledoc.com',
-						...(isDev ? ['http://localhost:3000'] : [])
-					],
+					'img-src': isDev
+						? ['self', 'data:', 'blob:', 'http://localhost:3000']
+						: ['self', 'data:', 'blob:', 'https://api.subtledoc.com'],
 					'font-src': ['self'],
 					'worker-src': ['self', 'blob:'],
 					'manifest-src': ['self'],
