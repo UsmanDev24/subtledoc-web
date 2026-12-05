@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "CSP_DEV=true vite dev",
 		"build": "vite build",
+		"dev-build": "CSP_DEV=true vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
