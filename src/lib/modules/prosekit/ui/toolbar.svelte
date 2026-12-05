@@ -12,9 +12,6 @@
 		ChevronDown,
 		Code,
 		Ellipsis,
-		Heading1,
-		Heading2,
-		Heading3,
 		IndentDecrease,
 		IndentIncrease,
 		Italic,
@@ -40,16 +37,18 @@
 	import PageSetup from './page-setup.svelte';
 
 	interface Props {
+		/** Not used yet. */
 		uploader?: Uploader<string>;
 		className?: string;
-		/** When given, a page setup button is shown at the start of the toolbar. */
+		/** When given, the page layout button and the zoom dropdown are shown. */
 		page?: PageSettings;
 	}
 
-	const props: Props = $props();
-	const uploader = $derived(props.uploader);
+	let { className, page }: Props = $props();
 
-	const zoomLevels = [25, 50, 75, 100, 125, 150, 200];
+	// ───────────── What every toolbar item can do ─────────────
+	// Each item has the same three things: isActive, canExec and command.
+	// An item is undefined when its extension is not loaded, so it is not shown.
 
 	function isTextAlignActive(editor: Editor<EditorExtension>, value: string) {
 		return Object.values(editor.nodes).some((node) => {
@@ -233,109 +232,129 @@
 		};
 	}
 
-	type Key = keyof ReturnType<typeof getToolbarItems>;
-
-	// Buttons in the order they appear. A divider is drawn between groups.
-	// `activeLabel` is the tooltip used while the button is active.
-	const groups: {
-		items: { key: Key; label: string; activeLabel?: string; icon: typeof Undo2 }[];
-	}[] = [
-		{
-			items: [
-				{ key: 'undo', label: 'Undo', icon: Undo2 },
-				{ key: 'redo', label: 'Redo', icon: Redo2 }
-			]
-		},
-		{
-			items: [
-				{ key: 'heading1', label: 'Heading 1', icon: Heading1 },
-				{ key: 'heading2', label: 'Heading 2', icon: Heading2 },
-				{ key: 'heading3', label: 'Heading 3', icon: Heading3 }
-			]
-		},
-		{
-			items: [
-				{ key: 'bold', label: 'Bold', icon: Bold },
-				{ key: 'italic', label: 'Italic', icon: Italic },
-				{ key: 'underline', label: 'Underline', icon: Underline },
-				{ key: 'strike', label: 'Strike', icon: Strikethrough },
-				{ key: 'code', label: 'Code', icon: Code }
-			]
-		},
-		{
-			items: [
-				{ key: 'alignLeft', label: 'Align left', icon: AlignLeft },
-				{ key: 'alignCenter', label: 'Align center', icon: AlignCenter },
-				{ key: 'alignRight', label: 'Align right', icon: AlignRight },
-				{ key: 'alignJustify', label: 'Justify', icon: AlignJustify }
-			]
-		},
-		{
-			items: [
-				{ key: 'bulletList', label: 'Bullet List', icon: List },
-				{ key: 'orderedList', label: 'Ordered List', icon: ListOrdered },
-				{ key: 'taskList', label: 'Task List', icon: ListChecks },
-				{ key: 'toggleList', label: 'Toggle List', icon: ListCollapse },
-				{ key: 'indentList', label: 'Increase indentation', icon: IndentIncrease },
-				{ key: 'dedentList', label: 'Decrease indentation', icon: IndentDecrease }
-			]
-		},
-		{
-			items: [
-				{ key: 'blockquote', label: 'Blockquote', icon: TextQuote },
-				{ key: 'codeBlock', label: 'Code Block', icon: SquareCode },
-				{ key: 'table', label: 'Insert Table', activeLabel: 'Remove Table', icon: Table },
-				{ key: 'horizontalRule', label: 'Divider', icon: Minus }
-			]
-		}
-	];
-
 	const items = useEditorDerivedValue(getToolbarItems);
 
-	// The two dropdown groups always stay in the row. Only plain buttons can move to the "..." menu.
-	const menuKeys: Key[] = ['heading1', 'alignLeft'];
-	const flat = groups.filter((g) => !menuKeys.includes(g.items[0].key)).flatMap((g) => g.items);
+	// ───────────── What is shown, left to right ─────────────
 
-	const MORE_BUTTON_WIDTH = 40;
+	type Key = keyof ReturnType<typeof getToolbarItems>;
+	type Tool = {
+		key: Key;
+		label: string;
+		icon: typeof Undo2;
+		/** Tooltip while the button is active (for example "Remove Table"). */
+		activeLabel?: string;
+	};
+
+	const history: Tool[] = [
+		{ key: 'undo', label: 'Undo', icon: Undo2 },
+		{ key: 'redo', label: 'Redo', icon: Redo2 }
+	];
+
+	const headings: { key: Key; label: string }[] = [
+		{ key: 'heading1', label: 'Heading 1' },
+		{ key: 'heading2', label: 'Heading 2' },
+		{ key: 'heading3', label: 'Heading 3' }
+	];
+
+	const marks: Tool[] = [
+		{ key: 'bold', label: 'Bold', icon: Bold },
+		{ key: 'italic', label: 'Italic', icon: Italic },
+		{ key: 'underline', label: 'Underline', icon: Underline },
+		{ key: 'strike', label: 'Strike', icon: Strikethrough },
+		{ key: 'code', label: 'Code', icon: Code }
+	];
+
+	const aligns: Tool[] = [
+		{ key: 'alignLeft', label: 'Align left', icon: AlignLeft },
+		{ key: 'alignCenter', label: 'Align center', icon: AlignCenter },
+		{ key: 'alignRight', label: 'Align right', icon: AlignRight },
+		{ key: 'alignJustify', label: 'Justify', icon: AlignJustify }
+	];
+
+	// Everything above is always visible.
+	// These are the only tools that move into the "..." menu when there is not enough room.
+	// The ones at the end move first.
+	const tools: Tool[] = [
+		{ key: 'bulletList', label: 'Bullet List', icon: List },
+		{ key: 'orderedList', label: 'Ordered List', icon: ListOrdered },
+		{ key: 'taskList', label: 'Task List', icon: ListChecks },
+		{ key: 'toggleList', label: 'Toggle List', icon: ListCollapse },
+		{ key: 'indentList', label: 'Increase indentation', icon: IndentIncrease },
+		{ key: 'dedentList', label: 'Decrease indentation', icon: IndentDecrease },
+		{ key: 'blockquote', label: 'Blockquote', icon: TextQuote },
+		{ key: 'codeBlock', label: 'Code Block', icon: SquareCode },
+		{ key: 'table', label: 'Insert Table', activeLabel: 'Remove Table', icon: Table },
+		{ key: 'horizontalRule', label: 'Divider', icon: Minus }
+	];
+
+	const zoomLevels = [25, 50, 75, 100, 125, 150, 200];
+
+	// The heading that is active right now (none means normal text)
+	const currentHeading = $derived(headings.find((heading) => $items[heading.key]?.isActive));
+	// The alignment that is active right now (left if nothing says otherwise)
+	const currentAlign = $derived(aligns.find((align) => $items[align.key]?.isActive) ?? aligns[0]);
+
+	// ───────────── Moving tools into the "..." menu ─────────────
+
+	// Tools whose extension is loaded
+	const availableTools = $derived(tools.filter((tool) => $items[tool.key]));
+
+	// How many of them are shown in the row. The rest are in the "..." menu.
+	let visibleCount = $state(Infinity);
+	const visibleTools = $derived(availableTools.slice(0, visibleCount));
+	const hiddenTools = $derived(availableTools.slice(visibleCount));
 
 	let container = $state<HTMLElement>();
-	// Index (in `flat`) of the first button that doesn't fit. Infinity means everything fits.
-	let hiddenFrom = $state(Infinity);
 
-	async function measure() {
+	// Show every tool, then hide them one by one from the end until the row fits.
+	// This happens before the browser paints, so nothing flickers.
+	async function fitTools() {
 		if (!container) return;
-		// Show everything first, then see what doesn't fit. This all happens before the browser paints.
-		hiddenFrom = Infinity;
+		visibleCount = availableTools.length;
 		await tick();
-		if (container.scrollWidth <= container.clientWidth) return;
-
-		const limit = container.getBoundingClientRect().right - MORE_BUTTON_WIDTH;
-		for (const node of container.querySelectorAll<HTMLElement>('[data-index]')) {
-			if (node.getBoundingClientRect().right > limit) {
-				hiddenFrom = Number(node.dataset.index);
-				return;
-			}
+		while (container.scrollWidth > container.clientWidth && visibleCount > 0) {
+			visibleCount -= 1;
+			await tick();
 		}
 	}
 
-	// Runs once on mount and again whenever the toolbar changes width.
+	// Fit once at the start, and again every time the toolbar changes width.
 	$effect(() => {
 		if (!container) return;
-		const observer = new ResizeObserver(measure);
+		const observer = new ResizeObserver(fitTools);
 		observer.observe(container);
 		return () => observer.disconnect();
 	});
 </script>
 
-<div bind:this={container} class={props.className}>
-	{#if props.page}
-		{@const page = props.page}
+{#snippet divider()}
+	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+{/snippet}
+
+<!-- One toolbar button -->
+{#snippet tool(item: Tool)}
+	{@const state = $items[item.key]}
+	{#if state}
+		<Button
+			pressed={state.isActive}
+			disabled={!state.canExec}
+			onClick={state.command}
+			tooltip={state.isActive && item.activeLabel ? item.activeLabel : item.label}
+		>
+			<item.icon class="size-4" />
+		</Button>
+	{/if}
+{/snippet}
+
+<div bind:this={container} class={className}>
+	<!-- Page layout and zoom -->
+	{#if page}
 		<PageSetup {page} />
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
-				{#snippet child({ props: triggerProps })}
+				{#snippet child({ props })}
 					<UiButton
-						{...triggerProps}
+						{...props}
 						variant="ghost"
 						size="sm"
 						class="w-20 shrink-0 justify-between px-2 font-normal"
@@ -357,124 +376,116 @@
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
-		<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+		{@render divider()}
 	{/if}
 
-	{#each groups as group, i}
-		{#if i > 0 && flat.indexOf(group.items[0]) < hiddenFrom}
-			<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
-		{/if}
-		{#if group.items[0].key === 'heading1' && $items.heading1}
-			{@const active = group.items.find((item) => $items[item.key]?.isActive)}
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger>
-					{#snippet child({ props: triggerProps })}
-						<UiButton
-							{...triggerProps}
-							variant="ghost"
-							size="sm"
-							class="w-28 shrink-0 justify-between px-2 font-normal"
-						>
-							{active?.label ?? 'Normal text'}
-							<ChevronDown class="size-4 opacity-60" />
-						</UiButton>
-					{/snippet}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="start">
-					<!-- Toggling the active heading again turns it back into a paragraph -->
-					<DropdownMenu.Item
-						class={active ? '' : 'bg-accent'}
-						disabled={!active}
-						onSelect={() => active && $items[active.key]?.command()}
-					>
-						Normal text
-					</DropdownMenu.Item>
-					{#each group.items as item (item.key)}
-						{@const state = $items[item.key]}
-						{#if state}
-							<DropdownMenu.Item
-								class={state.isActive ? 'bg-accent' : ''}
-								disabled={!state.canExec}
-								onSelect={state.command}
-							>
-								{item.label}
-							</DropdownMenu.Item>
-						{/if}
-					{/each}
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
-		{:else if group.items[0].key === 'alignLeft' && $items.alignLeft}
-			{@const current = group.items.find((item) => $items[item.key]?.isActive) ?? group.items[0]}
-			{@const CurrentIcon = current.icon}
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger>
-					{#snippet child({ props: triggerProps })}
-						<UiButton
-							{...triggerProps}
-							variant="ghost"
-							size="sm"
-							class="shrink-0 gap-1 px-2"
-							aria-label="Text alignment"
-						>
-							<CurrentIcon class="size-4" />
-							<ChevronDown class="size-4 opacity-60" />
-						</UiButton>
-					{/snippet}
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="start">
-					{#each group.items as item (item.key)}
-						{@const state = $items[item.key]}
-						{#if state}
-							<DropdownMenu.Item
-								class={state.isActive ? 'bg-accent' : ''}
-								disabled={!state.canExec}
-								onSelect={state.command}
-							>
-								<item.icon class="size-4" />
-								{item.label}
-							</DropdownMenu.Item>
-						{/if}
-					{/each}
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
-		{:else}
-			{#each group.items as item (item.key)}
-				{@const state = $items[item.key]}
-				{@const index = flat.indexOf(item)}
-				{#if state && index < hiddenFrom}
-					<div data-index={index}>
-						<Button
-							pressed={state.isActive}
-							disabled={!state.canExec}
-							onClick={state.command}
-							tooltip={state.isActive && item.activeLabel ? item.activeLabel : item.label}
-						>
-							<item.icon class="size-4" />
-						</Button>
-					</div>
-				{/if}
-			{/each}
-		{/if}
+	<!-- Undo and redo -->
+	{#each history as item (item.key)}
+		{@render tool(item)}
 	{/each}
+	{@render divider()}
 
-	<!-- Buttons that didn't fit end up here -->
-	{#if hiddenFrom !== Infinity}
+	<!-- Text style: normal text or a heading. Choosing the active heading again turns it off. -->
+	{#if $items.heading1}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
-				{#snippet child({ props: triggerProps })}
+				{#snippet child({ props })}
 					<UiButton
-						{...triggerProps}
+						{...props}
 						variant="ghost"
-						size="icon"
-						class="shrink-0"
-						aria-label="More tools"
+						size="sm"
+						class="w-28 shrink-0 justify-between px-2 font-normal"
+						aria-label="Text style"
 					>
+						{currentHeading?.label ?? 'Normal text'}
+						<ChevronDown class="size-4 opacity-60" />
+					</UiButton>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="start">
+				<DropdownMenu.Item
+					class={currentHeading ? '' : 'bg-accent'}
+					disabled={!currentHeading}
+					onSelect={() => currentHeading && $items[currentHeading.key]?.command()}
+				>
+					Normal text
+				</DropdownMenu.Item>
+				{#each headings as heading (heading.key)}
+					{@const state = $items[heading.key]}
+					{#if state}
+						<DropdownMenu.Item
+							class={state.isActive ? 'bg-accent' : ''}
+							disabled={!state.canExec}
+							onSelect={state.command}
+						>
+							{heading.label}
+						</DropdownMenu.Item>
+					{/if}
+				{/each}
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+		{@render divider()}
+	{/if}
+
+	<!-- Bold, italic, underline, strike, code -->
+	{#each marks as item (item.key)}
+		{@render tool(item)}
+	{/each}
+	{@render divider()}
+
+	<!-- Text alignment: the trigger shows the current one -->
+	{#if $items.alignLeft}
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}
+					<UiButton
+						{...props}
+						variant="ghost"
+						size="sm"
+						class="shrink-0 gap-1 px-2"
+						aria-label="Text alignment"
+					>
+						<currentAlign.icon class="size-4" />
+						<ChevronDown class="size-4 opacity-60" />
+					</UiButton>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="start">
+				{#each aligns as align (align.key)}
+					{@const state = $items[align.key]}
+					{#if state}
+						<DropdownMenu.Item
+							class={state.isActive ? 'bg-accent' : ''}
+							disabled={!state.canExec}
+							onSelect={state.command}
+						>
+							<align.icon class="size-4" />
+							{align.label}
+						</DropdownMenu.Item>
+					{/if}
+				{/each}
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+		{@render divider()}
+	{/if}
+
+	<!-- Lists, blockquote, code block, table, divider: the ones that fit -->
+	{#each visibleTools as item (item.key)}
+		{@render tool(item)}
+	{/each}
+
+	<!-- The ones that did not fit -->
+	{#if hiddenTools.length > 0}
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}
+					<UiButton {...props} variant="ghost" size="icon" class="shrink-0" aria-label="More tools">
 						<Ellipsis class="size-4" />
 					</UiButton>
 				{/snippet}
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end">
-				{#each flat.slice(hiddenFrom) as item (item.key)}
+				{#each hiddenTools as item (item.key)}
 					{@const state = $items[item.key]}
 					{#if state}
 						<DropdownMenu.Item
