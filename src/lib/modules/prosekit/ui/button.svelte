@@ -28,7 +28,7 @@
 			size={props.size ?? 'icon'}
 			onclick={props.onClick}
 			onmousedown={(e) => e.preventDefault()}
-			variant={pressed ? 'default' : 'ghost'}
+			variant={pressed ? 'secondary' : 'ghost'}
 		>
 			{@render props.children?.()}
 			{#if props.tooltip}
