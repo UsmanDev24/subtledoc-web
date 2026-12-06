@@ -12,6 +12,9 @@
 		ChevronDown,
 		Code,
 		Ellipsis,
+		Heading1,
+		Heading2,
+		Heading3,
 		IndentDecrease,
 		IndentIncrease,
 		Italic,
@@ -25,6 +28,7 @@
 		Strikethrough,
 		TextQuote,
 		Underline,
+		Pilcrow,
 		Undo2,
 		Table
 	} from 'lucide-svelte';
@@ -44,7 +48,7 @@
 		page?: PageSettings;
 	}
 
-	let { className, page }: Props = $props();
+	let { className, page, uploader }: Props = $props();
 
 	// ───────────── What every toolbar item can do ─────────────
 	// Each item has the same three things: isActive, canExec and command.
@@ -250,10 +254,10 @@
 		{ key: 'redo', label: 'Redo', icon: Redo2 }
 	];
 
-	const headings: { key: Key; label: string }[] = [
-		{ key: 'heading1', label: 'Heading 1' },
-		{ key: 'heading2', label: 'Heading 2' },
-		{ key: 'heading3', label: 'Heading 3' }
+	const headings: Tool[] = [
+		{ key: 'heading1', label: 'Heading 1', icon: Heading1 },
+		{ key: 'heading2', label: 'Heading 2', icon: Heading2 },
+		{ key: 'heading3', label: 'Heading 3', icon: Heading3 }
 	];
 
 	const marks: Tool[] = [
@@ -329,6 +333,20 @@
 
 {#snippet divider()}
 	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
+{/snippet}
+
+{#snippet menuItem(item: Tool)}
+	{@const state = $items[item.key]}
+	{#if state}
+		<DropdownMenu.Item
+			class={state.isActive ? 'bg-accent' : ''}
+			disabled={!state.canExec}
+			onSelect={state.command}
+		>
+			<item.icon class="size-4" />
+			{state.isActive && item.activeLabel ? item.activeLabel : item.label}
+		</DropdownMenu.Item>
+	{/if}
 {/snippet}
 
 <!-- One toolbar button -->
@@ -408,19 +426,11 @@
 					disabled={!currentHeading}
 					onSelect={() => currentHeading && $items[currentHeading.key]?.command()}
 				>
+					<Pilcrow class="size-4" />
 					Normal text
 				</DropdownMenu.Item>
-				{#each headings as heading (heading.key)}
-					{@const state = $items[heading.key]}
-					{#if state}
-						<DropdownMenu.Item
-							class={state.isActive ? 'bg-accent' : ''}
-							disabled={!state.canExec}
-							onSelect={state.command}
-						>
-							{heading.label}
-						</DropdownMenu.Item>
-					{/if}
+				{#each headings as item (item.key)}
+					{@render menuItem(item)}
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
