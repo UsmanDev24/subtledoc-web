@@ -318,18 +318,23 @@
 	]);
 
 	// How many items are shown in the row. The rest are in the "..." menu.
-	let visibleCount = $state(4);
+	// The first 4 items are always shown in the row
+	const minVisible = 4;
+
+	let visibleCount = $state(minVisible);
 	const visibleItems = $derived(allItems.slice(0, visibleCount));
 	const hiddenItems = $derived(allItems.slice(visibleCount));
 
 	let container = $state<HTMLElement>();
 
-	// Show every item, then hide them one by one from the end until the row fits.
+	// Start with the first 4 items, then add one at a time until the row is too wide.
 	async function fitItems() {
 		if (!container) return;
+
+		// Start again from the minimum, so the row can also get smaller
+		visibleCount = Math.min(minVisible, allItems.length);
 		await tick();
 
-		// Add one item at a time until the row is too wide
 		while (visibleCount < allItems.length) {
 			visibleCount += 1;
 			await tick();
