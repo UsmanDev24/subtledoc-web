@@ -275,9 +275,6 @@
 		{ key: 'alignJustify', label: 'Justify', icon: AlignJustify }
 	];
 
-	// Everything above is always visible.
-	// These are the only tools that move into the "..." menu when there is not enough room.
-	// The ones at the end move first.
 	const tools: Tool[] = [
 		{ key: 'bulletList', label: 'Bullet List', icon: List },
 		{ key: 'orderedList', label: 'Ordered List', icon: ListOrdered },
@@ -293,39 +290,63 @@
 
 	const zoomLevels = [25, 50, 75, 100, 125, 150, 200];
 
-	// The heading that is active right now (none means normal text)
 	const currentHeading = $derived(headings.find((heading) => $items[heading.key]?.isActive));
-	// The alignment that is active right now (left if nothing says otherwise)
+
 	const currentAlign = $derived(aligns.find((align) => $items[align.key]?.isActive) ?? aligns[0]);
 
-	// ───────────── Moving tools into the "..." menu ─────────────
+	type Item = { id: string; group: string; tool?: Tool };
 
-	// Tools whose extension is loaded
-	const availableTools = $derived(tools.filter((tool) => $items[tool.key]));
+	// Make items from a list of tools. Tools whose extension is not loaded are skipped.
+	function toItems(list: Tool[], group: string): Item[] {
+		return list.filter((tool) => $items[tool.key]).map((tool) => ({ id: tool.key, group, tool }));
+	}
 
-	// How many of them are shown in the row. The rest are in the "..." menu.
-	let visibleCount = $state(Infinity);
-	const visibleTools = $derived(availableTools.slice(0, visibleCount));
-	const hiddenTools = $derived(availableTools.slice(visibleCount));
+	// All items, left to right. When there is not enough room, items at the END move first.
+	// To change the priority, change the order of this list.
+	const allItems = $derived<Item[]>([
+		...(page
+			? [
+					{ id: 'pageSetup', group: 'page' },
+					{ id: 'zoom', group: 'page' }
+				]
+			: []),
+		...toItems(history, 'history'),
+		...($items.heading1 ? [{ id: 'heading', group: 'heading' }] : []),
+		...toItems(marks, 'marks'),
+		...($items.alignLeft ? [{ id: 'align', group: 'align' }] : []),
+		...toItems(tools, 'tools')
+	]);
+
+	// How many items are shown in the row. The rest are in the "..." menu.
+	let visibleCount = $state(4);
+	const visibleItems = $derived(allItems.slice(0, visibleCount));
+	const hiddenItems = $derived(allItems.slice(visibleCount));
 
 	let container = $state<HTMLElement>();
 
-	// Show every tool, then hide them one by one from the end until the row fits.
-	// This happens before the browser paints, so nothing flickers.
-	async function fitTools() {
+	// Show every item, then hide them one by one from the end until the row fits.
+	async function fitItems() {
 		if (!container) return;
-		visibleCount = availableTools.length;
 		await tick();
-		while (container.scrollWidth > container.clientWidth && visibleCount > 0) {
-			visibleCount -= 1;
+
+		// Add one item at a time until the row is too wide
+		while (visibleCount < allItems.length) {
+			visibleCount += 1;
 			await tick();
+
+			if (container.scrollWidth > container.clientWidth) {
+				// This item did not fit, so take it back and stop
+				visibleCount -= 1;
+				await tick();
+				break;
+			}
 		}
 	}
 
 	// Fit once at the start, and again every time the toolbar changes width.
 	$effect(() => {
 		if (!container) return;
-		const observer = new ResizeObserver(fitTools);
+		const observer = new ResizeObserver(fitItems);
 		observer.observe(container);
 		return () => observer.disconnect();
 	});
@@ -333,20 +354,6 @@
 
 {#snippet divider()}
 	<div class="mx-1 h-5 w-px shrink-0 bg-border"></div>
-{/snippet}
-
-{#snippet menuItem(item: Tool)}
-	{@const state = $items[item.key]}
-	{#if state}
-		<DropdownMenu.Item
-			class={state.isActive ? 'bg-accent' : ''}
-			disabled={!state.canExec}
-			onSelect={state.command}
-		>
-			<item.icon class="size-4" />
-			{state.isActive && item.activeLabel ? item.activeLabel : item.label}
-		</DropdownMenu.Item>
-	{/if}
 {/snippet}
 
 <!-- One toolbar button -->
@@ -364,10 +371,13 @@
 	{/if}
 {/snippet}
 
-<div bind:this={container} class={className}>
-	<!-- Page layout and zoom -->
-	{#if page}
+<!-- One item. It looks the same in the row and inside the "..." menu. -->
+{#snippet part(item: Item)}
+	{#if item.tool}
+		{@render tool(item.tool)}
+	{:else if item.id === 'pageSetup' && page}
 		<PageSetup {page} />
+	{:else if item.id === 'zoom' && page}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
@@ -394,17 +404,7 @@
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
-		{@render divider()}
-	{/if}
-
-	<!-- Undo and redo -->
-	{#each history as item (item.key)}
-		{@render tool(item)}
-	{/each}
-	{@render divider()}
-
-	<!-- Text style: normal text or a heading. Choosing the active heading again turns it off. -->
-	{#if $items.heading1}
+	{:else if item.id === 'heading'}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
@@ -429,22 +429,22 @@
 					<Pilcrow class="size-4" />
 					Normal text
 				</DropdownMenu.Item>
-				{#each headings as item (item.key)}
-					{@render menuItem(item)}
+				{#each headings as heading (heading.key)}
+					{@const state = $items[heading.key]}
+					{#if state}
+						<DropdownMenu.Item
+							class={state.isActive ? 'bg-accent' : ''}
+							disabled={!state.canExec}
+							onSelect={state.command}
+						>
+							<heading.icon class="size-4" />
+							{heading.label}
+						</DropdownMenu.Item>
+					{/if}
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
-		{@render divider()}
-	{/if}
-
-	<!-- Bold, italic, underline, strike, code -->
-	{#each marks as item (item.key)}
-		{@render tool(item)}
-	{/each}
-	{@render divider()}
-
-	<!-- Text alignment: the trigger shows the current one -->
-	{#if $items.alignLeft}
+	{:else if item.id === 'align'}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
@@ -476,16 +476,23 @@
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
-		{@render divider()}
 	{/if}
+{/snippet}
 
-	<!-- Lists, blockquote, code block, table, divider: the ones that fit -->
-	{#each visibleTools as item (item.key)}
-		{@render tool(item)}
+<div bind:this={container} class={className}>
+	<!-- Items that fit. A divider is drawn when the group changes. -->
+	{#each visibleItems as item, i (item.id)}
+		{#if i > 0 && visibleItems[i - 1].group !== item.group}
+			{@render divider()}
+		{/if}
+		{@render part(item)}
 	{/each}
 
-	<!-- The ones that did not fit -->
-	{#if hiddenTools.length > 0}
+	<!-- Items that did not fit -->
+	{#if hiddenItems.length > 0}
+		{#if visibleItems.length > 0}
+			{@render divider()}
+		{/if}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
@@ -494,20 +501,15 @@
 					</UiButton>
 				{/snippet}
 			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end">
-				{#each hiddenTools as item (item.key)}
-					{@const state = $items[item.key]}
-					{#if state}
-						<DropdownMenu.Item
-							class={state.isActive ? 'bg-accent' : ''}
-							disabled={!state.canExec}
-							onSelect={state.command}
-						>
-							<item.icon class="size-4" />
-							{state.isActive && item.activeLabel ? item.activeLabel : item.label}
-						</DropdownMenu.Item>
-					{/if}
-				{/each}
+			<DropdownMenu.Content align="end" class="w-auto max-w-screen">
+				<div class="flex flex-row flex-wrap items-center gap-1 p-1">
+					{#each hiddenItems as item, i (item.id)}
+						{#if i > 0 && hiddenItems[i - 1].group !== item.group}
+							{@render divider()}
+						{/if}
+						{@render part(item)}
+					{/each}
+				</div>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	{/if}
