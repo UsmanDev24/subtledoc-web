@@ -4,6 +4,7 @@
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { createEditor } from 'prosekit/core';
+	import { defineReadonly } from 'prosekit/extensions/readonly';
 	import { ProseKit } from 'prosekit/svelte';
 	import { defineExtension } from '#lib/modules/prosekit/extensions-main.js';
 
@@ -31,10 +32,8 @@
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
 	import type { DocComplete, DocInput } from '../doc-types';
 	import { useSidebar } from '#lib/components/ui/sidebar/context.svelte.js';
-	import {
-		SIDEBAR_WIDTH,
-		SIDEBAR_WIDTH_ICON,
-	} from '#lib/components/ui/sidebar/constants.js';
+	import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from '#lib/components/ui/sidebar/constants.js';
+
 	interface Props {
 		documentId?: string;
 		initialTitle?: string;
@@ -67,6 +66,13 @@
 	const editor = createEditor({
 		extension: defineExtension(true), // editable = true
 		defaultContent: JSON.parse(initialContent)
+	});
+
+	// ───────────── Editing / Viewing ─────────────
+	// Every document opens in Editing. Viewing makes the same editor readonly.
+	let readonly = $state(false);
+	$effect(() => {
+		if (readonly) return editor.use(defineReadonly()); // the returned function removes it
 	});
 
 	// ───────────── Page layout ─────────────
@@ -193,11 +199,12 @@
 		if (document.hidden && canAutosave) docActions.autosave();
 	}
 
-	// Mobile: one "view" at a time, the editor or a panel tab.
-	const mobileView: DocView = $derived(diff.panelOpen ? panelTab : 'edit');
+	// Mobile: one "view" at a time, the editor (editing or viewing) or a panel tab.
+	const mobileView: DocView = $derived(diff.panelOpen ? panelTab : readonly ? 'view' : 'edit');
 
 	function selectMobileView(view: DocView) {
-		if (view === 'edit') {
+		if (view === 'edit' || view === 'view') {
+			readonly = view === 'view';
 			diff.panelOpen = false;
 			return;
 		}
@@ -277,34 +284,44 @@
 		docActions.handleCancel();
 	}
 
+	const sidebarState = useSidebar();
+	// Space taken by the app sidebar on the left
+	const sidebarOffset = $derived(
+		sidebarState.isMobile ? '0px' : sidebarState.open ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_ICON
+	);
+
 	const toolbarClass =
 		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1 [-ms-overflow-style:none] [scrollbar-width:thin] [&::-webkit-scrollbar]:hidden';
 
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
-			if (historyActive) return; // editing is paused
+			if (historyActive || readonly) return; // editing is paused
 			// Ctrl/Cmd+S saves right away; adding Shift opens the remark dialog.
 			if (e.shiftKey && isEditing) docActions.handleSaveWithRemark();
 			else docActions.handleSaveClick();
 		}
 	}
-	const sidebarState = useSidebar();
-	// Space taken by the app sidebar on the left
-	const sidebarOffset = $derived(
-		sidebarState.isMobile ? '0px' : sidebarState.open ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_ICON
-	);
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
 <svelte:document onvisibilitychange={handleVisibilityChange} />
 
 {#snippet tagsField()}
-	{#if historyMode}
+	{#if historyMode || readonly}
 		<DocTagsInput {tags} readonly />
 	{:else}
 		<DocTagsInput bind:tags />
 	{/if}
+{/snippet}
+
+<!-- Desktop Editing / Viewing dropdown: in the toolbar when editing, by the title when viewing -->
+{#snippet modeMenu()}
+	<DocViewSwitcher
+		view={readonly ? 'view' : 'edit'}
+		views={['edit', 'view']}
+		onselect={(view) => (readonly = view === 'view')}
+	/>
 {/snippet}
 
 {#snippet titleDiffField()}
@@ -349,6 +366,7 @@
 			<div class="contents print:hidden">
 				<DocHeader
 					bind:title
+					editable={!readonly}
 					titleDiff={historyMode ? titleDiffField : undefined}
 					isMobile={windowSize.isMobile}
 					oncancel={handleClose}
@@ -367,20 +385,25 @@
 								vertical={windowSize.isMobile}
 								isDeleting={docActions.isDeleting}
 								ondelete={docActions.handleDelete}
-								onsaveWithRemark={windowSize.isMobile && !historyActive
+								onsaveWithRemark={windowSize.isMobile && !historyActive && !readonly
 									? docActions.handleSaveWithRemark
 									: undefined}
-								onsaveWithoutSnapshot={windowSize.isMobile && !historyActive
+								onsaveWithoutSnapshot={windowSize.isMobile && !historyActive && !readonly
 									? docActions.handleSaveWithoutSnapshot
 									: undefined}
 							/>
 						{/if}
 					{/snippet}
 					{#snippet actions()}
+						{#if readonly && !windowSize.isMobile && !historyMode}
+							{@render modeMenu()}
+						{/if}
 						{#if !historyActive}
 							{#if isEditing || hasUnsaved}
 								<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
 							{/if}
+						{/if}
+						{#if !historyActive && !readonly}
 							<DocSaveButton
 								disabled={docActions.isSaving}
 								onclick={docActions.handleSaveClick}
@@ -400,14 +423,17 @@
 			</div>
 
 			<!-- Desktop toolbar -->
-			{#if !windowSize.isMobile && !historyMode}
+			{#if !windowSize.isMobile && !historyMode && !readonly}
 				<div class="relative z-40 shrink-0 print:hidden">
 					<div
-						class="mx-auto w-full max-w-4xl rounded-2xl border border-muted/80 bg-muted/20 px-4 sm:px-6"
+						class="mx-auto flex w-full max-w-4xl items-center rounded-2xl border border-muted/80 bg-muted/20 px-4 sm:px-6"
 					>
-						<div class="-mx-1.5">
+						<div class="-mx-1.5 min-w-0 flex-1">
 							<Toolbar className={toolbarClass} {page} />
 						</div>
+						{#if isEditing}
+							{@render modeMenu()}
+						{/if}
 					</div>
 				</div>
 			{/if}
@@ -416,6 +442,7 @@
 			<DocEditorSurface
 				{editor}
 				bind:title
+				editable={!readonly}
 				isMobile={windowSize.isMobile}
 				hidden={(windowSize.isMobile && diff.panelOpen) || historyMode}
 				tags={tagsField}
@@ -433,7 +460,7 @@
 						currentDoc={diff.currentDocJSON}
 						snapDoc={diff.snapDocJSON}
 						snapLabel={diff.snapLabel}
-						onrestore={handleRestoreSnapshot}
+						onrestore={readonly ? undefined : handleRestoreSnapshot}
 						oncopy={handleCopySnapshot}
 						copying={docActions.isCopying || preparingCopy}
 					/>
@@ -454,7 +481,7 @@
 			{/if}
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
-			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen}
+			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen && !readonly}
 				<div class="shrink-0 border border-muted/80 bg-muted/20 print:hidden">
 					<Toolbar className={toolbarClass} {page} />
 				</div>

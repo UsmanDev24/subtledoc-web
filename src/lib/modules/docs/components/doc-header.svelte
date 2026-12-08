@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { X, ArrowLeft } from '@lucide/svelte';
+	import { X } from '@lucide/svelte';
 	import DocTitleInput from './doc-title-input.svelte';
 
 	interface Props {
@@ -14,7 +14,7 @@
 		oncancel?: () => void;
 		/** Label of the back/cancel button. */
 		backLabel?: string;
-		/** false = view mode: the title is plain text and the back button uses an arrow on mobile. */
+		/** false = view mode: the title is plain text. */
 		editable?: boolean;
 		/** Far left on both layouts, e.g. the button that opens the app sidebar. */
 		start?: Snippet;
@@ -55,11 +55,7 @@
 			{@render start?.()}
 			{#if oncancel}
 				<Button variant="ghost" size="icon" class="h-9 w-9 shrink-0" onclick={oncancel}>
-					{#if editable}
-						<X class="h-4 w-4" />
-					{:else}
-						<ArrowLeft class="h-4 w-4" />
-					{/if}
+					<X class="h-4 w-4" />
 					<span class="sr-only">{backLabel}</span>
 				</Button>
 			{/if}
@@ -76,9 +72,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div
-			class="mx-auto flex h-14 w-full items-center gap-2 px-4 {editable ? 'max-w-4xl sm:px-6' : ''}"
-		>
+		<div class="mx-auto flex h-14 w-full max-w-4xl items-center gap-2 px-4 sm:px-6">
 			{@render start?.()}
 			{#if titleDiff}
 				<div class="min-w-0 flex-1">{@render titleDiff()}</div>
@@ -101,7 +95,7 @@
 			{@render actions?.()}
 		</div>
 		{#if tags}
-			<div class="mx-auto w-full px-4 pb-2 {editable ? 'max-w-4xl sm:px-6' : ''}">
+			<div class="mx-auto w-full max-w-4xl px-4 pb-2 sm:px-6">
 				{@render tags()}
 			</div>
 		{/if}

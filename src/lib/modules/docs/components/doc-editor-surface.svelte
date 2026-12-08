@@ -68,16 +68,11 @@
 		{/if}
 
 		<div class="relative flex-1 {editable ? 'cursor-text' : ''}">
-			{#if !isMobile && !editable && tags}
-				<div class="mb-3 pl-2">{@render tags()}</div>
-			{/if}
 			<div
 				{@attach editor.mount}
 				data-editor-zoom="true"
 				style:--zoom={zoom / 100}
-				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] {editable
-					? 'pl-8 print:pl-0'
-					: 'pl-2 print:pl-0'} outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
+				class="ProseMirror min-h-[20dvh] sm:min-h-[30dvh] pl-8 print:pl-0 outline-none [&_span[data-mention=tag]]:text-violet-500 [&_span[data-mention=user]]:text-blue-500"
 			></div>
 
 			{#if editable}

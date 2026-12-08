@@ -1,49 +1,32 @@
 <script lang="ts" module>
 	import type { DocPanelTab } from './doc-panel.svelte';
 
-	/** What the mobile screen is showing: the editor, or one of the panel tabs. */
-	export type DocView = 'edit' | DocPanelTab;
+	/** The editor (editing or viewing), or one of the panel tabs. */
+	export type DocView = 'edit' | 'view' | DocPanelTab;
 </script>
 
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { Pencil, FileText, Diff, History, ChevronDown, Check } from '@lucide/svelte';
+	import { Pencil, Eye, Diff, History, ChevronDown, Check } from '@lucide/svelte';
 
 	interface Props {
 		view: DocView;
 		/** Views to offer, in order. */
 		views?: DocView[];
-		/** false = a readonly document: "Viewing" / "Document" instead of "Editing" / "Edit". */
-		editable?: boolean;
 		onselect: (view: DocView) => void;
 	}
 
-	let {
-		view,
-		views = ['edit', 'changes', 'history'],
-		editable = true,
-		onselect
-	}: Props = $props();
+	let { view, views = ['edit', 'view', 'changes', 'history'], onselect }: Props = $props();
 
-	/** Label on the pill: says where you are. */
-	function stateLabel(v: DocView) {
-		if (v === 'edit') return editable ? 'Editing' : 'Viewing';
-		return v === 'changes' ? 'Changes' : 'History';
-	}
+	const options = {
+		edit: { label: 'Editing', icon: Pencil },
+		view: { label: 'Viewing', icon: Eye },
+		changes: { label: 'Changes', icon: Diff },
+		history: { label: 'History', icon: History }
+	};
 
-	/** Label in the menu: says where you can go. */
-	function itemLabel(v: DocView) {
-		if (v === 'edit') return editable ? 'Edit' : 'Document';
-		return v === 'changes' ? 'Changes' : 'History';
-	}
-
-	function iconOf(v: DocView) {
-		if (v === 'edit') return editable ? Pencil : FileText;
-		return v === 'changes' ? Diff : History;
-	}
-
-	const CurrentIcon = $derived(iconOf(view));
+	const CurrentIcon = $derived(options[view].icon);
 </script>
 
 <DropdownMenu.Root>
@@ -51,7 +34,7 @@
 		{#snippet child({ props })}
 			<Button {...props} variant="ghost" size="sm" class="h-9 max-w-full gap-1.5 px-2.5">
 				<CurrentIcon class="h-4 w-4 shrink-0" />
-				<span class="truncate text-sm font-medium">{stateLabel(view)}</span>
+				<span class="truncate text-sm font-medium">{options[view].label}</span>
 				<ChevronDown class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
 				<span class="sr-only">Switch view</span>
 			</Button>
@@ -59,10 +42,10 @@
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="start" class="w-48">
 		{#each views as item (item)}
-			{@const ItemIcon = iconOf(item)}
+			{@const ItemIcon = options[item].icon}
 			<DropdownMenu.Item class="gap-2" onclick={() => onselect(item)}>
 				<ItemIcon class="h-4 w-4" />
-				{itemLabel(item)}
+				{options[item].label}
 				{#if view === item}
 					<Check class="ml-auto h-4 w-4" />
 				{/if}
