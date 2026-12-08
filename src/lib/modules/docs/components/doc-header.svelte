@@ -49,7 +49,7 @@
 	}: Props = $props();
 </script>
 
-<header class="relative z-50 shrink border-b bg-background {isMobile ? 'h-12' : 'min-h-14'}">
+<header class="relative z-50 shrink bg-background {isMobile ? 'h-12' : 'min-h-14'}">
 	{#if isMobile}
 		<div class="flex h-full items-center gap-1 px-2">
 			{@render start?.()}

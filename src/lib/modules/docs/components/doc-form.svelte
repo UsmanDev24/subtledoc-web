@@ -36,7 +36,6 @@
 		initialTitle?: string;
 		initialContent?: string;
 		initialTags?: DocComplete['tags'];
-		/** The update key. A new document gets it when it is created. */
 		key?: string;
 	}
 
@@ -396,8 +395,8 @@
 
 			<!-- Desktop toolbar -->
 			{#if !windowSize.isMobile && !historyMode}
-				<div class="relative z-40 shrink-0 border-b bg-muted/30 print:hidden">
-					<div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
+				<div class="relative z-40 shrink-0  print:hidden">
+					<div class="mx-auto w-full max-w-4xl border border-muted/80 bg-muted/20 rounded-2xl px-4 sm:px-6">
 						<div class="-mx-1.5">
 							<Toolbar className={toolbarClass} {page} />
 						</div>
@@ -448,7 +447,7 @@
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
 			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen}
-				<div class="shrink-0 border-t bg-muted/30 print:hidden">
+				<div class="shrink-0 border border-muted/80 bg-muted/20 print:hidden">
 					<Toolbar className={toolbarClass} {page} />
 				</div>
 			{/if}
