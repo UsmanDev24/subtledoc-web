@@ -30,7 +30,11 @@
 
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
 	import type { DocComplete, DocInput } from '../doc-types';
-
+	import { useSidebar } from '#lib/components/ui/sidebar/context.svelte.js';
+	import {
+		SIDEBAR_WIDTH,
+		SIDEBAR_WIDTH_ICON,
+	} from '#lib/components/ui/sidebar/constants.js';
 	interface Props {
 		documentId?: string;
 		initialTitle?: string;
@@ -49,7 +53,7 @@
 		initialTitle = '',
 		initialContent = emptyDoc,
 		initialTags = [],
-		key,
+		key
 	}: Props = $props();
 
 	// A new document gets its id and key when it is first saved; the page stays open after that.
@@ -80,9 +84,7 @@
 	// Desktop: the split replaces the toolbar and editor area.
 	const historyMode = $derived(historyActive && !windowSize.isMobile);
 	// Mobile: picking a snapshot replaces the list with the split; the back bar returns to it.
-	const mobileDetail = $derived(
-		historyActive && windowSize.isMobile && diff.snapId !== null
-	);
+	const mobileDetail = $derived(historyActive && windowSize.isMobile && diff.snapId !== null);
 
 	// Leaving history forgets the picked snapshot, so the Changes tab means "my unsaved edits"
 	// again and History starts with nothing selected.
@@ -152,7 +154,13 @@
 
 	// What the save indicator shows
 	const saveStatus: SaveStatus = $derived(
-		docActions.isSaving ? 'saving' : docActions.saveFailed ? 'error' : hasUnsaved ? 'unsaved' : 'saved'
+		docActions.isSaving
+			? 'saving'
+			: docActions.saveFailed
+				? 'error'
+				: hasUnsaved
+					? 'unsaved'
+					: 'saved'
 	);
 
 	// ───────────── Autosave ─────────────
@@ -281,6 +289,11 @@
 			else docActions.handleSaveClick();
 		}
 	}
+	const sidebarState = useSidebar();
+	// Space taken by the app sidebar on the left
+	const sidebarOffset = $derived(
+		sidebarState.isMobile ? '0px' : sidebarState.open ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_ICON
+	);
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
@@ -295,11 +308,7 @@
 {/snippet}
 
 {#snippet titleDiffField()}
-	<DocTitleDiff
-		schema={editor.schema}
-		currentTitle={title}
-		snapTitle={diff.snapTitle}
-	/>
+	<DocTitleDiff schema={editor.schema} currentTitle={title} snapTitle={diff.snapTitle} />
 {/snippet}
 
 {#snippet changesTab()}
@@ -331,8 +340,9 @@
 <ProseKit {editor}>
 	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
 	<div
-		class="fixed inset-0 flex h-dvh overflow-hidden bg-background print:static print:block print:h-auto! print:overflow-visible"
-		style="height: calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px);"
+		class="fixed inset-0 flex h-dvh overflow-hidden bg-background transition-[left] duration-200 ease-linear print:static print:block print:h-auto! print:overflow-visible"
+		style:left={sidebarOffset}
+		style:height="calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px)"
 	>
 		<!-- Left column: header / toolbar never move, only the editor area scrolls -->
 		<div class="flex min-w-0 flex-1 flex-col print:block">
@@ -346,10 +356,7 @@
 				>
 					{#snippet lead()}
 						{#if isEditing}
-							<DocViewSwitcher
-								view={mobileView}
-								onselect={selectMobileView}
-							/>
+							<DocViewSwitcher view={mobileView} onselect={selectMobileView} />
 						{:else}
 							<span class="px-2 text-sm font-medium text-muted-foreground">New document</span>
 						{/if}
@@ -394,8 +401,10 @@
 
 			<!-- Desktop toolbar -->
 			{#if !windowSize.isMobile && !historyMode}
-				<div class="relative z-40 shrink-0  print:hidden">
-					<div class="mx-auto w-full max-w-4xl border border-muted/80 bg-muted/20 rounded-2xl px-4 sm:px-6">
+				<div class="relative z-40 shrink-0 print:hidden">
+					<div
+						class="mx-auto w-full max-w-4xl rounded-2xl border border-muted/80 bg-muted/20 px-4 sm:px-6"
+					>
 						<div class="-mx-1.5">
 							<Toolbar className={toolbarClass} {page} />
 						</div>
