@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-
+	import DocForm from '#lib/modules/docs/components/doc-form.svelte';
 	import { docsStore } from '#lib/modules/docs/doc-store.svelte.js';
 	import { type DocComplete } from '#lib/modules/docs/doc-types.js';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
-	import DocView from '#lib/modules/docs/components/doc-view.svelte';
 
 	const docId = $derived(page.params.id);
 
@@ -15,9 +14,11 @@
 
 	let isLoading = $state(true);
 	async function loadDoc(id: string) {
+		// A different document (e.g. after "Create a copy"): drop the old form, so the new one
+		// starts fresh instead of keeping the old editor and side panel.
 		isLoading = true;
 		const data = await docsStore.getDoc(id);
-		if (id !== docId) return; 
+		if (id !== docId) return; // the user moved on to another document meanwhile
 		if (data instanceof Error) {
 			toast.error(data.message);
 			goto(resolve('dashboard'));
@@ -38,12 +39,18 @@
 </script>
 
 <svelte:head>
-	<title>{doc?.title}</title>
+	<title>Editing: {doc?.title}</title>
 </svelte:head>
 {#if isLoading}
 	<p>Loding....</p>
 {:else if doc}
-	<DocView documentId={doc.id} title={doc.title} content={doc.content} tags={doc.tags} />
+	<DocForm
+		documentId={doc.id}
+		initialTitle={doc.title}
+		initialContent={doc.content}
+		initialTags={doc.tags}
+		key={doc.key}
+	/>
 {:else}
 	<p>This Doc Does Not exist</p>
 {/if}

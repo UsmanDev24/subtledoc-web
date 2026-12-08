@@ -17,7 +17,7 @@ interface Options {
 	/** Tags to send. Return undefined to leave the document's tags unchanged. */
 	getTags: () => DocInput['tags'];
 	contentChange: () => boolean;
-	/** Anything not saved yet: content, title or tags. Defaults to nothing (the view page). */
+	/** Anything not saved yet: content, title or tags. Defaults to nothing. */
 	hasUnsaved?: () => boolean;
 	/** Called after an existing document was saved. Without it, the document's page opens. */
 	onSaved?: (saved: SavedDoc) => void;
@@ -25,8 +25,6 @@ interface Options {
 	onCreated?: (created: CreatedDoc) => void;
 	/** Called after a snapshot was restored (the editor already holds its content). */
 	onRestored?: (restored: SavedDoc) => void;
-	/** Which page this is. A copy of a snapshot opens in the same mode. Defaults to 'view'. */
-	mode?: 'edit' | 'view';
 }
 
 /** What an update saved, as it was when the request was sent. */
@@ -69,8 +67,7 @@ export function createDocActions({
 	getKey = () => undefined,
 	onSaved,
 	onCreated,
-	onRestored,
-	mode = 'view'
+	onRestored
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(sessionState.authStore?.data?.user);
@@ -94,8 +91,7 @@ export function createDocActions({
 	const canConfirm = $derived(!isSaving && remark.trim().length > 0);
 
 	function handleCancel() {
-		if (isEditing) goto(resolve(`documents/${getDocumentId()}`));
-		else history.back();
+		history.back();
 	}
 
 	/** Shows a toast and returns false when saving isn't possible right now. */
@@ -242,7 +238,7 @@ export function createDocActions({
 		return true;
 	}
 
-	/** Creates a new document from a snapshot and opens it in the same mode as this page. */
+	/** Creates a new document from a snapshot and opens it. */
 	async function handleCopy({
 		doc,
 		title,
@@ -280,7 +276,7 @@ export function createDocActions({
 		if (tags?.some((t) => !t.id)) void tagsStore.reload();
 
 		toast.success('Copy created');
-		goto(resolve(mode === 'edit' ? `documents/${result.id}/edit` : `documents/${result.id}`));
+		goto(resolve(`documents/${result.id}`));
 	}
 
 	/**

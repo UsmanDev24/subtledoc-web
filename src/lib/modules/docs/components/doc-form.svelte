@@ -123,8 +123,8 @@
 		currentId = created.id;
 		docKey = created.key;
 		handleSaved(created);
-		// Show the edit URL without navigating, so the editor keeps its cursor
-		replaceState(resolve(`documents/${created.id}/edit`), {});
+		// Show the document's URL without navigating, so the editor keeps its cursor
+		replaceState(resolve(`documents/${created.id}`), {});
 	}
 
 	/** A snapshot was restored: the editor holds its content, now show its title too. */
@@ -138,7 +138,6 @@
 		getDocumentId: () => currentId,
 		getTitle: () => title,
 		getKey: () => docKey,
-		mode: 'edit',
 		// undefined = the backend leaves the tags alone
 		getTags: () => (tagsChanged ? tags : undefined),
 		// Snapshots are versions of the content and the title (tags are not versioned)

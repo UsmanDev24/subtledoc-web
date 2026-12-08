@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import AppSidebar from '#lib/components/app-sidebar.svelte';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { sessionState } from '#lib/modules/auth/auth-state.svelte.js';
@@ -15,11 +14,6 @@
 	const isAuthenticated = $derived(sessionState.isAuthenticated);
 	const user = $derived(sessionState.authStore?.data?.user);
 
-	const routeId = $derived(page.route.id);
-
-	const hideSidebar = $derived(
-		routeId === '/(app)/documents/new' || routeId === '/(app)/documents/[id]/edit'
-	);
 
 	$effect(() => {
 		if (!isAuthenticated && !sessionState.exists) {
@@ -34,10 +28,6 @@
 	<LoadingScreen/>
 {:else if !sessionState.keysReady}
 	<KeySetup/>
-{:else if hideSidebar}
-	<main class="flex min-h-dvh flex-1 flex-col gap-4">
-		{@render children?.()}
-	</main>
 {:else}
 	<Sidebar.Provider>
 		<AppSidebar {user} />
