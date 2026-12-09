@@ -2,12 +2,13 @@
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
 	import { beforeNavigate, goto, replaceState } from '$app/navigation';
+	import type { BeforeNavigate } from '@sveltejs/kit';
 	import { resolve } from '$app/paths';
 	import { createEditor } from 'prosekit/core';
 	import { defineReadonly } from 'prosekit/extensions/readonly';
 	import { ProseKit } from 'prosekit/svelte';
 	import { defineExtension } from '#lib/modules/prosekit/extensions-main.js';
-	import type { BeforeNavigate } from '$app/navigation';
+
 	import Toolbar from '#lib/modules/prosekit/ui/toolbar.svelte';
 
 	import DocHeader from './doc-header.svelte';
@@ -282,7 +283,7 @@
 	// ───────────── Leaving the page ─────────────
 	// Set when there is nothing left to protect, so the check below is skipped.
 	let leaving = false;
-	
+
 	// Runs for every way out: sidebar links, Cancel, back button, closing the tab.
 	beforeNavigate((navigation) => {
 		if (leaving || !hasUnsaved) return;
@@ -290,16 +291,16 @@
 		// Closing or reloading the tab: cancel() makes the browser show its own warning.
 		if (!navigation.willUnload) void saveThenLeave(navigation);
 	});
- 
+
 	/** Save first, then continue to where the user was going. Ask only if saving fails. */
-	async function saveThenLeave(navigation : BeforeNavigate) {
+	async function saveThenLeave(navigation: BeforeNavigate) {
 		if (!(await docActions.saveNow())) {
 			if (!confirm("Couldn't save your changes. Leave anyway? They will be lost.")) return;
 			leaving = true;
 		}
 		if (navigation.type === 'popstate')
 			history.go(navigation.delta!); // back / forward
-		else goto(navigation.to?.url);
+		else goto(navigation.to!.url);
 	}
 
 	const sidebarState = useSidebar();
@@ -375,7 +376,7 @@
 <ProseKit {editor}>
 	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
 	<div
-		class="fixed inset-0 flex h-dvh overflow-hidden bg-background transition-[left] duration-200 ease-linear print:static print:block print:h-auto! print:overflow-visible"
+		class="fixed inset-0 flex h-dvh overflow-hidden bg-muted/10 transition-[left] duration-200 ease-linear print:static print:block print:h-auto! print:overflow-visible print:bg-background"
 		style:left={sidebarOffset}
 		style:height="calc(100dvh - {windowSize.isMobile ? windowSize.keyboardOffset : 0}px)"
 	>
@@ -442,10 +443,8 @@
 
 			<!-- Desktop toolbar -->
 			{#if !windowSize.isMobile && !historyMode && !readonly}
-				<div class="relative z-40 shrink-0 print:hidden">
-					<div
-						class="mx-auto flex w-full max-w-4xl items-center rounded-2xl border border-muted/80 bg-muted/20 px-4 sm:px-6"
-					>
+				<div class="relative z-40 shrink-0 px-3 pb-2 print:hidden">
+					<div class="flex w-full items-center rounded-full bg-muted/30 px-3">
 						<div class="-mx-1.5 min-w-0 flex-1">
 							<Toolbar className={toolbarClass} {page} />
 						</div>

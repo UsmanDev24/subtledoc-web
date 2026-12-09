@@ -49,7 +49,7 @@
 	}: Props = $props();
 </script>
 
-<header class="relative z-50 shrink bg-background {isMobile ? 'h-12' : 'min-h-14'}">
+<header class="relative z-50 shrink {isMobile ? 'h-12 bg-background' : 'min-h-14'}">
 	{#if isMobile}
 		<div class="flex h-full items-center gap-1 px-2">
 			{@render start?.()}
@@ -72,7 +72,7 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="mx-auto flex h-14 w-full max-w-4xl items-center gap-2 px-4 sm:px-6">
+		<div class="flex h-14 w-full items-center gap-2 px-4">
 			{@render start?.()}
 			{#if titleDiff}
 				<div class="min-w-0 flex-1">{@render titleDiff()}</div>
@@ -88,14 +88,14 @@
 			{/if}
 			{@render menu?.()}
 			{#if oncancel}
-				<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}
-					>{backLabel}</Button
-				>
+				<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}>
+					{backLabel}
+				</Button>
 			{/if}
 			{@render actions?.()}
 		</div>
 		{#if tags}
-			<div class="mx-auto w-full max-w-4xl px-4 pb-2 sm:px-6">
+			<div class="w-full px-4 pb-2">
 				{@render tags()}
 			</div>
 		{/if}
