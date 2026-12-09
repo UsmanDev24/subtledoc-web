@@ -1,13 +1,13 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-	import { replaceState } from '$app/navigation';
+	import { beforeNavigate, goto, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { createEditor } from 'prosekit/core';
 	import { defineReadonly } from 'prosekit/extensions/readonly';
 	import { ProseKit } from 'prosekit/svelte';
 	import { defineExtension } from '#lib/modules/prosekit/extensions-main.js';
-
+	import type { BeforeNavigate } from '$app/navigation';
 	import Toolbar from '#lib/modules/prosekit/ui/toolbar.svelte';
 
 	import DocHeader from './doc-header.svelte';
@@ -153,7 +153,8 @@
 		hasUnsaved: () => hasUnsaved,
 		onSaved: handleSaved,
 		onCreated: handleCreated,
-		onRestored: handleRestored
+		onRestored: handleRestored,
+		onLeave: () => (leaving = true)
 	});
 
 	const hasUnsaved = $derived(diff.hasChanges || tagsChanged || title.trim() !== savedTitle.trim());
@@ -278,10 +279,27 @@
 		}
 	}
 
-	/** Leave the page, asking first if that would throw edits away. */
-	function handleClose() {
-		if ((diff.hasChanges || tagsChanged) && !confirm('Discard your changes?')) return;
-		docActions.handleCancel();
+	// ───────────── Leaving the page ─────────────
+	// Set when there is nothing left to protect, so the check below is skipped.
+	let leaving = false;
+	
+	// Runs for every way out: sidebar links, Cancel, back button, closing the tab.
+	beforeNavigate((navigation) => {
+		if (leaving || !hasUnsaved) return;
+		navigation.cancel();
+		// Closing or reloading the tab: cancel() makes the browser show its own warning.
+		if (!navigation.willUnload) void saveThenLeave(navigation);
+	});
+ 
+	/** Save first, then continue to where the user was going. Ask only if saving fails. */
+	async function saveThenLeave(navigation : BeforeNavigate) {
+		if (!(await docActions.saveNow())) {
+			if (!confirm("Couldn't save your changes. Leave anyway? They will be lost.")) return;
+			leaving = true;
+		}
+		if (navigation.type === 'popstate')
+			history.go(navigation.delta!); // back / forward
+		else goto(navigation.to?.url);
 	}
 
 	const sidebarState = useSidebar();
@@ -369,7 +387,7 @@
 					editable={!readonly}
 					titleDiff={historyMode ? titleDiffField : undefined}
 					isMobile={windowSize.isMobile}
-					oncancel={handleClose}
+					oncancel={docActions.handleCancel}
 					tags={tagsField}
 				>
 					{#snippet lead()}

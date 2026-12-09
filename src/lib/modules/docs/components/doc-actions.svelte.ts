@@ -25,6 +25,8 @@ interface Options {
 	onCreated?: (created: CreatedDoc) => void;
 	/** Called after a snapshot was restored (the editor already holds its content). */
 	onRestored?: (restored: SavedDoc) => void;
+	/** Called right before opening another page after a delete or a copy. */
+	onLeave?: () => void;
 }
 
 /** What an update saved, as it was when the request was sent. */
@@ -67,7 +69,8 @@ export function createDocActions({
 	getKey = () => undefined,
 	onSaved,
 	onCreated,
-	onRestored
+	onRestored,
+	onLeave
 }: Options) {
 	const isEditing = $derived(getDocumentId() !== undefined);
 	const user = $derived(sessionState.authStore?.data?.user);
@@ -276,6 +279,7 @@ export function createDocActions({
 		if (tags?.some((t) => !t.id)) void tagsStore.reload();
 
 		toast.success('Copy created');
+		onLeave?.();
 		goto(resolve(`documents/${result.id}`));
 	}
 
@@ -342,6 +346,7 @@ export function createDocActions({
 		}
 
 		toast.warning('Document deleted');
+		onLeave?.();
 		goto(resolve('dashboard'));
 	}
 
