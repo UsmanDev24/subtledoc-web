@@ -13,6 +13,7 @@
 
 	import DocHeader from './doc-header.svelte';
 	import DocHistoryPage from './doc-history-page.svelte';
+	import DocPanel from './doc-panel.svelte';
 	import type { PickedSnap } from './doc-history-list.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveStatus, { type SaveStatus } from './doc-save-status.svelte';
@@ -27,7 +28,7 @@
 
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { History, Lock } from '@lucide/svelte';
+	import { History, Lock, MessageSquare } from '@lucide/svelte';
 	import type { DocComplete, DocInput } from '../doc-types';
 	import { useSidebar } from '#lib/components/ui/sidebar/context.svelte.js';
 	import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from '#lib/components/ui/sidebar/constants.js';
@@ -81,6 +82,16 @@
 	// Closed by default. While it is open it replaces the header, toolbar and editor area.
 	// Editing is paused then: the editor stays mounted, just hidden.
 	const diff = createDocDiffState(editor);
+
+	// ───────────── Comments panel ─────────────
+	// Closed by default. On desktop it is a side panel, on mobile it takes the editor's place.
+	let commentsOpen = $state(false);
+	let commentDraft = $state('');
+
+	function handleAddComment(text: string) {
+		// TODO: send `text` to the comments API, then clear the draft: commentDraft = '';
+		void text;
+	}
 
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
@@ -184,12 +195,20 @@
 		if (document.hidden && canAutosave) docActions.autosave();
 	}
 
-	// Mobile: Editing, Viewing and History in one menu. History opens the history page.
-	const mobileView: DocView = $derived(readonly ? 'view' : 'edit');
+	// Mobile: Editing, Viewing, Comments and History in one menu. Comments take the editor's
+	// place; History opens the history page.
+	const mobileView: DocView = $derived(commentsOpen ? 'comments' : readonly ? 'view' : 'edit');
 
 	function selectMobileView(view: DocView) {
-		if (view === 'history') diff.historyOpen = true;
-		else readonly = view === 'view';
+		if (view === 'history') {
+			commentsOpen = false;
+			diff.historyOpen = true;
+		} else if (view === 'comments') {
+			commentsOpen = true;
+		} else {
+			commentsOpen = false;
+			readonly = view === 'view';
+		}
 	}
 
 	// True while unsaved edits are saved before a copy; the copy item shows its spinner meanwhile.
@@ -338,6 +357,19 @@
 	</Button>
 {/snippet}
 
+{#snippet commentsButton()}
+	<Button
+		variant={commentsOpen ? 'secondary' : 'ghost'}
+		size="sm"
+		class="h-8 shrink-0 gap-1.5"
+		aria-pressed={commentsOpen}
+		onclick={() => (commentsOpen = !commentsOpen)}
+	>
+		<MessageSquare class="h-4 w-4" />
+		Comments
+	</Button>
+{/snippet}
+
 <!-- Sharing is a v2 feature, so the button is disabled for now. -->
 {#snippet shareButton()}
 	<span class="shrink-0" title="Sharing is coming soon">
@@ -403,6 +435,7 @@
 							{/if}
 							{#if isEditing && !windowSize.isMobile}
 								{@render historyButton()}
+								{@render commentsButton()}
 							{/if}
 							{@render shareButton()}
 						{/snippet}
@@ -424,13 +457,13 @@
 				</div>
 			{/if}
 
-			<!-- The editor stays mounted (keeps state) but hides while the history page is open -->
+			<!-- The editor stays mounted (keeps state) but hides while the history page or, on mobile, comments are open -->
 			<DocEditorSurface
 				{editor}
 				bind:title
 				editable={!readonly}
 				isMobile={windowSize.isMobile}
-				hidden={diff.historyOpen}
+				hidden={diff.historyOpen || (windowSize.isMobile && commentsOpen)}
 				tags={tagsField}
 				zoom={page.zoom}
 			/>
@@ -452,13 +485,38 @@
 				/>
 			{/if}
 
+			<!-- Mobile: comments take the editor's place. The header's view menu opens and closes them. -->
+			{#if isEditing && windowSize.isMobile && !diff.historyOpen}
+				<div class="contents print:hidden">
+					<DocPanel
+						variant="inline"
+						open={commentsOpen}
+						bind:draft={commentDraft}
+						onclose={() => (commentsOpen = false)}
+						onsubmit={handleAddComment}
+					/>
+				</div>
+			{/if}
+
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
-			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.historyOpen && !readonly}
+			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.historyOpen && !commentsOpen && !readonly}
 				<div class="shrink-0 border border-muted/80 bg-muted/20 print:hidden">
 					<Toolbar className={toolbarClass} {page} />
 				</div>
 			{/if}
 		</div>
+
+		<!-- Desktop: comments, a sibling AFTER the left column so it sits on the right -->
+		{#if isEditing && !windowSize.isMobile && !diff.historyOpen}
+			<div class="contents print:hidden">
+				<DocPanel
+					open={commentsOpen}
+					bind:draft={commentDraft}
+					onclose={() => (commentsOpen = false)}
+					onsubmit={handleAddComment}
+				/>
+			</div>
+		{/if}
 	</div>
 </ProseKit>
 

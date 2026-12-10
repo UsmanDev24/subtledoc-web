@@ -1,12 +1,12 @@
 <script lang="ts" module>
-	/** Editing, viewing, or the history page. */
-	export type DocView = 'edit' | 'view' | 'history';
+	/** Editing, viewing, the comments panel, or the history page. */
+	export type DocView = 'edit' | 'view' | 'comments' | 'history';
 </script>
 
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { Pencil, Eye, History, ChevronDown, Check } from '@lucide/svelte';
+	import { Pencil, Eye, MessageSquare, History, ChevronDown, Check } from '@lucide/svelte';
 
 	interface Props {
 		view: DocView;
@@ -15,11 +15,12 @@
 		onselect: (view: DocView) => void;
 	}
 
-	let { view, views = ['edit', 'view', 'history'], onselect }: Props = $props();
+	let { view, views = ['edit', 'view', 'comments', 'history'], onselect }: Props = $props();
 
 	const options = {
 		edit: { label: 'Editing', icon: Pencil },
 		view: { label: 'Viewing', icon: Eye },
+		comments: { label: 'Comments', icon: MessageSquare },
 		history: { label: 'History', icon: History }
 	};
 
