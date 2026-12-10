@@ -10,9 +10,9 @@
 		isMobile: boolean;
 		/** Label shown in the mobile header instead of the title (ignored when `lead` is given). */
 		mobileLabel?: string;
-		/** Back/cancel handler. Omit it to hide the back button (e.g. when an app sidebar is shown). */
+		/** Back/cancel handler. The back button (X) shows on mobile only. */
 		oncancel?: () => void;
-		/** Label of the back/cancel button. */
+		/** Accessible name of the back button. */
 		backLabel?: string;
 		/** false = view mode: the title is plain text. */
 		editable?: boolean;
@@ -23,6 +23,8 @@
 		 * the back button. Order: start, back, lead, actions, menu.
 		 */
 		lead?: Snippet;
+		/** Desktop only: right after the title, e.g. the save status. */
+		afterTitle?: Snippet;
 		/** Menu button(s), rendered before Cancel. */
 		menu?: Snippet;
 		/** Primary actions (save, panel toggle), rendered last. */
@@ -42,6 +44,7 @@
 		editable = true,
 		start,
 		lead,
+		afterTitle,
 		menu,
 		actions,
 		titleDiff,
@@ -76,22 +79,22 @@
 			{@render start?.()}
 			{#if titleDiff}
 				<div class="min-w-0 flex-1">{@render titleDiff()}</div>
-			{:else if editable}
-				<DocTitleInput
-					bind:value={title}
-					class="min-w-0 flex-1 truncate text-xl font-semibold tracking-tight"
-				/>
 			{:else}
-				<h1 class="min-w-0 flex-1 truncate text-xl font-semibold tracking-tight">
-					{title || 'Untitled document'}
-				</h1>
+				<!-- The title is as wide as its text, up to half of the header. -->
+				{#if editable}
+					<DocTitleInput
+						bind:value={title}
+						class="field-sizing-content max-w-[50%] min-w-0 truncate text-xl font-semibold tracking-tight"
+					/>
+				{:else}
+					<h1 class="max-w-[50%] min-w-0 truncate text-xl font-semibold tracking-tight">
+						{title || 'Untitled document'}
+					</h1>
+				{/if}
+				{@render afterTitle?.()}
+				<div class="flex-1"></div>
 			{/if}
 			{@render menu?.()}
-			{#if oncancel}
-				<Button variant="ghost" size="sm" class="h-8 shrink-0" onclick={oncancel}>
-					{backLabel}
-				</Button>
-			{/if}
 			{@render actions?.()}
 		</div>
 		{#if tags}

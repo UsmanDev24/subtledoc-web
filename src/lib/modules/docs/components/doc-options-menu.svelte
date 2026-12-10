@@ -8,7 +8,7 @@
 		ondelete: () => void;
 		/** Vertical dots and a larger tap target, for the mobile header. */
 		vertical?: boolean;
-		/** Provide both to list the extra save actions first (mobile, where there is no split button). */
+		/** Provide both to list the extra save actions first (there is no Save button). */
 		onsaveWithRemark?: () => void;
 		onsaveWithoutSnapshot?: () => void;
 	}

@@ -17,9 +17,7 @@
 	import DocHistoryList from './doc-history-list.svelte';
 	import DocHistorySplit from './doc-history-split.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
-	import DocSaveButton from './doc-save-button.svelte';
 	import DocSaveStatus, { type SaveStatus } from './doc-save-status.svelte';
-	import DocPanelToggle from './doc-panel-toggle.svelte';
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
 	import DocSaveDialog from './doc-save-dialog.svelte';
 	import DocRestoreDialog from './doc-restore-dialog.svelte';
@@ -31,6 +29,8 @@
 	import { createDocActions, type CreatedDoc, type SavedDoc } from './doc-actions.svelte';
 
 	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { History, Lock } from '@lucide/svelte';
 	import type { DocComplete, DocInput } from '../doc-types';
 	import { useSidebar } from '#lib/components/ui/sidebar/context.svelte.js';
 	import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from '#lib/components/ui/sidebar/constants.js';
@@ -214,6 +214,16 @@
 		diff.panelOpen = true;
 	}
 
+	/** History button (desktop): opens the side panel on the History tab, or closes it. */
+	function toggleHistory() {
+		if (diff.panelOpen) {
+			diff.panelOpen = false;
+			return;
+		}
+		panelTab = 'history';
+		diff.panelOpen = true;
+	}
+
 	// True while unsaved edits are saved before a copy; the copy item shows its spinner meanwhile.
 	let preparingCopy = $state(false);
 
@@ -343,6 +353,42 @@
 	/>
 {/snippet}
 
+{#snippet saveStatusIcon()}
+	{#if !historyActive && (isEditing || hasUnsaved)}
+		<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
+	{/if}
+{/snippet}
+
+{#snippet historyButton()}
+	<Button
+		variant={diff.panelOpen ? 'secondary' : 'ghost'}
+		size="sm"
+		class="h-8 shrink-0 gap-1.5"
+		aria-pressed={diff.panelOpen}
+		onclick={toggleHistory}
+	>
+		<History class="h-4 w-4" />
+		History
+	</Button>
+{/snippet}
+
+<!-- Sharing is a v2 feature, so the button is disabled for now. -->
+{#snippet shareButton()}
+	<span class="shrink-0" title="Sharing is coming soon">
+		{#if windowSize.isMobile}
+			<Button variant="ghost" size="icon" class="h-9 w-9" disabled>
+				<Lock class="h-4 w-4" />
+				<span class="sr-only">Share</span>
+			</Button>
+		{:else}
+			<Button variant="secondary" size="sm" class="h-8 gap-1.5 rounded-full" disabled>
+				<Lock class="h-4 w-4" />
+				Share
+			</Button>
+		{/if}
+	</span>
+{/snippet}
+
 {#snippet titleDiffField()}
 	<DocTitleDiff schema={editor.schema} currentTitle={title} snapTitle={diff.snapTitle} />
 {/snippet}
@@ -390,6 +436,7 @@
 					isMobile={windowSize.isMobile}
 					oncancel={docActions.handleCancel}
 					tags={tagsField}
+					afterTitle={saveStatusIcon}
 				>
 					{#snippet lead()}
 						{#if isEditing}
@@ -404,10 +451,10 @@
 								vertical={windowSize.isMobile}
 								isDeleting={docActions.isDeleting}
 								ondelete={docActions.handleDelete}
-								onsaveWithRemark={windowSize.isMobile && !historyActive && !readonly
+								onsaveWithRemark={!historyActive && !readonly
 									? docActions.handleSaveWithRemark
 									: undefined}
-								onsaveWithoutSnapshot={windowSize.isMobile && !historyActive && !readonly
+								onsaveWithoutSnapshot={!historyActive && !readonly
 									? docActions.handleSaveWithoutSnapshot
 									: undefined}
 							/>
@@ -417,26 +464,13 @@
 						{#if readonly && !windowSize.isMobile && !historyMode}
 							{@render modeMenu()}
 						{/if}
-						{#if !historyActive}
-							{#if isEditing || hasUnsaved}
-								<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
-							{/if}
-						{/if}
-						{#if !historyActive && !readonly}
-							<DocSaveButton
-								disabled={docActions.isSaving}
-								onclick={docActions.handleSaveClick}
-								onsaveWithRemark={isEditing && !windowSize.isMobile
-									? docActions.handleSaveWithRemark
-									: undefined}
-								onsaveWithoutSnapshot={isEditing && !windowSize.isMobile
-									? docActions.handleSaveWithoutSnapshot
-									: undefined}
-							/>
+						{#if windowSize.isMobile}
+							{@render saveStatusIcon()}
 						{/if}
 						{#if isEditing && !windowSize.isMobile}
-							<DocPanelToggle bind:open={diff.panelOpen} />
+							{@render historyButton()}
 						{/if}
+						{@render shareButton()}
 					{/snippet}
 				</DocHeader>
 			</div>

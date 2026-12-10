@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import { Check, CircleAlert, LoaderCircle } from '@lucide/svelte';
+	import { CircleAlert, CloudCheck, CloudUpload, LoaderCircle } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 
@@ -45,14 +45,14 @@
 						{...props}
 						role="status"
 						aria-label={label}
-						class="inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted-foreground"
+						class="inline-flex h-8 w-8 shrink-0 items-center justify-center"
 					>
 						{#if status === 'saving'}
 							<LoaderCircle class="h-4 w-4 animate-spin" />
 						{:else if status === 'unsaved'}
-							<span class="h-2 w-2 rounded-full bg-current"></span>
+							<CloudUpload class="h-4 w-4" />
 						{:else}
-							<Check class="h-4 w-4" />
+							<CloudCheck class="h-4 w-4" />
 						{/if}
 					</span>
 				{/if}
