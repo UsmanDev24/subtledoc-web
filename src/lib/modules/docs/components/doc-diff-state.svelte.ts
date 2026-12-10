@@ -1,36 +1,27 @@
-import { defineUpdateHandler, type Editor, type NodeJSON } from 'prosekit/core';
+import type { Editor, NodeJSON } from 'prosekit/core';
 import { useDocChange } from 'prosekit/svelte';
 import { untrack } from 'svelte';
 
 /**
- * Reactive state for the side panel and the live diff of an editor.
+ * Reactive state for the History page and the live diff of an editor.
  *
- * Must be called during component initialization (it registers effects and a
+ * Must be called during component initialization (it registers an effect and a
  * doc-change hook). The "saved" document is whatever the editor holds right now.
  *
- * The panel always starts closed.
+ * The History page always starts closed.
  */
 export function createDocDiffState(editor: Editor) {
-	// The document as the page opened it. Never moves: "Changes this session" compares with it.
+	// The document as the page opened it. Never moves: "Current version" compares with it.
 	const startDocJSON = editor.getDocJSON();
 	// The saved document. Captured before any edit, and moved forward by `markSaved`.
 	let baseDoc = editor.state.doc;
 
-	let panelOpen = $state(false);
+	let historyOpen = $state(false);
 	let hasChanges = $state(false);
 	// Goes up on every edit, so autosave can restart its timer even when `hasChanges` stays true.
 	let editVersion = $state(0);
 	// Raw: large doc JSON shouldn't be deep-proxied.
 	let currentDocJSON = $state.raw<NodeJSON>(startDocJSON);
-	// Where the user's cursor is in the main editor; the diff view scrolls to it.
-	let focusPos = $state(0);
-	// The snapshot picked in History, which is compared with the current document.
-	let pickedSnap = $state.raw<{
-		id: string;
-		doc: NodeJSON;
-		title: string;
-		label: string;
-	} | null>(null);
 
 	function syncCurrentDoc() {
 		currentDocJSON = editor.getDocJSON();
@@ -40,28 +31,14 @@ export function createDocDiffState(editor: Editor) {
 		() => {
 			hasChanges = !editor.state.doc.eq(baseDoc);
 			editVersion++;
-			if (panelOpen) syncCurrentDoc();
+			if (historyOpen) syncCurrentDoc();
 		},
 		{ editor }
 	);
 
-	// Follow the cursor (selection moves as well as edits) while the panel is open
-	$effect(() =>
-		editor.use(
-			defineUpdateHandler((view) => {
-				if (panelOpen) focusPos = view.state.selection.head;
-			})
-		)
-	);
-
-	// Sync immediately when the panel opens
+	// Sync immediately when the History page opens
 	$effect(() => {
-		if (panelOpen) {
-			untrack(() => {
-				syncCurrentDoc();
-				focusPos = editor.state.selection.head;
-			});
-		}
+		if (historyOpen) untrack(syncCurrentDoc);
 	});
 
 	return {
@@ -74,11 +51,11 @@ export function createDocDiffState(editor: Editor) {
 			baseDoc = editor.schema.nodeFromJSON(doc);
 			hasChanges = !editor.state.doc.eq(baseDoc);
 		},
-		get panelOpen() {
-			return panelOpen;
+		get historyOpen() {
+			return historyOpen;
 		},
-		set panelOpen(value: boolean) {
-			panelOpen = value;
+		set historyOpen(value: boolean) {
+			historyOpen = value;
 		},
 		get hasChanges() {
 			return hasChanges;
@@ -88,30 +65,6 @@ export function createDocDiffState(editor: Editor) {
 		},
 		get currentDocJSON() {
 			return currentDocJSON;
-		},
-		get focusPos() {
-			return focusPos;
-		},
-		/** Content of the picked snapshot, or null when none is picked. */
-		get snapDocJSON() {
-			return pickedSnap?.doc ?? null;
-		},
-		get snapLabel() {
-			return pickedSnap?.label ?? '';
-		},
-		/** Id of the picked snapshot, or null when none is picked. */
-		get snapId() {
-			return pickedSnap?.id ?? null;
-		},
-		/** Title of the picked snapshot, or undefined when none is picked. */
-		get snapTitle() {
-			return pickedSnap?.title;
-		},
-		pickSnap(snap: { id: string; doc: NodeJSON; title: string; label: string }) {
-			pickedSnap = snap;
-		},
-		clearSnap() {
-			pickedSnap = null;
 		}
 	};
 }

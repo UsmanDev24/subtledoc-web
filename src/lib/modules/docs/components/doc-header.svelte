@@ -29,8 +29,6 @@
 		menu?: Snippet;
 		/** Primary actions (save, panel toggle), rendered last. */
 		actions?: Snippet;
-		/** Desktop only: replaces the title (input or text), e.g. a diff of the title. */
-		titleDiff?: Snippet;
 		/** Desktop only: rendered under the title. (On mobile it goes above the title, in the editor surface.) */
 		tags?: Snippet;
 	}
@@ -47,7 +45,6 @@
 		afterTitle,
 		menu,
 		actions,
-		titleDiff,
 		tags
 	}: Props = $props();
 </script>
@@ -77,23 +74,19 @@
 	{:else}
 		<div class="flex h-14 w-full items-center gap-2 px-4">
 			{@render start?.()}
-			{#if titleDiff}
-				<div class="min-w-0 flex-1">{@render titleDiff()}</div>
+			<!-- The title is as wide as its text, up to half of the header. -->
+			{#if editable}
+				<DocTitleInput
+					bind:value={title}
+					class="field-sizing-content max-w-[50%] min-w-0 truncate text-xl font-semibold tracking-tight"
+				/>
 			{:else}
-				<!-- The title is as wide as its text, up to half of the header. -->
-				{#if editable}
-					<DocTitleInput
-						bind:value={title}
-						class="field-sizing-content max-w-[50%] min-w-0 truncate text-xl font-semibold tracking-tight"
-					/>
-				{:else}
-					<h1 class="max-w-[50%] min-w-0 truncate text-xl font-semibold tracking-tight">
-						{title || 'Untitled document'}
-					</h1>
-				{/if}
-				{@render afterTitle?.()}
-				<div class="flex-1"></div>
+				<h1 class="max-w-[50%] min-w-0 truncate text-xl font-semibold tracking-tight">
+					{title || 'Untitled document'}
+				</h1>
 			{/if}
+			{@render afterTitle?.()}
+			<div class="flex-1"></div>
 			{@render menu?.()}
 			{@render actions?.()}
 		</div>

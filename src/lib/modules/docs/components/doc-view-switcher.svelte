@@ -1,14 +1,12 @@
 <script lang="ts" module>
-	import type { DocPanelTab } from './doc-panel.svelte';
-
-	/** The editor (editing or viewing), or one of the panel tabs. */
-	export type DocView = 'edit' | 'view' | DocPanelTab;
+	/** Editing, viewing, or the history page. */
+	export type DocView = 'edit' | 'view' | 'history';
 </script>
 
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { Pencil, Eye, Diff, History, ChevronDown, Check } from '@lucide/svelte';
+	import { Pencil, Eye, History, ChevronDown, Check } from '@lucide/svelte';
 
 	interface Props {
 		view: DocView;
@@ -17,12 +15,11 @@
 		onselect: (view: DocView) => void;
 	}
 
-	let { view, views = ['edit', 'view', 'changes', 'history'], onselect }: Props = $props();
+	let { view, views = ['edit', 'view', 'history'], onselect }: Props = $props();
 
 	const options = {
 		edit: { label: 'Editing', icon: Pencil },
 		view: { label: 'Viewing', icon: Eye },
-		changes: { label: 'Changes', icon: Diff },
 		history: { label: 'History', icon: History }
 	};
 

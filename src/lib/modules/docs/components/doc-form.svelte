@@ -12,10 +12,8 @@
 	import Toolbar from '#lib/modules/prosekit/ui/toolbar.svelte';
 
 	import DocHeader from './doc-header.svelte';
-	import DocDiffView from './doc-diff-view.svelte';
-	import DocPanel, { type DocPanelTab } from './doc-panel.svelte';
-	import DocHistoryList from './doc-history-list.svelte';
-	import DocHistorySplit from './doc-history-split.svelte';
+	import DocHistoryPage from './doc-history-page.svelte';
+	import type { PickedSnap } from './doc-history-list.svelte';
 	import DocOptionsMenu from './doc-options-menu.svelte';
 	import DocSaveStatus, { type SaveStatus } from './doc-save-status.svelte';
 	import DocViewSwitcher, { type DocView } from './doc-view-switcher.svelte';
@@ -23,7 +21,6 @@
 	import DocRestoreDialog from './doc-restore-dialog.svelte';
 	import DocEditorSurface from './doc-editor-surface.svelte';
 	import DocTagsInput from './doc-tags-input.svelte';
-	import DocTitleDiff from './doc-title-diff.svelte';
 	import { createDocDiffState } from './doc-diff-state.svelte';
 	import { PageSettings } from '#lib/modules/prosekit/page-settings.svelte.js';
 	import { createDocActions, type CreatedDoc, type SavedDoc } from './doc-actions.svelte';
@@ -80,24 +77,10 @@
 	// Off by default. While it is on, the settings add the page extension to the editor.
 	const page = new PageSettings(editor);
 
-	// ───────────── Side panel + diff ─────────────
-	// Closed by default, so the editor has the whole page until the user opens it.
+	// ───────────── History page + diff ─────────────
+	// Closed by default. While it is open it replaces the header, toolbar and editor area.
+	// Editing is paused then: the editor stays mounted, just hidden.
 	const diff = createDocDiffState(editor);
-	let panelTab = $state<DocPanelTab>('changes');
-
-	// History is showing (either layout). Editing is paused while it is: the editor stays
-	// mounted, just hidden.
-	const historyActive = $derived(isEditing && diff.panelOpen && panelTab === 'history');
-	// Desktop: the split replaces the toolbar and editor area.
-	const historyMode = $derived(historyActive && !windowSize.isMobile);
-	// Mobile: picking a snapshot replaces the list with the split; the back bar returns to it.
-	const mobileDetail = $derived(historyActive && windowSize.isMobile && diff.snapId !== null);
-
-	// Leaving history forgets the picked snapshot, so the Changes tab means "my unsaved edits"
-	// again and History starts with nothing selected.
-	$effect(() => {
-		if (!historyActive) diff.clearSnap();
-	});
 
 	// ───────────── Title, save and delete ─────────────
 	let title = $derived(initialTitle);
@@ -201,40 +184,23 @@
 		if (document.hidden && canAutosave) docActions.autosave();
 	}
 
-	// Mobile: one "view" at a time, the editor (editing or viewing) or a panel tab.
-	const mobileView: DocView = $derived(diff.panelOpen ? panelTab : readonly ? 'view' : 'edit');
+	// Mobile: Editing, Viewing and History in one menu. History opens the history page.
+	const mobileView: DocView = $derived(readonly ? 'view' : 'edit');
 
 	function selectMobileView(view: DocView) {
-		if (view === 'edit' || view === 'view') {
-			readonly = view === 'view';
-			diff.panelOpen = false;
-			return;
-		}
-		panelTab = view;
-		diff.panelOpen = true;
-	}
-
-	/** History button (desktop): opens the side panel on the History tab, or closes it. */
-	function toggleHistory() {
-		if (diff.panelOpen) {
-			diff.panelOpen = false;
-			return;
-		}
-		panelTab = 'history';
-		diff.panelOpen = true;
+		if (view === 'history') diff.historyOpen = true;
+		else readonly = view === 'view';
 	}
 
 	// True while unsaved edits are saved before a copy; the copy item shows its spinner meanwhile.
 	let preparingCopy = $state(false);
 
 	/**
-	 * Create a copy of the picked snapshot. It opens in a new page, so unsaved edits are saved
-	 * first. Only if that fails, the user decides whether to copy anyway and lose them.
+	 * Create a copy of a version. It opens in a new page, so unsaved edits are saved first.
+	 * Only if that fails, the user decides whether to copy anyway and lose them.
 	 */
-	async function handleCopySnapshot() {
-		const snapDoc = diff.snapDocJSON;
-		if (!snapDoc || preparingCopy) return;
-		const snapName = diff.snapTitle ?? title;
+	async function handleCopySnapshot(snap: PickedSnap) {
+		if (preparingCopy) return;
 
 		preparingCopy = true;
 		try {
@@ -242,8 +208,8 @@
 				if (!confirm("Couldn't save your changes. Copy anyway? They will be lost.")) return;
 			}
 			await docActions.handleCopy({
-				doc: snapDoc,
-				title: snapName,
+				doc: snap.doc,
+				title: snap.title,
 				// After the save, so tags the backend just created already have their ids
 				tags: $state.snapshot(tags)
 			});
@@ -254,10 +220,13 @@
 
 	let restoreOpen = $state(false);
 	let restoring = $state(false);
+	// The version the restore dialog asks about.
+	let restoreTarget = $state.raw<PickedSnap | null>(null);
 
-	/** "Restore this version" in the snapshot menu: ask first. */
-	function handleRestoreSnapshot() {
-		if (!diff.snapDocJSON || restoring || preparingCopy || docActions.isCopying) return;
+	/** "Restore this version" on the history page: ask first. */
+	function handleRestoreSnapshot(snap: PickedSnap) {
+		if (restoring || preparingCopy || docActions.isCopying) return;
+		restoreTarget = snap;
 		restoreOpen = true;
 	}
 
@@ -266,10 +235,8 @@
 	 * last had. Only if that fails, the user decides whether to restore anyway and lose them.
 	 */
 	async function confirmRestore() {
-		const snapDoc = diff.snapDocJSON;
-		if (!snapDoc || restoring) return;
-		const snapName = diff.snapTitle ?? title;
-		const label = diff.snapLabel;
+		const snap = restoreTarget;
+		if (!snap || restoring) return;
 
 		restoring = true;
 		try {
@@ -277,13 +244,13 @@
 				if (!confirm("Couldn't save your changes. Restore anyway? They will be lost.")) return;
 			}
 			const restored = await docActions.handleRestore({
-				doc: snapDoc,
-				title: snapName,
-				remark: `Restored from ${label}`
+				doc: snap.doc,
+				title: snap.title,
+				remark: `Restored from ${snap.label}`
 			});
 			if (restored) {
 				restoreOpen = false;
-				diff.panelOpen = false; // leave History and show the restored document
+				diff.historyOpen = false; // leave History and show the restored document
 			}
 		} finally {
 			restoring = false;
@@ -325,7 +292,7 @@
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
-			if (historyActive || readonly) return; // editing is paused
+			if (diff.historyOpen || readonly) return; // editing is paused
 			// Ctrl/Cmd+S saves right away; adding Shift opens the remark dialog.
 			if (e.shiftKey && isEditing) docActions.handleSaveWithRemark();
 			else docActions.handleSaveClick();
@@ -337,7 +304,7 @@
 <svelte:document onvisibilitychange={handleVisibilityChange} />
 
 {#snippet tagsField()}
-	{#if historyMode || readonly}
+	{#if readonly}
 		<DocTagsInput {tags} readonly />
 	{:else}
 		<DocTagsInput bind:tags />
@@ -354,18 +321,17 @@
 {/snippet}
 
 {#snippet saveStatusIcon()}
-	{#if !historyActive && (isEditing || hasUnsaved)}
+	{#if isEditing || hasUnsaved}
 		<DocSaveStatus status={saveStatus} onretry={docActions.handleSaveClick} />
 	{/if}
 {/snippet}
 
 {#snippet historyButton()}
 	<Button
-		variant={diff.panelOpen ? 'secondary' : 'ghost'}
+		variant="ghost"
 		size="sm"
 		class="h-8 shrink-0 gap-1.5"
-		aria-pressed={diff.panelOpen}
-		onclick={toggleHistory}
+		onclick={() => (diff.historyOpen = true)}
 	>
 		<History class="h-4 w-4" />
 		History
@@ -389,38 +355,8 @@
 	</span>
 {/snippet}
 
-{#snippet titleDiffField()}
-	<DocTitleDiff schema={editor.schema} currentTitle={title} snapTitle={diff.snapTitle} />
-{/snippet}
-
-{#snippet changesTab()}
-	<!-- Sticky so the title stays visible while scrolling the diff.
-	     -top-4 on mobile cancels the inline panel's top padding. -->
-	<div class="sticky -top-4 z-10 bg-background py-2 md:top-0">
-		<p class="text-sm font-medium text-muted-foreground">Changes this session</p>
-	</div>
-	<DocDiffView
-		schema={editor.schema}
-		parent={diff.startDocJSON}
-		doc={diff.currentDocJSON}
-		focusPos={diff.focusPos}
-	/>
-{/snippet}
-
-{#snippet historyTab()}
-	{#if currentId}
-		<DocHistoryList
-			docId={currentId}
-			selectedId={diff.snapId}
-			onpick={(snap) => {
-				diff.pickSnap(snap);
-			}}
-		/>
-	{/if}
-{/snippet}
-
 <ProseKit {editor}>
-	<!-- Fixed shell: left column (header / toolbar / editor) + optional right panel -->
+	<!-- Fixed shell: header / toolbar / editor, or the history page while it is open -->
 	<div
 		class="fixed inset-0 flex h-dvh overflow-hidden bg-muted/10 transition-[left] duration-200 ease-linear print:static print:block print:h-auto! print:overflow-visible print:bg-background"
 		style:left={sidebarOffset}
@@ -428,55 +364,54 @@
 	>
 		<!-- Left column: header / toolbar never move, only the editor area scrolls -->
 		<div class="flex min-w-0 flex-1 flex-col print:block">
-			<div class="contents print:hidden">
-				<DocHeader
-					bind:title
-					editable={!readonly}
-					titleDiff={historyMode ? titleDiffField : undefined}
-					isMobile={windowSize.isMobile}
-					oncancel={docActions.handleCancel}
-					tags={tagsField}
-					afterTitle={saveStatusIcon}
-				>
-					{#snippet lead()}
-						{#if isEditing}
-							<DocViewSwitcher view={mobileView} onselect={selectMobileView} />
-						{:else}
-							<span class="px-2 text-sm font-medium text-muted-foreground">New document</span>
-						{/if}
-					{/snippet}
-					{#snippet menu()}
-						{#if isEditing}
-							<DocOptionsMenu
-								vertical={windowSize.isMobile}
-								isDeleting={docActions.isDeleting}
-								ondelete={docActions.handleDelete}
-								onsaveWithRemark={!historyActive && !readonly
-									? docActions.handleSaveWithRemark
-									: undefined}
-								onsaveWithoutSnapshot={!historyActive && !readonly
-									? docActions.handleSaveWithoutSnapshot
-									: undefined}
-							/>
-						{/if}
-					{/snippet}
-					{#snippet actions()}
-						{#if readonly && !windowSize.isMobile && !historyMode}
-							{@render modeMenu()}
-						{/if}
-						{#if windowSize.isMobile}
-							{@render saveStatusIcon()}
-						{/if}
-						{#if isEditing && !windowSize.isMobile}
-							{@render historyButton()}
-						{/if}
-						{@render shareButton()}
-					{/snippet}
-				</DocHeader>
-			</div>
+			{#if !diff.historyOpen}
+				<div class="contents print:hidden">
+					<DocHeader
+						bind:title
+						editable={!readonly}
+						isMobile={windowSize.isMobile}
+						oncancel={docActions.handleCancel}
+						tags={tagsField}
+						afterTitle={saveStatusIcon}
+					>
+						{#snippet lead()}
+							{#if isEditing}
+								<DocViewSwitcher view={mobileView} onselect={selectMobileView} />
+							{:else}
+								<span class="px-2 text-sm font-medium text-muted-foreground">New document</span>
+							{/if}
+						{/snippet}
+						{#snippet menu()}
+							{#if isEditing}
+								<DocOptionsMenu
+									vertical={windowSize.isMobile}
+									isDeleting={docActions.isDeleting}
+									ondelete={docActions.handleDelete}
+									onsaveWithRemark={!readonly ? docActions.handleSaveWithRemark : undefined}
+									onsaveWithoutSnapshot={!readonly
+										? docActions.handleSaveWithoutSnapshot
+										: undefined}
+								/>
+							{/if}
+						{/snippet}
+						{#snippet actions()}
+							{#if readonly && !windowSize.isMobile}
+								{@render modeMenu()}
+							{/if}
+							{#if windowSize.isMobile}
+								{@render saveStatusIcon()}
+							{/if}
+							{#if isEditing && !windowSize.isMobile}
+								{@render historyButton()}
+							{/if}
+							{@render shareButton()}
+						{/snippet}
+					</DocHeader>
+				</div>
+			{/if}
 
 			<!-- Desktop toolbar -->
-			{#if !windowSize.isMobile && !historyMode && !readonly}
+			{#if !windowSize.isMobile && !diff.historyOpen && !readonly}
 				<div class="relative z-40 shrink-0 px-3 pb-2 print:hidden">
 					<div class="flex w-full items-center rounded-full bg-muted/30 px-3">
 						<div class="-mx-1.5 min-w-0 flex-1">
@@ -489,73 +424,47 @@
 				</div>
 			{/if}
 
-			<!-- On mobile the editor stays mounted (keeps state) but hides while the panel is open -->
+			<!-- The editor stays mounted (keeps state) but hides while the history page is open -->
 			<DocEditorSurface
 				{editor}
 				bind:title
 				editable={!readonly}
 				isMobile={windowSize.isMobile}
-				hidden={(windowSize.isMobile && diff.panelOpen) || historyMode}
+				hidden={diff.historyOpen}
 				tags={tagsField}
 				zoom={page.zoom}
 			/>
 
-			<!-- History: replaces the toolbar and editor area (mobile: after a snapshot is picked) -->
-			{#if historyMode || mobileDetail}
-				<div class="contents print:hidden">
-					<DocHistorySplit
-						stacked={windowSize.isMobile}
-						onback={windowSize.isMobile ? diff.clearSnap : undefined}
-						titleDiff={windowSize.isMobile ? titleDiffField : undefined}
-						schema={editor.schema}
-						currentDoc={diff.currentDocJSON}
-						snapDoc={diff.snapDocJSON}
-						snapLabel={diff.snapLabel}
-						onrestore={readonly ? undefined : handleRestoreSnapshot}
-						oncopy={handleCopySnapshot}
-						copying={docActions.isCopying || preparingCopy}
-					/>
-				</div>
-			{/if}
-
-			<!-- Mobile: the panel takes the editor's place. The header's view switcher picks the tab. -->
-			{#if isEditing && windowSize.isMobile}
-				<div class="contents print:hidden">
-					<DocPanel
-						variant="inline"
-						open={diff.panelOpen && !mobileDetail}
-						bind:tab={panelTab}
-						changes={changesTab}
-						history={historyTab}
-					/>
-				</div>
+			<!-- History: replaces the header, toolbar and editor area -->
+			{#if isEditing && diff.historyOpen && currentId}
+				<DocHistoryPage
+					docId={currentId}
+					schema={editor.schema}
+					startDoc={diff.startDocJSON}
+					startTitle={initialTitle}
+					currentDoc={diff.currentDocJSON}
+					currentTitle={title}
+					isMobile={windowSize.isMobile}
+					onclose={() => (diff.historyOpen = false)}
+					onrestore={readonly ? undefined : handleRestoreSnapshot}
+					oncopy={handleCopySnapshot}
+					copying={docActions.isCopying || preparingCopy}
+				/>
 			{/if}
 
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
-			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.panelOpen && !readonly}
+			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.historyOpen && !readonly}
 				<div class="shrink-0 border border-muted/80 bg-muted/20 print:hidden">
 					<Toolbar className={toolbarClass} {page} />
 				</div>
 			{/if}
 		</div>
-
-		<!-- Desktop: sidebar, a sibling AFTER the left column so it sits on the right -->
-		{#if isEditing && !windowSize.isMobile}
-			<div class="contents print:hidden">
-				<DocPanel
-					open={diff.panelOpen}
-					bind:tab={panelTab}
-					changes={changesTab}
-					history={historyTab}
-				/>
-			</div>
-		{/if}
 	</div>
 </ProseKit>
 
 <DocRestoreDialog
 	bind:open={restoreOpen}
-	label={diff.snapLabel}
+	label={restoreTarget?.label ?? ''}
 	{restoring}
 	onconfirm={confirmRestore}
 />
