@@ -1,8 +1,7 @@
 <script lang="ts">
 	import 'prosekit/basic/style.css';
 	import 'prosekit/basic/typography.css';
-	import { beforeNavigate, goto, replaceState } from '$app/navigation';
-	import type { BeforeNavigate } from '@sveltejs/kit';
+	import { beforeNavigate,type BeforeNavigate,  goto, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { createEditor } from 'prosekit/core';
 	import { defineReadonly } from 'prosekit/extensions/readonly';
@@ -63,7 +62,7 @@
 	// ───────────── ProseKit ─────────────
 
 	const editor = createEditor({
-		extension: defineExtension(true), // editable = true
+		extension: defineExtension(),
 		defaultContent: JSON.parse(initialContent)
 	});
 

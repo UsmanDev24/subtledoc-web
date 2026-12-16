@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { createEditor, type NodeJSON } from 'prosekit/core';
+	import { createEditor, union, type NodeJSON } from 'prosekit/core';
 	import { defineExtension } from '#lib/modules/prosekit/extensions-main.js';
+	import { defineReadonly } from 'prosekit/extensions/readonly';
 
 	interface Props {
 		/** The snapshot's content, already parsed. */
@@ -13,7 +14,7 @@
 	// document does. Rebuilt whenever another snapshot is picked.
 	const snapshotEditor = $derived(
 		createEditor({
-			extension: defineExtension(false), // editable = false
+			extension: union(defineExtension(), defineReadonly()),
 			defaultContent: doc
 		})
 	);
