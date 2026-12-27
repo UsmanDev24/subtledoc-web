@@ -11,13 +11,21 @@ import type {
 
 import { from_base64, to_base64 } from './helpers';
 import sodium from 'libsodium-wrappers-sumo';
+import { getCachedKeys, getAccountKeyObj } from './keyring';
+import { decryptBoxPrivBytes } from './use-privkeys';
 
 function toError(e: unknown): Error {
 	return e instanceof Error ? e : new Error(String(e));
 }
 
-import { getCachedKeys, getAccountKeyObj } from './keyring';
-import { decryptBoxPrivBytes } from './use-privkeys';
+export async function getBoxPrivBytes(): Promise<Uint8Array> {
+	await sodium.ready;
+	const cachedKeys = getCachedKeys();
+	if (!cachedKeys || !getAccountKeyObj()) {
+		throw new Error('Missing Keys');
+	}
+	return new Uint8Array(await decryptBoxPrivBytes(cachedKeys.encBoxPriv, cachedKeys.boxPrivIv));
+}
 
 export async function encryptedDocInput({
 	title,
@@ -32,20 +40,11 @@ export async function encryptedDocInput({
 		preview,
 		remark
 	});
-
-	await sodium.ready;
-	const cachedKeys = getCachedKeys();
-	const accountKeyObj = getAccountKeyObj();
-	if (!cachedKeys || !accountKeyObj) {
-		return { ok: false, error: toError('Missing Keys') };
-	}
 	let boxPriv: Uint8Array | null = null;
 	let docKey: Uint8Array | null = null;
 
 	try {
-		const encBoxPriv = cachedKeys.encBoxPriv;
-		const boxPrivIv = cachedKeys.boxPrivIv;
-		boxPriv = new Uint8Array(await decryptBoxPrivBytes(encBoxPriv, boxPrivIv));
+		boxPriv = await getBoxPrivBytes();
 
 		const boxPub = sodium.crypto_scalarmult_base(boxPriv);
 		docKey = sodium.crypto_secretbox_keygen();
@@ -76,6 +75,7 @@ export async function encryptedDocInput({
 		if (docKey) sodium.memzero(docKey);
 	}
 }
+
 export async function encryptedDocUpdateInput({
 	title,
 	preview,
@@ -91,22 +91,15 @@ export async function encryptedDocUpdateInput({
 		preview,
 		remark
 	});
-	const cachedKeys = getCachedKeys();
-	const accountKeyObj = getAccountKeyObj();
-	await sodium.ready;
-	if (!cachedKeys || !accountKeyObj) {
-		return { ok: false, error: toError('Missing Keys') };
-	}
 	let boxPriv: Uint8Array | null = null;
 	let docKey: Uint8Array | null = null;
 
 	try {
-		const encBoxPriv = cachedKeys.encBoxPriv;
-		const boxPrivIv = cachedKeys.boxPrivIv;
-		boxPriv = new Uint8Array(await decryptBoxPrivBytes(encBoxPriv, boxPrivIv));
+		boxPriv = await getBoxPrivBytes();
 
 		const boxPub = sodium.crypto_scalarmult_base(boxPriv);
 		docKey = sodium.crypto_box_seal_open(from_base64(key), boxPub, boxPriv);
+
 		const metadata_nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
 		const metadata = sodium.crypto_secretbox_easy(jsonMetaData, metadata_nonce, docKey);
 
@@ -144,19 +137,11 @@ export async function decryptDocBody<T>({
 }: EncDocComplete | EncDocPreview | EncDocSnap | EncDocSnapPreview): Promise<
 	{ ok: true; value: T } | { ok: false; error: Error }
 > {
-	await sodium.ready;
-	const cachedKeys = getCachedKeys();
-	const accountKeyObj = getAccountKeyObj();
-	if (!cachedKeys || !accountKeyObj) {
-		return { ok: false, error: toError('Missing Keys') };
-	}
 	let boxPriv: Uint8Array | null = null;
 	let docKey: Uint8Array | null = null;
 
 	try {
-		const encBoxPriv = cachedKeys.encBoxPriv;
-		const boxPrivIv = cachedKeys.boxPrivIv;
-		boxPriv = new Uint8Array(await decryptBoxPrivBytes(encBoxPriv, boxPrivIv));
+		boxPriv = await getBoxPrivBytes();
 
 		const boxPub = sodium.crypto_scalarmult_base(boxPriv);
 		docKey = sodium.crypto_box_seal_open(from_base64(key), boxPub, boxPriv);
