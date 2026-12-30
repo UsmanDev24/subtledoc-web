@@ -6,6 +6,7 @@
 	import { ResizableHandle, ResizableRoot } from 'prosekit/svelte/resizable';
 	import { fromStore } from 'svelte/store';
 	import { filesStore } from '#lib/modules/files/files-store.svelte.js';
+	import { LoaderCircle } from '@lucide/svelte';
 
 	interface Props extends SvelteNodeViewProps {}
 
@@ -22,12 +23,14 @@
 	let aspectRatio = $state<number | undefined>(undefined);
 
 	let progress = $state(0);
+	let loaded = $state(false);
 	let imageSrc = $state<string | undefined>(undefined);
 
 	$effect(() => {
 		const src = url;
 		error = undefined;
 		imageSrc = undefined;
+		loaded = false;
 		if (!src) return;
 
 		// Local preview while uploading: not encrypted
@@ -88,6 +91,7 @@
 	});
 
 	function handleImageLoad(event: Event) {
+		loaded = true;
 		const img = event.target as HTMLImageElement;
 		const { naturalWidth, naturalHeight } = img;
 		const ratio = naturalWidth / naturalHeight;
@@ -101,20 +105,31 @@
 </script>
 
 <ResizableRoot
-	width={attrs.width ?? undefined}
-	height={attrs.height ?? undefined}
+	width={attrs.width ?? 120}
+	height={attrs.height ?? 120}
 	{aspectRatio}
 	data-selected={selected ? '' : undefined}
 	class="group relative my-2 box-border flex max-h-150 min-h-16 max-w-full min-w-16 items-center justify-center overflow-hidden outline-2 outline-transparent outline-solid data-selected:outline-blue-500"
-	onResizeEnd={(event) => props.setAttrs(event.detail)}
+	onResizeEnd={(event) => props.setAttrs(event.detail)} 
 >
-	{#if url && !error}
+	{#if imageSrc && !error}
 		<img
 			src={imageSrc}
 			alt="upload preview"
-			class="h-full max-h-full w-full max-w-full object-contain"
+			class="h-full max-h-full w-full max-w-full  object-contain"
 			onload={handleImageLoad}
+			onerror={() => (error = 'Could not load image')}
 		/>
+	{/if}
+	{#if url && !loaded && !uploading && !error}
+		<div class="absolute inset-0 flex items-center justify-center bg-muted/50" role="status">
+			<div
+				class="flex items-center gap-2 rounded-full border bg-background px-2.5 py-1 text-sm text-muted-foreground shadow-lg"
+			>
+				<LoaderCircle class="size-5 animate-spin" />
+				Loading And Decrypting image…
+			</div>
+		</div>
 	{/if}
 	{#if uploading && !error}
 		<div
