@@ -40,7 +40,7 @@
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="start" class="w-48">
 		{#each views as item (item)}
-			{@const ItemIcon = options[item].icon}
+			{const ItemIcon = $derived(options[item].icon)}
 			<DropdownMenu.Item class="gap-2" onclick={() => onselect(item)}>
 				<ItemIcon class="h-4 w-4" />
 				{options[item].label}

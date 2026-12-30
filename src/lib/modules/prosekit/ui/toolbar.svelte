@@ -370,7 +370,7 @@
 
 <!-- One toolbar button -->
 {#snippet tool(item: Tool)}
-	{@const state = $items[item.key]}
+	{const state = $derived($items[item.key])}
 	{#if state}
 		<Button
 			pressed={state.isActive}
@@ -442,7 +442,7 @@
 					Normal text
 				</DropdownMenu.Item>
 				{#each headings as heading (heading.key)}
-					{@const state = $items[heading.key]}
+					{const state = $derived($items[heading.key])}
 					{#if state}
 						<DropdownMenu.Item
 							class={state.isActive ? 'bg-accent' : ''}
@@ -474,7 +474,7 @@
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="start">
 				{#each aligns as align (align.key)}
-					{@const state = $items[align.key]}
+					{const state = $derived($items[align.key])}
 					{#if state}
 						<DropdownMenu.Item
 							class={state.isActive ? 'bg-accent' : ''}

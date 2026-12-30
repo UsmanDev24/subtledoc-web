@@ -163,7 +163,7 @@
 			<h3 class="px-4 pt-4 pb-1 text-sm font-medium text-muted-foreground">{group.label}</h3>
 			<ul class="flex flex-col gap-1">
 				{#each group.snaps as snap (snap.id)}
-					{@const remark = snap.remark?.trim()}
+					{const remark = $derived(snap.remark?.trim())}
 					<li>
 						<button
 							type="button"
