@@ -39,16 +39,19 @@
 	import type { EditorExtension } from '../extensions-main';
 	import type { PageSettings } from '../page-settings.svelte';
 	import PageSetup from './page-setup.svelte';
+	import ImageDropdown from './image-dropdown.svelte';
 
 	interface Props {
-		/** Not used yet. */
 		uploader?: Uploader<string>;
 		className?: string;
 		/** When given, the page layout button and the zoom dropdown are shown. */
 		page?: PageSettings;
 	}
 
-	let { className, page, uploader }: Props = $props();
+	const props: Props = $props();
+	const uploader = $derived(props.uploader);
+	const className = $derived(props.className);
+	const page = $derived(props.page);
 
 	// ───────────── What every toolbar item can do ─────────────
 	// Each item has the same three things: isActive, canExec and command.
@@ -232,7 +235,9 @@
 					editor.commands.deleteTable.canExec()
 						? editor.commands.deleteTable()
 						: editor.commands.insertTable({ row: 3, col: 3 })
-			}
+			},
+			// Only used to know if images are supported. ImageDropdown does the inserting.
+			insertImage: Boolean(editor.commands.insertImage)
 		};
 	}
 
@@ -240,7 +245,8 @@
 
 	// ───────────── What is shown, left to right ─────────────
 
-	type Key = keyof ReturnType<typeof getToolbarItems>;
+	// insertImage is left out, because it is not a normal button
+	type Key = Exclude<keyof ReturnType<typeof getToolbarItems>, 'insertImage'>;
 	type Tool = {
 		key: Key;
 		label: string;
@@ -313,6 +319,7 @@
 		...toItems(history, 'history'),
 		...($items.heading1 ? [{ id: 'heading', group: 'heading' }] : []),
 		...toItems(marks, 'marks'),
+		...($items.insertImage ? [{ id: 'insertImage', group: 'insert' }] : []),
 		...($items.alignLeft ? [{ id: 'align', group: 'align' }] : []),
 		...toItems(tools, 'tools')
 	]);
@@ -481,6 +488,8 @@
 				{/each}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
+	{:else if item.id === 'insertImage'}
+		<ImageDropdown {uploader} />
 	{/if}
 {/snippet}
 

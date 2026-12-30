@@ -31,7 +31,8 @@
 	import type { DocComplete, DocInput } from '../doc-types';
 	import { useSidebar } from '#lib/components/ui/sidebar/context.svelte.js';
 	import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from '#lib/components/ui/sidebar/constants.js';
-
+	import { fileUploader } from '#lib/modules/prosekit/file-uploader.js';
+	
 	interface Props {
 		documentId?: string;
 		initialTitle?: string;
@@ -128,7 +129,6 @@
 		// Show the document's URL without navigating, so the editor keeps its cursor
 		replaceState(resolve(`documents/${created.id}`), {});
 	}
-
 	/** A snapshot was restored: the editor holds its content, now show its title too. */
 	function handleRestored(restored: SavedDoc) {
 		title = restored.title;
@@ -255,7 +255,6 @@
 	async function confirmRestore() {
 		const snap = restoreTarget;
 		if (!snap || restoring) return;
-
 		restoring = true;
 		try {
 			if (hasUnsaved && !(await docActions.saveNow())) {
@@ -278,7 +277,7 @@
 	// ───────────── Leaving the page ─────────────
 	// Set when there is nothing left to protect, so the check below is skipped.
 	let leaving = false;
-
+	
 	// Runs for every way out: sidebar links, Cancel, back button, closing the tab.
 	beforeNavigate((navigation) => {
 		if (leaving || !hasUnsaved) return;
@@ -306,7 +305,7 @@
 
 	const toolbarClass =
 		'flex flex-nowrap items-center gap-1 overflow-x-auto p-1 [-ms-overflow-style:none] [scrollbar-width:thin] [&::-webkit-scrollbar]:hidden';
-
+	
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
 			e.preventDefault();
@@ -447,7 +446,7 @@
 				<div class="relative z-40 shrink-0 px-3 pb-2 print:hidden">
 					<div class="flex w-full items-center rounded-full bg-muted/30 px-3">
 						<div class="-mx-1.5 min-w-0 flex-1">
-							<Toolbar className={toolbarClass} {page} />
+							<Toolbar uploader={fileUploader} className={toolbarClass} {page} />
 						</div>
 						{#if isEditing}
 							{@render modeMenu()}
@@ -500,7 +499,7 @@
 			<!-- Mobile toolbar: normal flex row at the bottom of the column -->
 			{#if windowSize.isMobile && !docActions.saveDialogOpen && !diff.historyOpen && !commentsOpen && !readonly}
 				<div class="shrink-0 border border-muted/80 bg-muted/20 print:hidden">
-					<Toolbar className={toolbarClass} {page} />
+					<Toolbar uploader={fileUploader} className={toolbarClass} {page} />
 				</div>
 			{/if}
 		</div>
