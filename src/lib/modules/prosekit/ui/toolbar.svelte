@@ -40,6 +40,8 @@
 	import type { PageSettings } from '../page-settings.svelte';
 	import PageSetup from './page-setup.svelte';
 	import ImageDropdown from './image-dropdown.svelte';
+	import { useWindowSize } from '#lib/hooks/window-size.svelte.js';
+
 
 	interface Props {
 		uploader?: Uploader<string>;
@@ -50,8 +52,9 @@
 
 	const props: Props = $props();
 	const uploader = $derived(props.uploader);
-	const className = $derived(props.className);
-	const page = $derived(props.page);
+	const className = $derived(props.className)
+	const device = useWindowSize();
+	const page = $derived(device.isMobile ? undefined : props.page);
 
 	// ───────────── What every toolbar item can do ─────────────
 	// Each item has the same three things: isActive, canExec and command.
@@ -326,7 +329,7 @@
 
 	// How many items are shown in the row. The rest are in the "..." menu.
 	// The first 4 items are always shown in the row
-	const minVisible = 4;
+	const minVisible = 3;
 
 	let visibleCount = $state(minVisible);
 	const visibleItems = $derived(allItems.slice(0, visibleCount));
@@ -397,6 +400,7 @@
 	{:else if item.id === 'pageSetup' && page}
 		<PageSetup {page} />
 	{:else if item.id === 'zoom' && page}
+
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
