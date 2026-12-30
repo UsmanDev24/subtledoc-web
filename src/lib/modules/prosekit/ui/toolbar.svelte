@@ -358,9 +358,16 @@
 	// Fit once at the start, and again every time the toolbar changes width.
 	$effect(() => {
 		if (!container) return;
-		const observer = new ResizeObserver(fitItems);
+		let timer: ReturnType<typeof setTimeout>;
+		const observer = new ResizeObserver(() => {
+			clearTimeout(timer);
+			timer = setTimeout(fitItems, 150);
+		});
 		observer.observe(container);
-		return () => observer.disconnect();
+		return () => {
+			clearTimeout(timer);
+			observer.disconnect();
+		};
 	});
 </script>
 
