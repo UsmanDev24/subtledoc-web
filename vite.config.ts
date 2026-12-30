@@ -24,11 +24,11 @@ export default defineConfig({
 					'script-src': ['self', 'wasm-unsafe-eval', 'https://challenges.cloudflare.com'],
 					'frame-src': ['https://challenges.cloudflare.com'],
 					'connect-src': isDev
-						? ['self', 'http://localhost:3000']
+						? ['self', 'http://localhost:3000', 'http://localhost:4566']
 						: ['self', 'https://api.subtledoc.com'],
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': isDev
-						? ['self', 'data:', 'blob:', 'http://localhost:3000']
+						? ['self', 'data:', 'blob:', 'http://localhost:3000', 'http://localhost:4566']
 						: ['self', 'data:', 'blob:', 'https://api.subtledoc.com'],
 					'font-src': ['self'],
 					'worker-src': ['self', 'blob:'],
