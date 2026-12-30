@@ -23,7 +23,8 @@ type SafeResult<T, E extends Error = Error> = [E, null] | [null, T];
 
 export async function safeFetch<T = unknown>(
 	input: RequestInfo | URL,
-	init?: RequestInit
+	init?: RequestInit,
+	output?: 'string' | 'bytes'
 ): Promise<SafeResult<T>> {
 	try {
 		const response = await fetch(input, init);
@@ -45,7 +46,9 @@ export async function safeFetch<T = unknown>(
 			const text = await response.text();
 			return [null, (text ? JSON.parse(text) : undefined) as T];
 		}
-
+		if (output === 'string') return [null, (await response.text()) as T];
+		else if (output === 'bytes') return [null, (await response.bytes()) as T];
+		
 		return [null, (await response.text()) as T];
 	} catch (error) {
 		return [error instanceof Error ? error : new Error(String(error)), null];
