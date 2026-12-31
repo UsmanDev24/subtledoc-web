@@ -22,6 +22,7 @@
 	import { deriveKeys, clearKek } from '#lib/modules/crypto/index.js';
 	import { goto } from '$app/navigation';
 
+	const enableTurnstile = !!import.meta.env.VITE_TURNSTILE_SITE_KEY;
 	let turnstileToken = $state('');
 	let turnstileRender = $state(0);
 
@@ -59,7 +60,7 @@
 		clearPasswordField(form); // gone from the DOM before the slow Argon2id runs
 
 		isSubmitting = true;
-		sessionState.allowLocalSession(rememberMe) // save localSession according to remember me
+		sessionState.allowLocalSession(rememberMe); // save localSession according to remember me
 		try {
 			const authKey = await deriveKeys(email, password);
 			const { error } = await emailSignIn(email, authKey, turnstileToken, rememberMe);
@@ -73,7 +74,7 @@
 					await clearPendingSignup();
 				}
 			} else {
-				goto(resolve('/(app)/dashboard'))
+				goto(resolve('/(app)/dashboard'));
 			}
 		} catch (error: any) {
 			toast.error(error.message ?? 'An unexpected error occurred');
@@ -166,7 +167,7 @@
 							</Button>
 						</div>
 					</Field>
-					<div class="flex items-center justify-between gap-4  border-foreground-muted">
+					<div class="border-foreground-muted flex items-center justify-between gap-4">
 						<div class="grid gap-0.5">
 							<FieldLabel for="remember-{id}">Remember me on this device</FieldLabel>
 							<FieldDescription class="text-xs">
@@ -175,15 +176,17 @@
 						</div>
 						<Switch disabled={isSubmitting} id="remember-{id}" bind:checked={rememberMe} />
 					</div>
-					{#key turnstileRender}
-						<Field class="mx-auto w-fit">
-							<Turnstile bind:token={turnstileToken} />
-						</Field>
-					{/key}
+					{#if enableTurnstile}
+						{#key turnstileRender}
+							<Field class="mx-auto w-fit">
+								<Turnstile bind:token={turnstileToken} />
+							</Field>
+						{/key}
+					{/if}
 					<!-- Submit Button -->
 					<Field>
 						<Button
-							disabled={isSubmitting || !turnstileToken}
+							disabled={isSubmitting || enableTurnstile && !turnstileToken}
 							type="submit"
 							class="h-10 w-full font-medium"
 						>

@@ -22,6 +22,7 @@
 	import { setPendingSignup } from '../auth-state.svelte';
 	import { authKeyForSignUp } from '#lib/modules/crypto/index.js';
 
+	const enableTurnstile = !!import.meta.env.VITE_TURNSTILE_SITE_KEY
 	let turnstileToken = $state('');
 	let capchaRender = $state(0);
 	let { class: className, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
@@ -223,16 +224,18 @@
 							</Button>
 						</div>
 					</Field>
-					{#key capchaRender}
-						<Field class="mx-auto w-fit">
-							<Turnstile bind:token={turnstileToken} />
-						</Field>
-					{/key}
+					{#if enableTurnstile}
+						{#key capchaRender}
+							<Field class="mx-auto w-fit">
+								<Turnstile bind:token={turnstileToken} />
+							</Field>
+						{/key}
+					{/if}
 
 					<!-- Submit Button -->
 					<Field>
 						<Button
-							disabled={isSubmitting || !turnstileToken}
+							disabled={isSubmitting || enableTurnstile && !turnstileToken}
 							type="submit"
 							class="h-10 w-full font-medium"
 						>

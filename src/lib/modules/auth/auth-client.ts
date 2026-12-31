@@ -57,7 +57,7 @@ export async function emailSignUp(input: {
 	email: string;
 	password: string;
 	name: string;
-	turnstileToken: string;
+	turnstileToken?: string;
 }) {
 	return await authClient.signUp.email({
 		email: input.email,
@@ -74,7 +74,7 @@ export async function emailSignUp(input: {
 export async function emailSignIn(
 	email: string,
 	password: string,
-	turnstileToken: string,
+	turnstileToken?: string,
 	rememberMe: boolean = true
 ) {
 	return await authClient.signIn.email({
