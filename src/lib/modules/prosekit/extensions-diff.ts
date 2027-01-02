@@ -6,6 +6,7 @@ import { defineBackgroundColor } from 'prosekit/extensions/background-color';
 import { defineTextColor } from 'prosekit/extensions/text-color';
 import { defineTextAlign } from 'prosekit/extensions/text-align';
 import { defineReadonly } from 'prosekit/extensions/readonly';
+import { defineImageView } from './image-view-diff';
 
 export function defineExtension(commit: Commit | null) {
 	if (!commit)
@@ -19,7 +20,8 @@ export function defineExtension(commit: Commit | null) {
 			defineTextColor(),
 			defineBackgroundColor(),
 			defineTextAlign({ types: ['paragraph', 'heading'] }),
-			defineReadonly()
+			defineReadonly(),
+			defineImageView()
 		);
 	return union(
 		defineBasicExtension(),
@@ -32,7 +34,7 @@ export function defineExtension(commit: Commit | null) {
 		defineBackgroundColor(),
 		defineTextAlign({ types: ['paragraph', 'heading'] }),
 		defineReadonly(),
-
+		defineImageView(),
 		defineCommitViewer(commit)
 	);
 }
